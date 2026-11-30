@@ -1,0 +1,249 @@
+import 'package:flutter/material.dart';
+
+import '../../core/constants/enums.dart';
+import '../../core/utils/formatters.dart';
+import '../../shared/data/mock_repository.dart';
+import '../../shared/models/models.dart';
+
+/// Vista AR simulada: vehículo (vista superior) con las partes coloreadas
+/// según la severidad. Toca una parte para ver su información.
+/// Se reemplazará por ARCore cuando se integre el plugin nativo.
+class ArViewScreen extends StatefulWidget {
+  const ArViewScreen({super.key, required this.caseId});
+
+  final String caseId;
+
+  @override
+  State<ArViewScreen> createState() => _ArViewScreenState();
+}
+
+class _ArViewScreenState extends State<ArViewScreen>
+    with SingleTickerProviderStateMixin {
+  late final ClaimCase _case =
+      MockRepository.instance.caseById(widget.caseId)!;
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+  VehiclePart? _selected;
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  Damage? _damageFor(VehiclePart p) {
+    for (final d in _case.damages) {
+      if (d.part == p) return d;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF1C262B),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        title: Text('AR · ${_case.vehicle.plate}'),
+      ),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Icon(Icons.view_in_ar, color: Colors.white70, size: 18),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Vista simulada. Toca una parte para ver el daño.',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final size = constraints.biggest;
+                final rects = carPartRects(size);
+                return GestureDetector(
+                  onTapUp: (details) {
+                    VehiclePart? hit;
+                    rects.forEach((part, r) {
+                      if (r.inflate(4).contains(details.localPosition)) {
+                        hit = part;
+                      }
+                    });
+                    setState(() => _selected = hit);
+                  },
+                  child: AnimatedBuilder(
+                    animation: _pulse,
+                    builder: (context, _) => CustomPaint(
+                      size: size,
+                      painter: _CarPainter(
+                        rects: rects,
+                        severityOf: (p) => _damageFor(p)?.severity,
+                        selected: _selected,
+                        pulse: _pulse.value,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          _legend(),
+          _infoPanel(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _legend() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Wrap(
+          spacing: 12,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final s in Severity.values)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.square, size: 12, color: s.color),
+                  const SizedBox(width: 4),
+                  Text(s.label,
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
+              ),
+          ],
+        ),
+      );
+
+  Widget _infoPanel(BuildContext context) {
+    final p = _selected;
+    final d = p == null ? null : _damageFor(p);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: p == null
+          ? Text('${_case.damages.length} parte(s) con daño detectado. '
+              'Toca una zona del vehículo.')
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(p.label,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                if (d == null)
+                  const Text('Sin daño detectado en esta parte.')
+                else ...[
+                  Text('Severidad: ${d.severity.label} · '
+                      'confianza ${percent(d.confidence)}',
+                      style: TextStyle(
+                          color: d.severity.color,
+                          fontWeight: FontWeight.w600)),
+                  Text(d.description),
+                ],
+              ],
+            ),
+    );
+  }
+}
+
+/// Rectángulos de cada parte (vista superior, frente hacia arriba).
+Map<VehiclePart, Rect> carPartRects(Size size) {
+  final bw = size.width * 0.46;
+  final bh = size.height * 0.86;
+  final l = (size.width - bw) / 2;
+  final t = (size.height - bh) / 2;
+  final side = bw * 0.2;
+  return {
+    VehiclePart.paragolpesDelantero: Rect.fromLTWH(l, t, bw, bh * 0.06),
+    VehiclePart.faroDelanteroIzq:
+        Rect.fromLTWH(l, t + bh * 0.065, side, bh * 0.05),
+    VehiclePart.faroDelanteroDer:
+        Rect.fromLTWH(l + bw - side, t + bh * 0.065, side, bh * 0.05),
+    VehiclePart.capo:
+        Rect.fromLTWH(l + side + 4, t + bh * 0.065, bw - 2 * side - 8, bh * 0.2),
+    VehiclePart.puertaDelanteraIzq:
+        Rect.fromLTWH(l, t + bh * 0.3, side, bh * 0.2),
+    VehiclePart.puertaDelanteraDer:
+        Rect.fromLTWH(l + bw - side, t + bh * 0.3, side, bh * 0.2),
+    VehiclePart.puertaTraseraIzq:
+        Rect.fromLTWH(l, t + bh * 0.51, side, bh * 0.2),
+    VehiclePart.puertaTraseraDer:
+        Rect.fromLTWH(l + bw - side, t + bh * 0.51, side, bh * 0.2),
+    VehiclePart.paragolpesTrasero:
+        Rect.fromLTWH(l, t + bh * 0.94, bw, bh * 0.06),
+  };
+}
+
+class _CarPainter extends CustomPainter {
+  _CarPainter({
+    required this.rects,
+    required this.severityOf,
+    required this.selected,
+    required this.pulse,
+  });
+
+  final Map<VehiclePart, Rect> rects;
+  final Severity? Function(VehiclePart) severityOf;
+  final VehiclePart? selected;
+  final double pulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final front = rects[VehiclePart.paragolpesDelantero]!;
+    final rear = rects[VehiclePart.paragolpesTrasero]!;
+    final body = Rect.fromLTRB(front.left, front.top, front.right, rear.bottom);
+
+    // Carrocería
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(body, const Radius.circular(28)),
+      Paint()..color = const Color(0xFF90A4AE),
+    );
+    // Techo / parabrisas
+    final roof = Rect.fromLTRB(body.left + body.width * 0.22,
+        body.top + body.height * 0.3, body.right - body.width * 0.22,
+        body.top + body.height * 0.72);
+    canvas.drawRRect(RRect.fromRectAndRadius(roof, const Radius.circular(12)),
+        Paint()..color = const Color(0xFF546E7A));
+
+    rects.forEach((part, r) {
+      final sev = severityOf(part);
+      final rr = RRect.fromRectAndRadius(r, const Radius.circular(6));
+      if (sev != null) {
+        canvas.drawRRect(
+          rr,
+          Paint()..color = sev.color.withValues(alpha: 0.45 + 0.4 * pulse),
+        );
+      }
+      canvas.drawRRect(
+        rr,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = part == selected ? 3 : 1
+          ..color = part == selected ? Colors.white : Colors.white54,
+      );
+    });
+  }
+
+  @override
+  bool shouldRepaint(_CarPainter old) =>
+      old.pulse != pulse || old.selected != selected;
+}

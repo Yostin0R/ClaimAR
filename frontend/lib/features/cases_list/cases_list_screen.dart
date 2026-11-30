@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+
+import '../../app.dart';
+import '../../core/constants/enums.dart';
+import '../../core/utils/formatters.dart';
+import '../../shared/data/mock_repository.dart';
+import '../../shared/models/models.dart';
+import '../../shared/widgets/common_widgets.dart';
+
+class CasesListScreen extends StatefulWidget {
+  const CasesListScreen({super.key});
+
+  @override
+  State<CasesListScreen> createState() => _CasesListScreenState();
+}
+
+class _CasesListScreenState extends State<CasesListScreen> {
+  final _repo = MockRepository.instance;
+  CaseStatus? _filter;
+  String _query = '';
+
+  static const _filters = [
+    CaseStatus.asignado,
+    CaseStatus.enProgreso,
+    CaseStatus.pendienteRevision,
+    CaseStatus.revisado,
+  ];
+
+  List<ClaimCase> get _visible {
+    final q = _query.trim().toLowerCase();
+    return _repo.cases.where((c) {
+      if (_filter != null && c.status != _filter) return false;
+      if (q.isEmpty) return true;
+      return c.vehicle.plate.toLowerCase().contains(q) ||
+          c.caseNumber.toLowerCase().contains(q) ||
+          c.vehicle.description.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isInspector = _repo.currentUser?.role == UserRole.inspector;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(isInspector ? 'Mis casos' : 'Casos'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(112),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: SearchBar(
+                  hintText: 'Buscar por placa o número de caso',
+                  leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll(0),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+              ),
+              SizedBox(
+                height: 48,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: ChoiceChip(
+                        label: const Text('Todos'),
+                        selected: _filter == null,
+                        onSelected: (_) => setState(() => _filter = null),
+                      ),
+                    ),
+                    for (final s in _filters)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: ChoiceChip(
+                          label: Text(s.label),
+                          selected: _filter == s,
+                          onSelected: (_) => setState(() => _filter = s),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: isInspector
+          ? FloatingActionButton.extended(
+              onPressed: () => Navigator.pushNamed(context, Routes.nuevoCaso),
+              icon: const Icon(Icons.add_a_photo),
+              label: const Text('Nuevo siniestro'),
+            )
+          : null,
+      body: ListenableBuilder(
+        listenable: _repo,
+        builder: (context, _) {
+          final items = _visible;
+          return RefreshIndicator(
+            onRefresh: () =>
+                Future<void>.delayed(const Duration(milliseconds: 900)),
+            child: items.isEmpty
+                ? ListView(
+                    children: const [
+                      SizedBox(height: 120),
+                      Icon(Icons.inbox_outlined, size: 56, color: Colors.grey),
+                      SizedBox(height: 8),
+                      Center(child: Text('No hay casos con este filtro')),
+                    ],
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+                    itemCount: items.length,
+                    itemBuilder: (context, i) => _CaseCard(item: items[i]),
+                  ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CaseCard extends StatelessWidget {
+  const _CaseCard({required this.item});
+
+  final ClaimCase item;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () =>
+            Navigator.pushNamed(context, Routes.detalleCaso, arguments: item.id),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: scheme.primaryContainer,
+                child: Icon(item.accidentType.icon,
+                    color: scheme.onPrimaryContainer),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(item.vehicle.plate,
+                            style: text.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(item.caseNumber,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall),
+                        ),
+                        SyncIcon(synced: item.synced),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                        '${item.vehicle.description} · ${item.accidentType.label}',
+                        style: text.bodyMedium),
+                    Text(
+                        '${formatDateTime(item.accidentDateTime)} · ${item.address}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        StatusChip(status: item.status),
+                        SeverityBadge(
+                            severity: item.severityIa,
+                            confidence: item.severityConfidence),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,462 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../app.dart';
+import '../../core/constants/enums.dart';
+import '../../core/utils/formatters.dart';
+import '../../shared/data/mock_repository.dart';
+import '../../shared/models/models.dart';
+import '../../shared/widgets/common_widgets.dart';
+
+/// Informe / dashboard visual del caso (spec §8.2).
+class CaseDetailScreen extends StatelessWidget {
+  const CaseDetailScreen({super.key, required this.caseId});
+
+  final String caseId;
+
+  String _link(ClaimCase c) => 'https://claimar.app/informe/demo-${c.id}';
+
+  String _message(ClaimCase c) => '🚗 ClaimAR · Informe de siniestro\n'
+      'Caso: ${c.caseNumber}\n'
+      'Vehículo: ${c.vehicle.description} (${c.vehicle.plate})\n'
+      'Tipo: ${c.accidentType.label}\n'
+      'Severidad IA: ${c.severityIa?.label ?? 'pendiente'}\n'
+      'Ver informe: ${_link(c)}';
+
+  void _share(BuildContext context, ClaimCase c) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => _ShareSheet(message: _message(c), link: _link(c)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = MockRepository.instance;
+    return ListenableBuilder(
+      listenable: repo,
+      builder: (context, _) {
+        final c = repo.caseById(caseId);
+        if (c == null) {
+          return const Scaffold(body: Center(child: Text('Caso no encontrado')));
+        }
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(c.caseNumber),
+            actions: [
+              IconButton(
+                tooltip: 'Compartir',
+                icon: const Icon(Icons.share),
+                onPressed: () => _share(context, c),
+              ),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              _HeaderCard(item: c),
+              const SectionTitle('Severidad IA'),
+              _SeverityCard(item: c),
+              SectionTitle('Fotografías',
+                  trailing: Text(
+                      '${c.requiredPhotosTaken}/${PhotoAngle.requiredAngles.length}')),
+              _Gallery(item: c),
+              const SectionTitle('Lugar del siniestro'),
+              AccidentMap(
+                  latitude: c.latitude,
+                  longitude: c.longitude,
+                  address: c.address),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content:
+                            Text('Simulado: se abriría Google Maps con la ruta')),
+                  ),
+                  icon: const Icon(Icons.directions),
+                  label: const Text('Cómo llegar'),
+                ),
+              ),
+              const SectionTitle('Partes dañadas en AR'),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.view_in_ar, size: 32),
+                  title: const Text('Vista de realidad aumentada'),
+                  subtitle: Text(c.damages.isEmpty
+                      ? 'Disponible después del análisis IA'
+                      : '${c.damages.length} parte(s) marcadas por severidad'),
+                  trailing: const Icon(Icons.chevron_right),
+                  enabled: c.damages.isNotEmpty,
+                  onTap: () =>
+                      Navigator.pushNamed(context, Routes.ar, arguments: c.id),
+                ),
+              ),
+              const SectionTitle('Observaciones del inspector'),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SelectableText(c.description),
+                      const SizedBox(height: 8),
+                      Text(
+                          '${c.inspectorName} · ${formatDateTime(c.accidentDateTime)}',
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              ),
+              const SectionTitle('Compartir informe'),
+              _ShareButtons(
+                onWhatsApp: () => _share(context, c),
+                onTelegram: () => _share(context, c),
+                onCopy: () {
+                  Clipboard.setData(ClipboardData(text: _link(c)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Enlace copiado')));
+                },
+              ),
+              const SizedBox(height: 16),
+              if (c.status == CaseStatus.asignado ||
+                  c.status == CaseStatus.enProgreso)
+                FilledButton.icon(
+                  onPressed: c.hasAnalysis
+                      ? () {
+                          repo.updateStatus(c, CaseStatus.pendienteRevision);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text('Caso enviado a revisión')),
+                          );
+                        }
+                      : null,
+                  icon: const Icon(Icons.send),
+                  label: const Text('Enviar a revisión del ajustador'),
+                  style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48)),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HeaderCard extends StatelessWidget {
+  const _HeaderCard({required this.item});
+
+  final ClaimCase item;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(item.vehicle.plate,
+                      style: text.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                ),
+                StatusChip(status: item.status),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+                '${item.vehicle.description} · ${item.vehicle.color} · Póliza ${item.vehicle.policyNumber}'),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(item.accidentType.icon, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(item.accidentType.label)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(Icons.schedule, size: 18),
+                const SizedBox(width: 6),
+                Text(formatDateTime(item.accidentDateTime)),
+                const Spacer(),
+                SyncIcon(synced: item.synced),
+                const SizedBox(width: 4),
+                Text(item.synced ? 'Sincronizado' : 'Sin sincronizar',
+                    style: text.bodySmall),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SeverityCard extends StatelessWidget {
+  const _SeverityCard({required this.item});
+
+  final ClaimCase item;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!item.hasAnalysis) {
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.auto_awesome),
+          title: const Text('Sin análisis todavía'),
+          subtitle: Text(item.requiredPhotosTaken <
+                  PhotoAngle.requiredAngles.length
+              ? 'Faltan fotos obligatorias para analizar'
+              : 'Toca para analizar las fotos con IA'),
+          trailing: const Icon(Icons.chevron_right),
+          enabled: item.requiredPhotosTaken >= PhotoAngle.requiredAngles.length,
+          onTap: () => Navigator.pushNamed(context, Routes.severidad,
+              arguments: item.id),
+        ),
+      );
+    }
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () =>
+            Navigator.pushNamed(context, Routes.severidad, arguments: item.id),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              SeverityGauge(
+                  severity: item.severityIa!,
+                  confidence: item.severityConfidence!,
+                  size: 150),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final d in item.damages.take(3))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          children: [
+                            Icon(Icons.circle, size: 10, color: d.severity.color),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(d.part.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (item.fraudFlags.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.warning_amber,
+                                size: 16, color: Colors.deepOrange),
+                            const SizedBox(width: 4),
+                            Text('${item.fraudFlags.length} alerta(s)',
+                                style: const TextStyle(
+                                    fontSize: 12, color: Colors.deepOrange)),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 6),
+                    const Text('Ver reporte completo ›',
+                        style: TextStyle(fontSize: 12)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Gallery extends StatelessWidget {
+  const _Gallery({required this.item});
+
+  final ClaimCase item;
+
+  void _open(BuildContext context, PhotoAngle angle, CasePhoto photo) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: PhotoThumb(angle: angle, photo: photo),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 32,
+              left: 8,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 32,
+              child: Text(
+                '${angle.label}\n'
+                '${formatDateTime(photo.timestamp)} · '
+                'GPS ${formatCoords(photo.latitude, photo.longitude)} '
+                '(±${photo.accuracy.round()} m)\n'
+                'Origen: ${photo.fromGallery ? 'galería (revisar metadatos)' : 'cámara'}',
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final angles =
+        PhotoAngle.values.where((a) => a.required || item.photoFor(a) != null);
+    return GridView.count(
+      crossAxisCount: 4,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      children: [
+        for (final a in angles)
+          PhotoThumb(
+            angle: a,
+            photo: item.photoFor(a),
+            onTap: item.photoFor(a) == null
+                ? null
+                : () => _open(context, a, item.photoFor(a)!),
+          ),
+      ],
+    );
+  }
+}
+
+class _ShareButtons extends StatelessWidget {
+  const _ShareButtons({
+    required this.onWhatsApp,
+    required this.onTelegram,
+    required this.onCopy,
+  });
+
+  final VoidCallback onWhatsApp;
+  final VoidCallback onTelegram;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: onWhatsApp,
+            icon: const Icon(Icons.chat, color: Color(0xFF25D366)),
+            label: const Text('WhatsApp'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: onTelegram,
+            icon: const Icon(Icons.send, color: Color(0xFF229ED9)),
+            label: const Text('Telegram'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          tooltip: 'Copiar enlace',
+          onPressed: onCopy,
+          icon: const Icon(Icons.link),
+        ),
+      ],
+    );
+  }
+}
+
+class _ShareSheet extends StatelessWidget {
+  const _ShareSheet({required this.message, required this.link});
+
+  final String message;
+  final String link;
+
+  @override
+  Widget build(BuildContext context) {
+    void done(String app) {
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Simulado: se abriría $app con el mensaje')),
+      );
+    }
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Compartir informe',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDCF8C6),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(message,
+                  style: const TextStyle(color: Colors.black87)),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.chat, color: Color(0xFF25D366)),
+              title: const Text('Enviar por WhatsApp'),
+              onTap: () => done('WhatsApp'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.send, color: Color(0xFF229ED9)),
+              title: const Text('Enviar por Telegram'),
+              onTap: () => done('Telegram'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.link),
+              title: const Text('Copiar enlace del informe'),
+              subtitle: Text(link),
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: link));
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Enlace copiado')));
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "senas": [
+    {
+      "id": 1,
+      "palabra": "Hola",
+      "categoria": "saludos",
+      "idioma": "LSEC",
+      "descripcion": "Ficha ficticia para probar la interfaz.",
+      "videoUrl": null,
+      "duracionSegundos": null,
+      "actualizadoEn": "2026-11-11T12:00:00Z"
+    },
+    {
+      "id": 2,
+      "palabra": "Gracias",
+      "categoria": "cortesia",
+      "idioma": "LSEC",
+      "descripcion": null,
+      "videoUrl": null,
+      "duracionSegundos": null,
+      "actualizadoEn": "2026-11-11T12:00:00Z"
+    },
+    {
+      "id": 3,
+      "palabra": "Adios",
+      "categoria": "saludos",
+      "idioma": "LSEC",
+      "descripcion": null,
+      "videoUrl": null,
+      "duracionSegundos": null,
+      "actualizadoEn": "2026-11-11T12:00:00Z"
+    }
+  ]
+}
