@@ -159,6 +159,72 @@ ya refleja: **la IA sugiere, la decisión la toma una persona**; toda respuesta 
 `severityIa`/`coverageIa` trae `review` y el cliente debe mostrarla como preliminar mientras
 `review` sea `null`.
 
+## Tema claro/oscuro, diseño adaptable y contraste
+
+### Tema
+
+- Un solo archivo para el grupo: `frontend/lib/tema/tema_app.dart`. La semilla es el color del
+  cliente, el azul marino institucional `#0F2C59` del sistema de diseño de Stitch.
+  `temaClaro` y `temaOscuro` salen de la misma función `construirTema(Brightness)`.
+- En `main.dart`: `theme: temaClaro`, `darkTheme: temaOscuro` y `themeMode` desde un
+  `ValueNotifier` (`modoTema`) que arranca en `ThemeMode.system`. En **Perfil → Tema** hay un
+  selector Sistema / Claro / Oscuro. Al cambiar el modo solo se reconstruye el `MaterialApp`, así que
+  la pantalla abierta no se pierde.
+- Ninguna pantalla escribe `Color(0x...)` ni `Colors.*`. Usan los roles de
+  `Theme.of(context).colorScheme` (atajo `context.colores`) y los estilos de `textTheme`
+  (`context.textos`). Los colores del negocio (severidad, cobertura, estado del caso) salen de la
+  extensión `ColoresEstado` (`context.estados`), que tiene un valor para claro y otro para oscuro.
+- Única excepción: la cámara y la AR usan `ColoresVisor` (también definido en `tema_app.dart`).
+  Imitan el visor de una cámara, son iguales en los dos modos y la guía verde debe leerse sobre el
+  render 3D.
+
+### Diseño adaptable
+
+| Pantalla | Herramienta | Umbral | Por qué |
+|----------|-------------|--------|---------|
+| Principal (`home_shell.dart`) | `MediaQuery.sizeOf` | 600 dp | La navegación depende del ancho de la ventana entera. Bajo 600 la `NavigationBar` queda al alcance del pulgar. Desde 600 (teléfono en horizontal, plegable, tableta) se usa `NavigationRail` para no robar alto útil. Una `GlobalKey` en el `IndexedStack` conserva el estado de las pestañas al cambiar de barra a riel. |
+| Mis reclamos (`cases_list_screen.dart`) | `LayoutBuilder` | 840 dp | Importa el espacio que recibe la pantalla, que en tableta ya descontó el riel. Desde 840 se muestra la lista (400 dp) y el detalle del reclamo lado a lado. La selección vive en el `State` y se conserva al girar. |
+| Tarjeta de la bandeja del perito (`review_inbox_screen.dart`) | `LayoutBuilder` | 420 dp | Mide el ancho de la tarjeta. Por debajo, los botones "Revisar y dictaminar" e "Inspeccionar AR" se apilan para no cortar el texto. |
+
+No se decide por tipo de dispositivo: un teléfono girado también pasa a riel.
+
+### Robustez
+
+- Todas las pantallas tienen `SafeArea` en el `body`, así que nada queda debajo de las barras del sistema (Android 15+).
+- Las pruebas de `frontend/test/adaptable_test.dart` renderizan cada pantalla en tres casos:
+  - teléfono vertical con la letra al doble;
+  - teléfono horizontal en modo oscuro;
+  - tableta de 1280×800.
+
+  Un "RenderFlex overflowed" hace fallar la prueba.
+
+### Contraste (WCAG 2.1 AA)
+
+Medido con la fórmula de luminancia relativa de WCAG, la misma del verificador de WebAIM. La prueba
+`Contraste AA del tema` de `adaptable_test.dart` lo recalcula en cada `flutter test`. Mínimo: 4.5:1
+para texto normal.
+
+| Par | Claro | Oscuro |
+|-----|-------|--------|
+| Texto principal sobre fondo | #1E293B / #F8FAFC · **14.0:1** | #E2E8F0 / #0B1220 · **15.2:1** |
+| Texto secundario sobre fondo | #64748B / #F8FAFC · **4.5:1** | #94A3B8 / #0B1220 · **7.3:1** |
+| Texto secundario sobre tarjeta | #64748B / #FFFFFF · **4.8:1** | #94A3B8 / #111A2E · **6.8:1** |
+| Títulos (primary) sobre fondo | #0F2C59 / #F8FAFC · **13.2:1** | #AEC7FD / #0B1220 · **11.0:1** |
+| Botón primario (texto sobre primary) | #FFFFFF / #0F2C59 · **13.8:1** | #00173B / #AEC7FD · **10.4:1** |
+| Éxito / Leve sobre tarjeta | #047857 / #FFFFFF · **5.5:1** | #34D399 / #111A2E · **9.0:1** |
+| Aviso / Moderado sobre tarjeta | #B45309 / #FFFFFF · **5.0:1** | #FBBF24 / #111A2E · **10.4:1** |
+| Grave sobre tarjeta | #C2410C / #FFFFFF · **5.2:1** | #FB923C / #111A2E · **7.7:1** |
+| Peligro / Pérdida total sobre tarjeta | #B91C1C / #FFFFFF · **6.5:1** | #F87171 / #111A2E · **6.3:1** |
+| Información sobre tarjeta | #2B6CB0 / #FFFFFF · **5.4:1** | #7DB6FF / #111A2E · **8.3:1** |
+| Texto sobre botón de emergencia | #FFFFFF / #C2410C · **5.2:1** | #431407 / #FB923C · **6.9:1** |
+
+Los tonos vivos de Stitch (`#10B981`, `#F59E0B`, `#F97316`, `#EF4444`) no llegan a 4.5:1 como
+texto sobre blanco. Por eso solo se usan como relleno en anillos, barras y máscaras AR. Para el
+texto se usa el tono oscuro de la misma familia en modo claro y el tono claro en modo oscuro.
+
+> Pendiente del grupo: confirmar estos valores en el teléfono con Accessibility Scanner (claro y
+> oscuro) antes de la defensa.
+
 ## Estructura
 
 ```

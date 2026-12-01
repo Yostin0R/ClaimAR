@@ -18,7 +18,8 @@ npx @redocly/cli lint claimar-api/docs/openapi.yaml   # contrato de la API
 
 ```
 frontend/lib/
-  core/theme/     app_colors.dart · app_spacing.dart · app_typography.dart · app_theme.dart
+  tema/          tema_app.dart: temaClaro, temaOscuro, ColoresEstado, ColoresVisor, modoTema
+  core/theme/     app_spacing.dart · app_typography.dart
   core/ui/        breakpoints, primitivas responsivas
   shared/         modelos, mock_repository, widgets comunes
   features/       una carpeta por pantalla
@@ -28,7 +29,7 @@ claimar-api/docs/ openapi.yaml (fuente de verdad) + swagger.html
 ## Reglas de UI
 
 1. **Todo estilo sale del tema.** Nada de `Color(0x...)`, `fontSize:` ni `EdgeInsets` con
-   números mágicos en una pantalla. Se usa `AppColors`, `AppTextTheme`/`Theme.of(context).textTheme`,
+   números mágicos en una pantalla. Se usa `context.colores` (colorScheme), `context.estados` (ColoresEstado), `context.textos`,
    `AppSpacing`, `AppRadius`. Excepción: pintura con `CustomPainter` y la vista de cámara/AR.
 2. **Responsive por restricciones**, no por ancho de teléfono: `LayoutBuilder`/`AppBreakpoints`
    (compact <600, medium 600-900, expanded >900). Prohibido `GridView.count` con columnas fijas:
