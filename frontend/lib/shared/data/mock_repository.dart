@@ -21,6 +21,13 @@ class MockRepository extends ChangeNotifier {
 
   final List<AppUser> users = const [
     AppUser(
+      id: 'u5',
+      email: 'asegurado@claimar.app',
+      fullName: 'Pedro Salinas',
+      role: UserRole.asegurado,
+      phone: '+593 99 000 0005',
+    ),
+    AppUser(
       id: 'u1',
       email: 'inspector@claimar.app',
       fullName: 'Carlos Mendoza',
@@ -51,6 +58,7 @@ class MockRepository extends ChangeNotifier {
   ];
 
   AppUser? currentUser;
+  final List<Policy> policies = [];
   final List<ClaimCase> cases = [];
   final List<AppNotification> notifications = [];
   bool offlineMode = false;
@@ -72,7 +80,7 @@ class MockRepository extends ChangeNotifier {
     return null;
   }
 
-  /// Simula el ingreso biométrico con el inspector de prueba.
+  /// Simula el ingreso biométrico con el primer usuario de prueba (asegurado).
   Future<AppUser> loginBiometric() async {
     await Future<void>.delayed(const Duration(milliseconds: 900));
     currentUser = users.first;
@@ -86,6 +94,41 @@ class MockRepository extends ChangeNotifier {
   }
 
   // --------------------------------------------------------------- Casos
+
+  bool get isAsegurado => currentUser?.role == UserRole.asegurado;
+
+  /// Casos visibles para el usuario actual (el asegurado solo ve los suyos).
+  List<ClaimCase> get visibleCases => isAsegurado
+      ? cases.where((c) => c.reportedById == currentUser!.id).toList()
+      : cases;
+
+  /// Bandeja del inspector: autoinspecciones pendientes, por prioridad.
+  List<ClaimCase> get pendingReviews {
+    final list = cases
+        .where(
+          (c) =>
+              c.origin == CaseOrigin.autoinspeccion &&
+              c.status == CaseStatus.pendienteRevision,
+        )
+        .toList();
+    int score(ClaimCase c) =>
+        (c.severityIa?.level ?? 0) * 10 +
+        c.fraudFlags.length * 5 +
+        (c.coverageIa == CoverageSuggestion.requiereRevision ? 3 : 0);
+    list.sort((a, b) => score(b).compareTo(score(a)));
+    return list;
+  }
+
+  List<Policy> get myPolicies => currentUser == null
+      ? []
+      : policies.where((p) => p.holderId == currentUser!.id).toList();
+
+  Policy? policyByNumber(String number) {
+    for (final p in policies) {
+      if (p.number == number) return p;
+    }
+    return null;
+  }
 
   ClaimCase? caseById(String id) {
     for (final c in cases) {
@@ -107,18 +150,24 @@ class MockRepository extends ChangeNotifier {
     required List<CasePhoto> photos,
   }) {
     _caseCounter++;
+    final selfReport = isAsegurado;
     final c = ClaimCase(
       id: 'c$_caseCounter',
       caseNumber: 'SIN-2026-00$_caseCounter',
       vehicle: vehicle,
-      status: CaseStatus.enProgreso,
+      origin: selfReport ? CaseOrigin.autoinspeccion : CaseOrigin.campo,
+      reportedById: currentUser?.id,
+      reportedByName: currentUser?.fullName,
+      status: selfReport ? CaseStatus.pendienteRevision : CaseStatus.enProgreso,
       accidentType: accidentType,
       latitude: latitude,
       longitude: longitude,
       address: address,
       accidentDateTime: accidentDateTime,
       description: description,
-      inspectorName: currentUser?.fullName ?? 'Inspector',
+      inspectorName: selfReport
+          ? 'Por asignar'
+          : (currentUser?.fullName ?? 'Inspector'),
       photos: photos,
       synced: false,
     );
@@ -174,19 +223,89 @@ class MockRepository extends ChangeNotifier {
         .reduce((a, b) => a.level >= b.level ? a : b);
     c.severityIa = worst;
     c.severityConfidence = 0.72 + rnd.nextDouble() * 0.23;
-    c.fraudFlags = [
-      if (c.photos.any((p) => p.fromGallery)) 'foto_repetida',
-    ];
+    c.fraudFlags = [if (c.photos.any((p) => p.fromGallery)) 'foto_repetida'];
+    _suggestCoverage(c);
     c.synced = false;
     notifications.insert(
       0,
       AppNotification(
         id: 'n${DateTime.now().microsecondsSinceEpoch}',
         title: 'Análisis IA completado',
-        body: '${c.caseNumber}: severidad ${worst.label} '
+        body:
+            '${c.caseNumber}: severidad ${worst.label} '
             '(${(c.severityConfidence! * 100).round()}%).',
         date: DateTime.now(),
         kind: NotificationKind.analisisIa,
+        caseId: c.id,
+      ),
+    );
+    notifyListeners();
+  }
+
+  /// Reglas simuladas de la sugerencia de cobertura (ver spec §5.1).
+  void _suggestCoverage(ClaimCase c) {
+    final policy = policyByNumber(c.vehicle.policyNumber);
+    if (policy == null) {
+      c.coverageIa = CoverageSuggestion.requiereRevision;
+      c.coverageReason =
+          'No se encontró la póliza ${c.vehicle.policyNumber}. Verificar datos.';
+    } else if (!policy.coveredTypes.contains(c.accidentType)) {
+      c.coverageIa = CoverageSuggestion.probablementeNoCubierto;
+      c.coverageReason =
+          'El plan ${policy.plan} de la póliza ${policy.number} '
+          'no incluye "${c.accidentType.label}".';
+    } else if (c.fraudFlags.isNotEmpty || (c.severityConfidence ?? 0) < 0.75) {
+      c.coverageIa = CoverageSuggestion.requiereRevision;
+      c.coverageReason = c.fraudFlags.isNotEmpty
+          ? 'El tipo de siniestro está cubierto, pero hay alertas que un '
+                'inspector debe revisar.'
+          : 'El tipo de siniestro está cubierto, pero la confianza del '
+                'análisis es baja.';
+    } else {
+      c.coverageIa = CoverageSuggestion.probablementeCubierto;
+      c.coverageReason =
+          'El plan ${policy.plan} cubre '
+          '"${c.accidentType.label}" y las fotos son coherentes con el relato.';
+    }
+  }
+
+  // ------------------------------------------------------ Revisión inspector
+
+  /// El inspector confirma o rectifica el análisis de la IA.
+  void submitReview(
+    ClaimCase c, {
+    required bool confirmed,
+    required Severity severity,
+    required CoverageSuggestion coverage,
+    required String notes,
+    required bool requiresVisit,
+  }) {
+    final name = currentUser?.fullName ?? 'Inspector';
+    c.review = InspectorReview(
+      inspectorName: name,
+      confirmed: confirmed,
+      severity: severity,
+      coverage: coverage,
+      notes: notes,
+      requiresVisit: requiresVisit,
+      date: DateTime.now(),
+    );
+    c.inspectorName = name;
+    c.status = requiresVisit
+        ? CaseStatus.visitaProgramada
+        : CaseStatus.revisado;
+    c.synced = false;
+    notifications.insert(
+      0,
+      AppNotification(
+        id: 'n${DateTime.now().microsecondsSinceEpoch}',
+        title: requiresVisit ? 'Visita programada' : 'Reclamo revisado',
+        body: requiresVisit
+            ? '${c.caseNumber}: un inspector irá a verificar el vehículo.'
+            : '${c.caseNumber}: el inspector ${confirmed ? 'confirmó' : 'rectificó'} '
+                  'el análisis (${coverage.label}).',
+        date: DateTime.now(),
+        kind: NotificationKind.cambioEstado,
         caseId: c.id,
       ),
     );
@@ -205,11 +324,14 @@ class MockRepository extends ChangeNotifier {
   /// Devuelve la cantidad de casos sincronizados. Lanza error sin conexión.
   Future<int> syncAll() async {
     if (offlineMode) {
-      throw StateError('Sin conexión. Los datos siguen guardados en el equipo.');
+      throw StateError(
+        'Sin conexión. Los datos siguen guardados en el equipo.',
+      );
     }
     final pending = pendingSync;
     await Future<void>.delayed(
-        Duration(milliseconds: 800 + 400 * pending.length));
+      Duration(milliseconds: 800 + 400 * pending.length),
+    );
     for (final c in pending) {
       c.synced = true;
       for (final p in c.photos) {
@@ -252,20 +374,20 @@ class MockRepository extends ChangeNotifier {
   // ------------------------------------------------------------- Semilla
 
   List<VehiclePart> _partsFor(AccidentType type) => switch (type) {
-        AccidentType.choque || AccidentType.colisionObjeto => [
-            VehiclePart.paragolpesDelantero,
-            VehiclePart.capo,
-            VehiclePart.faroDelanteroIzq,
-            VehiclePart.faroDelanteroDer,
-            VehiclePart.puertaDelanteraIzq,
-          ],
-        AccidentType.caidaObjetos || AccidentType.fenomenoNatural => [
-            VehiclePart.capo,
-            VehiclePart.puertaDelanteraDer,
-            VehiclePart.puertaTraseraIzq,
-          ],
-        _ => VehiclePart.values.toList(),
-      };
+    AccidentType.choque || AccidentType.colisionObjeto => [
+      VehiclePart.paragolpesDelantero,
+      VehiclePart.capo,
+      VehiclePart.faroDelanteroIzq,
+      VehiclePart.faroDelanteroDer,
+      VehiclePart.puertaDelanteraIzq,
+    ],
+    AccidentType.caidaObjetos || AccidentType.fenomenoNatural => [
+      VehiclePart.capo,
+      VehiclePart.puertaDelanteraDer,
+      VehiclePart.puertaTraseraIzq,
+    ],
+    _ => VehiclePart.values.toList(),
+  };
 
   static const _damageText = [
     'Abolladura profunda con pérdida de pintura.',
@@ -275,8 +397,12 @@ class MockRepository extends ChangeNotifier {
     'Fisura en la pieza y anclajes dañados.',
   ];
 
-  List<CasePhoto> _photos(double lat, double lng, DateTime date,
-      {bool synced = true}) {
+  List<CasePhoto> _photos(
+    double lat,
+    double lng,
+    DateTime date, {
+    bool synced = true,
+  }) {
     var i = 0;
     return [
       for (final a in PhotoAngle.requiredAngles)
@@ -297,6 +423,56 @@ class MockRepository extends ChangeNotifier {
     final d3 = now.subtract(const Duration(days: 2, hours: 3));
     final d4 = now.subtract(const Duration(days: 6));
     final d5 = now.subtract(const Duration(days: 1, hours: 2));
+    final d6 = now.subtract(const Duration(hours: 3));
+
+    const kiaRio = Vehicle(
+      plate: 'LCD-9012',
+      brand: 'Kia',
+      model: 'Rio',
+      year: 2021,
+      color: 'Rojo',
+      policyNumber: 'POL-90551',
+    );
+    const nissanVersa = Vehicle(
+      plate: 'LBD-2468',
+      brand: 'Nissan',
+      model: 'Versa',
+      year: 2023,
+      color: 'Plata',
+      policyNumber: 'POL-30418',
+    );
+
+    policies.addAll([
+      Policy(
+        number: 'POL-90551',
+        holderId: 'u5',
+        plan: 'Todo riesgo',
+        vehicle: kiaRio,
+        coveredTypes: AccidentType.values.toSet(),
+        exclusions: const ['Conducción en estado etílico', 'Uso comercial'],
+      ),
+      const Policy(
+        number: 'POL-30418',
+        holderId: 'u5',
+        plan: 'Básico',
+        vehicle: nissanVersa,
+        coveredTypes: {
+          AccidentType.choque,
+          AccidentType.colisionObjeto,
+          AccidentType.atropello,
+          AccidentType.robo,
+        },
+        exclusions: ['Fenómenos naturales', 'Incendio', 'Vuelco'],
+      ),
+      for (final n in ['POL-88213', 'POL-77102', 'POL-65234', 'POL-71420'])
+        Policy(
+          number: n,
+          holderId: 'otros',
+          plan: 'Todo riesgo',
+          vehicle: kiaRio,
+          coveredTypes: AccidentType.values.toSet(),
+        ),
+    ]);
 
     cases.addAll([
       ClaimCase(
@@ -317,7 +493,8 @@ class MockRepository extends ChangeNotifier {
         longitude: -79.20422,
         address: 'Av. Universitaria y Mercadillo, Loja',
         accidentDateTime: d1,
-        description: 'Choque lateral izquierdo. Paragolpes y puerta delantera '
+        description:
+            'Choque lateral izquierdo. Paragolpes y puerta delantera '
             'con abolladura profunda. Faros intactos.',
         inspectorName: 'Carlos Mendoza',
         severityIa: Severity.grave,
@@ -361,20 +538,21 @@ class MockRepository extends ChangeNotifier {
         longitude: -79.20150,
         address: 'Av. Pío Jaramillo y Catacocha, Loja',
         accidentDateTime: now.subtract(const Duration(hours: 1, minutes: 30)),
-        description: 'Colisión contra poste de alumbrado. Pendiente de inspección.',
+        description:
+            'Colisión contra poste de alumbrado. Pendiente de inspección.',
         inspectorName: 'Carlos Mendoza',
       ),
       ClaimCase(
         id: 'c1250',
         caseNumber: 'SIN-2026-001250',
-        vehicle: const Vehicle(
-          plate: 'LCD-9012',
-          brand: 'Kia',
-          model: 'Rio',
-          year: 2021,
-          color: 'Rojo',
-          policyNumber: 'POL-90551',
-        ),
+        vehicle: kiaRio,
+        origin: CaseOrigin.autoinspeccion,
+        reportedById: 'u5',
+        reportedByName: 'Pedro Salinas',
+        coverageIa: CoverageSuggestion.probablementeCubierto,
+        coverageReason:
+            'El plan Todo riesgo cubre "Fenómeno natural" y las '
+            'fotos son coherentes con el relato.',
         status: CaseStatus.pendienteRevision,
         accidentType: AccidentType.fenomenoNatural,
         latitude: -3.98110,
@@ -382,7 +560,7 @@ class MockRepository extends ChangeNotifier {
         address: 'Av. 8 de Diciembre, Loja',
         accidentDateTime: d3,
         description: 'Granizada fuerte. Abolladuras pequeñas en capó.',
-        inspectorName: 'Carlos Mendoza',
+        inspectorName: 'Por asignar',
         severityIa: Severity.leve,
         severityConfidence: 0.81,
         damages: const [
@@ -456,7 +634,8 @@ class MockRepository extends ChangeNotifier {
         longitude: -79.19880,
         address: 'Calle Bolívar y Rocafuerte, Loja',
         accidentDateTime: d5,
-        description: 'Alcance por detrás en semáforo. Paragolpes trasero hundido.',
+        description:
+            'Alcance por detrás en semáforo. Paragolpes trasero hundido.',
         inspectorName: 'Carlos Mendoza',
         severityIa: Severity.moderado,
         severityConfidence: 0.76,
@@ -471,6 +650,45 @@ class MockRepository extends ChangeNotifier {
         ],
         photos: _photos(-3.99870, -79.19880, d5, synced: false),
         synced: false,
+      ),
+      ClaimCase(
+        id: 'c1265',
+        caseNumber: 'SIN-2026-001265',
+        vehicle: nissanVersa,
+        origin: CaseOrigin.autoinspeccion,
+        reportedById: 'u5',
+        reportedByName: 'Pedro Salinas',
+        status: CaseStatus.pendienteRevision,
+        accidentType: AccidentType.fenomenoNatural,
+        latitude: -3.97650,
+        longitude: -79.21030,
+        address: 'Av. Orillas del Zamora, Loja',
+        accidentDateTime: d6,
+        description:
+            'El río se desbordó y el agua llegó hasta las puertas. '
+            'El auto no enciende.',
+        inspectorName: 'Por asignar',
+        severityIa: Severity.grave,
+        severityConfidence: 0.84,
+        coverageIa: CoverageSuggestion.probablementeNoCubierto,
+        coverageReason:
+            'El plan Básico de la póliza POL-30418 no incluye '
+            '"Fenómeno natural".',
+        damages: const [
+          Damage(
+            part: VehiclePart.puertaDelanteraIzq,
+            severity: Severity.grave,
+            confidence: 0.84,
+            description: 'Marcas de agua y lodo en el interior de la puerta.',
+          ),
+          Damage(
+            part: VehiclePart.paragolpesDelantero,
+            severity: Severity.moderado,
+            confidence: 0.78,
+            description: 'Restos de lodo y desprendimiento parcial.',
+          ),
+        ],
+        photos: _photos(-3.97650, -79.21030, d6),
       ),
     ]);
 

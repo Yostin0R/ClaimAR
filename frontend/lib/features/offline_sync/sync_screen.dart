@@ -20,10 +20,13 @@ class _SyncScreenState extends State<SyncScreen> {
     try {
       final n = await _repo.syncAll();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(n == 0
-              ? 'Todo está sincronizado'
-              : '$n caso(s) sincronizados')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            n == 0 ? 'Todo está sincronizado' : '$n caso(s) sincronizados',
+          ),
+        ),
+      );
     } on StateError catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -42,8 +45,10 @@ class _SyncScreenState extends State<SyncScreen> {
         builder: (context, _) {
           final pending = _repo.pendingSync;
           final offline = _repo.offlineMode;
-          final photos =
-              pending.fold<int>(0, (s, c) => s + c.photos.where((p) => !p.synced).length);
+          final photos = pending.fold<int>(
+            0,
+            (s, c) => s + c.photos.where((p) => !p.synced).length,
+          );
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -53,19 +58,21 @@ class _SyncScreenState extends State<SyncScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      Icon(offline ? Icons.cloud_off : Icons.cloud_done,
-                          size: 40,
-                          color: offline ? Colors.orange : Colors.green),
+                      Icon(
+                        offline ? Icons.cloud_off : Icons.cloud_done,
+                        size: 40,
+                        color: offline ? Colors.orange : Colors.green,
+                      ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(offline ? 'Sin conexión' : 'Conectado',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(color: Colors.black87)),
+                            Text(
+                              offline ? 'Sin conexión' : 'Conectado',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: Colors.black87),
+                            ),
                             Text(
                               _repo.lastSync == null
                                   ? 'Nunca sincronizado'
@@ -81,8 +88,9 @@ class _SyncScreenState extends State<SyncScreen> {
               ),
               SwitchListTile(
                 title: const Text('Simular modo sin conexión'),
-                subtitle:
-                    const Text('Los casos se guardan en el equipo igualmente'),
+                subtitle: const Text(
+                  'Los casos se guardan en el equipo igualmente',
+                ),
                 value: offline,
                 onChanged: _repo.setOfflineMode,
               ),
@@ -90,11 +98,15 @@ class _SyncScreenState extends State<SyncScreen> {
               Row(
                 children: [
                   Expanded(
-                      child: _Stat(
-                          label: 'Casos pendientes', value: '${pending.length}')),
+                    child: _Stat(
+                      label: 'Casos pendientes',
+                      value: '${pending.length}',
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
-                      child: _Stat(label: 'Fotos pendientes', value: '$photos')),
+                    child: _Stat(label: 'Fotos pendientes', value: '$photos'),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -104,23 +116,30 @@ class _SyncScreenState extends State<SyncScreen> {
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Icon(Icons.sync),
                 label: Text(_syncing ? 'Sincronizando…' : 'Sincronizar ahora'),
                 style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48)),
+                  minimumSize: const Size.fromHeight(48),
+                ),
               ),
               const SizedBox(height: 16),
               if (pending.isNotEmpty)
-                Text('Cola de envío',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Cola de envío',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               for (final c in pending)
                 ListTile(
-                  leading: const Icon(Icons.cloud_upload_outlined,
-                      color: Colors.orange),
+                  leading: const Icon(
+                    Icons.cloud_upload_outlined,
+                    color: Colors.orange,
+                  ),
                   title: Text('${c.caseNumber} · ${c.vehicle.plate}'),
                   subtitle: Text(
-                      '${c.photos.where((p) => !p.synced).length} fotos · ${c.status.label}'),
+                    '${c.photos.where((p) => !p.synced).length} fotos · ${c.status.label}',
+                  ),
                 ),
             ],
           );
@@ -143,11 +162,11 @@ class _Stat extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Text(value,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
             Text(label, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),

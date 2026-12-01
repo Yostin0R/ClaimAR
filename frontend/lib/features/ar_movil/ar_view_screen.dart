@@ -19,8 +19,7 @@ class ArViewScreen extends StatefulWidget {
 
 class _ArViewScreenState extends State<ArViewScreen>
     with SingleTickerProviderStateMixin {
-  late final ClaimCase _case =
-      MockRepository.instance.caseById(widget.caseId)!;
+  late final ClaimCase _case = MockRepository.instance.caseById(widget.caseId)!;
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
@@ -105,25 +104,26 @@ class _ArViewScreenState extends State<ArViewScreen>
   }
 
   Widget _legend() => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Wrap(
-          spacing: 12,
-          alignment: WrapAlignment.center,
-          children: [
-            for (final s in Severity.values)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.square, size: 12, color: s.color),
-                  const SizedBox(width: 4),
-                  Text(s.label,
-                      style:
-                          const TextStyle(color: Colors.white70, fontSize: 12)),
-                ],
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Wrap(
+      spacing: 12,
+      alignment: WrapAlignment.center,
+      children: [
+        for (final s in Severity.values)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.square, size: 12, color: s.color),
+              const SizedBox(width: 4),
+              Text(
+                s.label,
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
-          ],
-        ),
-      );
+            ],
+          ),
+      ],
+    ),
+  );
 
   Widget _infoPanel(BuildContext context) {
     final p = _selected;
@@ -137,26 +137,31 @@ class _ArViewScreenState extends State<ArViewScreen>
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: p == null
-          ? Text('${_case.damages.length} parte(s) con daño detectado. '
-              'Toca una zona del vehículo.')
+          ? Text(
+              '${_case.damages.length} parte(s) con daño detectado. '
+              'Toca una zona del vehículo.',
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(p.label,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  p.label,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 4),
                 if (d == null)
                   const Text('Sin daño detectado en esta parte.')
                 else ...[
-                  Text('Severidad: ${d.severity.label} · '
-                      'confianza ${percent(d.confidence)}',
-                      style: TextStyle(
-                          color: d.severity.color,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    'Severidad: ${d.severity.label} · '
+                    'confianza ${percent(d.confidence)}',
+                    style: TextStyle(
+                      color: d.severity.color,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   Text(d.description),
                 ],
               ],
@@ -174,22 +179,54 @@ Map<VehiclePart, Rect> carPartRects(Size size) {
   final side = bw * 0.2;
   return {
     VehiclePart.paragolpesDelantero: Rect.fromLTWH(l, t, bw, bh * 0.06),
-    VehiclePart.faroDelanteroIzq:
-        Rect.fromLTWH(l, t + bh * 0.065, side, bh * 0.05),
-    VehiclePart.faroDelanteroDer:
-        Rect.fromLTWH(l + bw - side, t + bh * 0.065, side, bh * 0.05),
-    VehiclePart.capo:
-        Rect.fromLTWH(l + side + 4, t + bh * 0.065, bw - 2 * side - 8, bh * 0.2),
-    VehiclePart.puertaDelanteraIzq:
-        Rect.fromLTWH(l, t + bh * 0.3, side, bh * 0.2),
-    VehiclePart.puertaDelanteraDer:
-        Rect.fromLTWH(l + bw - side, t + bh * 0.3, side, bh * 0.2),
-    VehiclePart.puertaTraseraIzq:
-        Rect.fromLTWH(l, t + bh * 0.51, side, bh * 0.2),
-    VehiclePart.puertaTraseraDer:
-        Rect.fromLTWH(l + bw - side, t + bh * 0.51, side, bh * 0.2),
-    VehiclePart.paragolpesTrasero:
-        Rect.fromLTWH(l, t + bh * 0.94, bw, bh * 0.06),
+    VehiclePart.faroDelanteroIzq: Rect.fromLTWH(
+      l,
+      t + bh * 0.065,
+      side,
+      bh * 0.05,
+    ),
+    VehiclePart.faroDelanteroDer: Rect.fromLTWH(
+      l + bw - side,
+      t + bh * 0.065,
+      side,
+      bh * 0.05,
+    ),
+    VehiclePart.capo: Rect.fromLTWH(
+      l + side + 4,
+      t + bh * 0.065,
+      bw - 2 * side - 8,
+      bh * 0.2,
+    ),
+    VehiclePart.puertaDelanteraIzq: Rect.fromLTWH(
+      l,
+      t + bh * 0.3,
+      side,
+      bh * 0.2,
+    ),
+    VehiclePart.puertaDelanteraDer: Rect.fromLTWH(
+      l + bw - side,
+      t + bh * 0.3,
+      side,
+      bh * 0.2,
+    ),
+    VehiclePart.puertaTraseraIzq: Rect.fromLTWH(
+      l,
+      t + bh * 0.51,
+      side,
+      bh * 0.2,
+    ),
+    VehiclePart.puertaTraseraDer: Rect.fromLTWH(
+      l + bw - side,
+      t + bh * 0.51,
+      side,
+      bh * 0.2,
+    ),
+    VehiclePart.paragolpesTrasero: Rect.fromLTWH(
+      l,
+      t + bh * 0.94,
+      bw,
+      bh * 0.06,
+    ),
   };
 }
 
@@ -218,11 +255,16 @@ class _CarPainter extends CustomPainter {
       Paint()..color = const Color(0xFF90A4AE),
     );
     // Techo / parabrisas
-    final roof = Rect.fromLTRB(body.left + body.width * 0.22,
-        body.top + body.height * 0.3, body.right - body.width * 0.22,
-        body.top + body.height * 0.72);
-    canvas.drawRRect(RRect.fromRectAndRadius(roof, const Radius.circular(12)),
-        Paint()..color = const Color(0xFF546E7A));
+    final roof = Rect.fromLTRB(
+      body.left + body.width * 0.22,
+      body.top + body.height * 0.3,
+      body.right - body.width * 0.22,
+      body.top + body.height * 0.72,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(roof, const Radius.circular(12)),
+      Paint()..color = const Color(0xFF546E7A),
+    );
 
     rects.forEach((part, r) {
       final sev = severityOf(part);

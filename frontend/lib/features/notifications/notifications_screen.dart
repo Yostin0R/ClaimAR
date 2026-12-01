@@ -35,17 +35,21 @@ class NotificationsScreen extends StatelessWidget {
               final n = items[i];
               return ListTile(
                 leading: CircleAvatar(child: Icon(n.kind.icon)),
-                title: Text(n.title,
-                    style: TextStyle(
-                        fontWeight:
-                            n.read ? FontWeight.normal : FontWeight.w700)),
+                title: Text(
+                  n.title,
+                  style: TextStyle(
+                    fontWeight: n.read ? FontWeight.normal : FontWeight.w700,
+                  ),
+                ),
                 subtitle: Text(n.body),
                 trailing: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(timeAgo(n.date),
-                        style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      timeAgo(n.date),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                     if (!n.read)
                       const Padding(
                         padding: EdgeInsets.only(top: 4),
@@ -56,8 +60,11 @@ class NotificationsScreen extends StatelessWidget {
                 onTap: () {
                   repo.markRead(n);
                   if (n.caseId != null) {
-                    Navigator.pushNamed(context, Routes.detalleCaso,
-                        arguments: n.caseId);
+                    Navigator.pushNamed(
+                      context,
+                      Routes.detalleCaso,
+                      arguments: n.caseId,
+                    );
                   }
                 },
               );

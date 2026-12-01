@@ -37,7 +37,13 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Reporte IA · ${_case.vehicle.plate}')),
+      appBar: AppBar(
+        title: Text(
+          _repo.isAsegurado
+              ? 'Resultado preliminar'
+              : 'Reporte IA · ${_case.vehicle.plate}',
+        ),
+      ),
       body: _analyzing || !_case.hasAnalysis
           ? _AnalyzingView(photos: _case.photos.length)
           : _report(context),
@@ -70,9 +76,11 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
             ),
           ),
         ),
+        const SectionTitle('Cobertura'),
+        CoverageCard(item: _case, preliminary: _repo.isAsegurado),
         const SectionTitle('Daños detectados por parte'),
         for (final d in _case.damages) _DamageTile(damage: d),
-        if (_case.fraudFlags.isNotEmpty) ...[
+        if (_case.fraudFlags.isNotEmpty && !_repo.isAsegurado) ...[
           const SectionTitle('Alertas para el ajustador'),
           Card(
             color: Colors.orange.shade50,
@@ -80,10 +88,14 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
               children: [
                 for (final f in _case.fraudFlags)
                   ListTile(
-                    leading: const Icon(Icons.warning_amber,
-                        color: Colors.deepOrange),
+                    leading: const Icon(
+                      Icons.warning_amber,
+                      color: Colors.deepOrange,
+                    ),
                     title: Text(fraudFlagLabels[f] ?? f),
-                    subtitle: const Text('Solo es una alerta, no una conclusión.'),
+                    subtitle: const Text(
+                      'Solo es una alerta, no una conclusión.',
+                    ),
                   ),
               ],
             ),
@@ -96,8 +108,10 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
             leading: Icon(Icons.info_outline),
             title: Text('Reporte orientativo'),
             subtitle: Text(
-                'La IA estima la severidad del daño. La aprobación del reclamo '
-                'y el monto de indemnización los decide el ajustador.'),
+              'La IA estima la severidad y sugiere la cobertura. Un inspector '
+              'confirma o corrige este análisis; la aprobación del reclamo y '
+              'el monto de indemnización los decide la aseguradora.',
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -111,12 +125,17 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: () => Navigator.pushReplacementNamed(
-              context, Routes.detalleCaso,
-              arguments: _case.id),
+            context,
+            Routes.detalleCaso,
+            arguments: _case.id,
+          ),
           icon: const Icon(Icons.dashboard_outlined),
-          label: const Text('Ver informe del caso'),
-          style:
-              OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          label: Text(
+            _repo.isAsegurado ? 'Ver mi reclamo' : 'Ver informe del caso',
+          ),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+          ),
         ),
       ],
     );
@@ -139,8 +158,10 @@ class _DamageTile extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(damage.part.label,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text(
+                    damage.part.label,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 SeverityBadge(severity: damage.severity),
               ],
@@ -159,8 +180,10 @@ class _DamageTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text('Confianza ${percent(damage.confidence)}',
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  'Confianza ${percent(damage.confidence)}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
           ],
@@ -210,10 +233,15 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(
-                width: 64, height: 64, child: CircularProgressIndicator()),
+              width: 64,
+              height: 64,
+              child: CircularProgressIndicator(),
+            ),
             const SizedBox(height: 24),
-            Text('Analizando ${widget.photos} fotos con IA…',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Analizando ${widget.photos} fotos con IA…',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 16),
             for (var i = 0; i < _stages.length; i++)
               ListTile(
@@ -222,8 +250,8 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
                   i < _stage
                       ? Icons.check_circle
                       : i == _stage
-                          ? Icons.hourglass_top
-                          : Icons.radio_button_unchecked,
+                      ? Icons.hourglass_top
+                      : Icons.radio_button_unchecked,
                   color: i < _stage ? Colors.green : null,
                 ),
                 title: Text(_stages[i]),

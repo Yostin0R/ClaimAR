@@ -65,13 +65,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Icon(Icons.car_crash, size: 72, color: scheme.primary),
                     const SizedBox(height: 8),
-                    Text('ClaimAR',
-                        textAlign: TextAlign.center,
-                        style: text.headlineLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: scheme.primary)),
-                    Text('Inspección de siniestros vehiculares',
-                        textAlign: TextAlign.center, style: text.bodyMedium),
+                    Text(
+                      'ClaimAR',
+                      textAlign: TextAlign.center,
+                      style: text.headlineLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: scheme.primary,
+                      ),
+                    ),
+                    Text(
+                      'Inspección de siniestros vehiculares',
+                      textAlign: TextAlign.center,
+                      style: text.bodyMedium,
+                    ),
                     const SizedBox(height: 32),
                     TextFormField(
                       controller: _email,
@@ -96,11 +102,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         labelText: 'Contraseña',
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
-                          icon: Icon(_obscure
-                              ? Icons.visibility
-                              : Icons.visibility_off),
-                          onPressed: () =>
-                              setState(() => _obscure = !_obscure),
+                          icon: Icon(
+                            _obscure ? Icons.visibility : Icons.visibility_off,
+                          ),
+                          onPressed: () => setState(() => _obscure = !_obscure),
                         ),
                       ),
                       validator: (v) => (v == null || v.length < 6)
@@ -112,13 +117,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     FilledButton(
                       onPressed: _loading ? null : _login,
                       style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(50)),
+                        minimumSize: const Size.fromHeight(50),
+                      ),
                       child: _loading
                           ? const SizedBox(
                               width: 22,
                               height: 22,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2))
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Ingresar'),
                     ),
                     const SizedBox(height: 12),
@@ -127,7 +133,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: const Icon(Icons.fingerprint),
                       label: const Text('Ingresar con huella'),
                       style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48)),
+                        minimumSize: const Size.fromHeight(48),
+                      ),
                     ),
                     const SizedBox(height: 28),
                     _DemoUsersCard(

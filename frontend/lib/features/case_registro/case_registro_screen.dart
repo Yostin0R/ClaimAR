@@ -22,6 +22,8 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   final _accidentForm = GlobalKey<FormState>();
 
   int _step = 0;
+  late final bool _asegurado = _repo.isAsegurado;
+  Policy? _selectedPolicy;
 
   // Vehículo
   final _plate = TextEditingController();
@@ -53,7 +55,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
       _year,
       _color,
       _policy,
-      _description
+      _description,
     ]) {
       c.dispose();
     }
@@ -63,8 +65,8 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   int get _requiredDone =>
       PhotoAngle.requiredAngles.where(_photos.containsKey).length;
 
-  void _snack(String msg) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(msg)));
+  void _snack(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
   Future<void> _locate() async {
     setState(() => _locating = true);
@@ -88,10 +90,19 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
-        context: context, initialTime: TimeOfDay.fromDateTime(_dateTime));
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_dateTime),
+    );
     if (time == null) return;
-    setState(() => _dateTime =
-        DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    setState(
+      () => _dateTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      ),
+    );
   }
 
   Future<void> _capture(PhotoAngle angle) async {
@@ -122,8 +133,10 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
         return ok;
       case 2:
         if (_requiredDone < PhotoAngle.requiredAngles.length) {
-          _snack('Faltan fotos obligatorias '
-              '($_requiredDone/${PhotoAngle.requiredAngles.length})');
+          _snack(
+            'Faltan fotos obligatorias '
+            '($_requiredDone/${PhotoAngle.requiredAngles.length})',
+          );
           return false;
         }
         return true;
@@ -158,7 +171,11 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
       description: _description.text.trim(),
       photos: _photos.values.toList(),
     );
-    _snack('Caso ${c.caseNumber} guardado en el equipo');
+    _snack(
+      _asegurado
+          ? 'Reclamo ${c.caseNumber} enviado. Lo analizará la IA y luego un inspector.'
+          : 'Caso ${c.caseNumber} guardado en el equipo',
+    );
     Navigator.pushReplacementNamed(context, Routes.severidad, arguments: c.id);
   }
 
@@ -166,13 +183,15 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Registrar siniestro'),
+        title: Text(_asegurado ? 'Reportar siniestro' : 'Registrar siniestro'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
-              child: Text(_repo.nextCaseNumber(),
-                  style: Theme.of(context).textTheme.bodySmall),
+              child: Text(
+                _repo.nextCaseNumber(),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
           ),
         ],
@@ -190,22 +209,30 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
             children: [
               FilledButton(
                 onPressed: details.onStepContinue,
-                child: Text(_step == 3 ? 'Guardar y analizar con IA' : 'Continuar'),
+                child: Text(
+                  _step == 3
+                      ? (_asegurado
+                            ? 'Enviar reclamo'
+                            : 'Guardar y analizar con IA')
+                      : 'Continuar',
+                ),
               ),
               const SizedBox(width: 8),
               if (details.onStepCancel != null)
                 TextButton(
-                    onPressed: details.onStepCancel, child: const Text('Atrás')),
+                  onPressed: details.onStepCancel,
+                  child: const Text('Atrás'),
+                ),
             ],
           ),
         ),
         steps: [
           Step(
-            title: const Text('Vehículo'),
+            title: Text(_asegurado ? 'Póliza y vehículo' : 'Vehículo'),
             subtitle: _step > 0 ? Text(_plate.text.toUpperCase()) : null,
             isActive: _step >= 0,
             state: _step > 0 ? StepState.complete : StepState.indexed,
-            content: _vehicleStep(),
+            content: _asegurado ? _policyStep() : _vehicleStep(),
           ),
           Step(
             title: const Text('Siniestro y ubicación'),
@@ -217,7 +244,8 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
           Step(
             title: const Text('Fotografías guiadas'),
             subtitle: Text(
-                '$_requiredDone/${PhotoAngle.requiredAngles.length} obligatorias'),
+              '$_requiredDone/${PhotoAngle.requiredAngles.length} obligatorias',
+            ),
             isActive: _step >= 2,
             state: _step > 2 ? StepState.complete : StepState.indexed,
             content: _photosStep(),
@@ -235,6 +263,60 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   String? _required(String? v) =>
       (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null;
 
+  Widget _policyStep() {
+    final policies = _repo.myPolicies;
+    return Form(
+      key: _vehicleForm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DropdownButtonFormField<Policy>(
+            initialValue: _selectedPolicy,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Póliza'),
+            items: [
+              for (final p in policies)
+                DropdownMenuItem(
+                  value: p,
+                  child: Text(
+                    '${p.number} · ${p.vehicle.plate} (${p.plan})',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (p) {
+              if (p == null) return;
+              setState(() {
+                _selectedPolicy = p;
+                _plate.text = p.vehicle.plate;
+                _brand.text = p.vehicle.brand;
+                _model.text = p.vehicle.model;
+                _year.text = '${p.vehicle.year}';
+                _color.text = p.vehicle.color;
+                _policy.text = p.number;
+              });
+            },
+            validator: (v) => v == null ? 'Selecciona tu póliza' : null,
+          ),
+          if (_selectedPolicy != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.directions_car),
+                title: Text(_selectedPolicy!.vehicle.description),
+                subtitle: Text(
+                  '${_selectedPolicy!.vehicle.plate} · ${_selectedPolicy!.vehicle.color}\n'
+                  'Plan ${_selectedPolicy!.plan}',
+                ),
+                isThreeLine: true,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _vehicleStep() {
     return Form(
       key: _vehicleForm,
@@ -244,7 +326,9 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
             controller: _plate,
             textCapitalization: TextCapitalization.characters,
             decoration: const InputDecoration(
-                labelText: 'Placa', hintText: 'LBC-1234'),
+              labelText: 'Placa',
+              hintText: 'LBC-1234',
+            ),
             validator: (v) {
               final r = _required(v);
               if (r != null) return r;
@@ -353,18 +437,20 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.my_location),
-              label: Text(_locating
-                  ? 'Obteniendo ubicación…'
-                  : 'Obtener ubicación GPS'),
+              label: Text(
+                _locating ? 'Obteniendo ubicación…' : 'Obtener ubicación GPS',
+              ),
             )
           else ...[
             AccidentMap(
-                latitude: _lat!,
-                longitude: _lng!,
-                address: _address!,
-                height: 140),
+              latitude: _lat!,
+              longitude: _lng!,
+              address: _address!,
+              height: 140,
+            ),
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Row(
@@ -374,7 +460,9 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
                   Text('Precisión ±${_accuracy!.round()} m'),
                   const Spacer(),
                   TextButton(
-                      onPressed: _locate, child: const Text('Actualizar')),
+                    onPressed: _locate,
+                    child: const Text('Actualizar'),
+                  ),
                 ],
               ),
             ),
@@ -383,8 +471,10 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
           TextFormField(
             controller: _description,
             maxLines: 4,
-            decoration: const InputDecoration(
-              labelText: 'Observaciones del inspector',
+            decoration: InputDecoration(
+              labelText: _asegurado
+                  ? 'Relato de lo ocurrido'
+                  : 'Observaciones del inspector',
               alignLabelWithHint: true,
               hintText: 'Describe cómo ocurrió y los daños visibles',
             ),
@@ -403,9 +493,10 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LinearProgressIndicator(
-            value: _requiredDone / total,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(8)),
+          value: _requiredDone / total,
+          minHeight: 8,
+          borderRadius: BorderRadius.circular(8),
+        ),
         const SizedBox(height: 8),
         Text('$_requiredDone de $total fotos obligatorias capturadas'),
         const SizedBox(height: 8),
@@ -416,18 +507,24 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
               backgroundColor: _photos.containsKey(a)
                   ? Colors.green.withValues(alpha: 0.15)
                   : null,
-              child: Icon(_photos.containsKey(a) ? Icons.check : a.icon,
-                  color: _photos.containsKey(a) ? Colors.green : null),
+              child: Icon(
+                _photos.containsKey(a) ? Icons.check : a.icon,
+                color: _photos.containsKey(a) ? Colors.green : null,
+              ),
             ),
             title: Text(a.required ? a.label : '${a.label} (opcional)'),
-            subtitle: Text(_photos[a] == null
-                ? a.description
-                : '${_photos[a]!.fromGallery ? 'Galería' : 'Cámara'} · '
-                    '${formatTime(_photos[a]!.timestamp)} · GPS ±${_photos[a]!.accuracy.round()} m'),
+            subtitle: Text(
+              _photos[a] == null
+                  ? a.description
+                  : '${_photos[a]!.fromGallery ? 'Galería' : 'Cámara'} · '
+                        '${formatTime(_photos[a]!.timestamp)} · GPS ±${_photos[a]!.accuracy.round()} m',
+            ),
             trailing: IconButton(
-              icon: Icon(_photos.containsKey(a)
-                  ? Icons.refresh
-                  : Icons.photo_camera_outlined),
+              icon: Icon(
+                _photos.containsKey(a)
+                    ? Icons.refresh
+                    : Icons.photo_camera_outlined,
+              ),
               onPressed: () => _capture(a),
             ),
             onTap: () => _capture(a),
@@ -445,23 +542,25 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   Widget _reviewStep() {
     final text = Theme.of(context).textTheme;
     Widget row(String k, String v) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 110, child: Text(k, style: text.bodySmall)),
-              Expanded(child: Text(v)),
-            ],
-          ),
-        );
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 110, child: Text(k, style: text.bodySmall)),
+          Expanded(child: Text(v)),
+        ],
+      ),
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            row('Vehículo',
-                '${_brand.text} ${_model.text} ${_year.text} · ${_plate.text.toUpperCase()}'),
+            row(
+              'Vehículo',
+              '${_brand.text} ${_model.text} ${_year.text} · ${_plate.text.toUpperCase()}',
+            ),
             row('Póliza', _policy.text),
             row('Tipo', _type?.label ?? '-'),
             row('Fecha', formatDateTime(_dateTime)),

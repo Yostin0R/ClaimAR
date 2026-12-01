@@ -9,6 +9,7 @@ import 'features/camera/guided_camera_screen.dart';
 import 'features/case_detalle/case_detail_screen.dart';
 import 'features/case_registro/case_registro_screen.dart';
 import 'features/home/home_shell.dart';
+import 'features/review/review_claim_screen.dart';
 import 'features/severity/severity_report_screen.dart';
 import 'shared/models/models.dart';
 
@@ -21,6 +22,7 @@ class Routes {
   static const severidad = '/caso/severidad';
   static const ar = '/caso/ar';
   static const camara = '/camara';
+  static const revisar = '/caso/revisar';
 }
 
 class ClaimArApp extends StatelessWidget {
@@ -49,35 +51,49 @@ class ClaimArApp extends StatelessWidget {
     switch (settings.name) {
       case Routes.login:
         return MaterialPageRoute(
-            settings: settings, builder: (_) => const LoginScreen());
+          settings: settings,
+          builder: (_) => const LoginScreen(),
+        );
       case Routes.home:
         return MaterialPageRoute(
-            settings: settings, builder: (_) => const HomeShell());
+          settings: settings,
+          builder: (_) => const HomeShell(),
+        );
       case Routes.nuevoCaso:
         return MaterialPageRoute(
-            settings: settings, builder: (_) => const CaseRegistroScreen());
+          settings: settings,
+          builder: (_) => const CaseRegistroScreen(),
+        );
       case Routes.detalleCaso:
         return MaterialPageRoute(
-            settings: settings,
-            builder: (_) => CaseDetailScreen(caseId: args as String));
+          settings: settings,
+          builder: (_) => CaseDetailScreen(caseId: args as String),
+        );
       case Routes.severidad:
         return MaterialPageRoute(
-            settings: settings,
-            builder: (_) => SeverityReportScreen(caseId: args as String));
+          settings: settings,
+          builder: (_) => SeverityReportScreen(caseId: args as String),
+        );
       case Routes.ar:
         return MaterialPageRoute(
-            settings: settings,
-            builder: (_) => ArViewScreen(caseId: args as String));
+          settings: settings,
+          builder: (_) => ArViewScreen(caseId: args as String),
+        );
+      case Routes.revisar:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => ReviewClaimScreen(caseId: args as String),
+        );
       case Routes.camara:
         return MaterialPageRoute<CasePhoto>(
-            settings: settings,
-            fullscreenDialog: true,
-            builder: (_) => GuidedCameraScreen(angle: args as PhotoAngle));
+          settings: settings,
+          fullscreenDialog: true,
+          builder: (_) => GuidedCameraScreen(angle: args as PhotoAngle),
+        );
     }
     return MaterialPageRoute(
-      builder: (_) => const Scaffold(
-        body: Center(child: Text('Pantalla no encontrada')),
-      ),
+      builder: (_) =>
+          const Scaffold(body: Center(child: Text('Pantalla no encontrada'))),
     );
   }
 }

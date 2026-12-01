@@ -23,12 +23,13 @@ class _CasesListScreenState extends State<CasesListScreen> {
     CaseStatus.asignado,
     CaseStatus.enProgreso,
     CaseStatus.pendienteRevision,
+    CaseStatus.visitaProgramada,
     CaseStatus.revisado,
   ];
 
   List<ClaimCase> get _visible {
     final q = _query.trim().toLowerCase();
-    return _repo.cases.where((c) {
+    return _repo.visibleCases.where((c) {
       if (_filter != null && c.status != _filter) return false;
       if (q.isEmpty) return true;
       return c.vehicle.plate.toLowerCase().contains(q) ||
@@ -40,9 +41,16 @@ class _CasesListScreenState extends State<CasesListScreen> {
   @override
   Widget build(BuildContext context) {
     final isInspector = _repo.currentUser?.role == UserRole.inspector;
+    final isAsegurado = _repo.isAsegurado;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isInspector ? 'Mis casos' : 'Casos'),
+        title: Text(
+          isAsegurado
+              ? 'Mis reclamos'
+              : isInspector
+              ? 'Mis casos'
+              : 'Casos',
+        ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(112),
           child: Column(
@@ -86,11 +94,13 @@ class _CasesListScreenState extends State<CasesListScreen> {
           ),
         ),
       ),
-      floatingActionButton: isInspector
+      floatingActionButton: isInspector || isAsegurado
           ? FloatingActionButton.extended(
               onPressed: () => Navigator.pushNamed(context, Routes.nuevoCaso),
               icon: const Icon(Icons.add_a_photo),
-              label: const Text('Nuevo siniestro'),
+              label: Text(
+                isAsegurado ? 'Reportar siniestro' : 'Nuevo siniestro',
+              ),
             )
           : null,
       body: ListenableBuilder(
@@ -134,8 +144,11 @@ class _CaseCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 6),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () =>
-            Navigator.pushNamed(context, Routes.detalleCaso, arguments: item.id),
+        onTap: () => Navigator.pushNamed(
+          context,
+          Routes.detalleCaso,
+          arguments: item.id,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -144,8 +157,10 @@ class _CaseCard extends StatelessWidget {
               CircleAvatar(
                 radius: 24,
                 backgroundColor: scheme.primaryContainer,
-                child: Icon(item.accidentType.icon,
-                    color: scheme.onPrimaryContainer),
+                child: Icon(
+                  item.accidentType.icon,
+                  color: scheme.onPrimaryContainer,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -154,27 +169,34 @@ class _CaseCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(item.vehicle.plate,
-                            style: text.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        Text(
+                          item.vehicle.plate,
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(item.caseNumber,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall),
+                          child: Text(
+                            item.caseNumber,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall,
+                          ),
                         ),
                         SyncIcon(synced: item.synced),
                       ],
                     ),
                     const SizedBox(height: 2),
                     Text(
-                        '${item.vehicle.description} · ${item.accidentType.label}',
-                        style: text.bodyMedium),
+                      '${item.vehicle.description} · ${item.accidentType.label}',
+                      style: text.bodyMedium,
+                    ),
                     Text(
-                        '${formatDateTime(item.accidentDateTime)} · ${item.address}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall),
+                      '${formatDateTime(item.accidentDateTime)} · ${item.address}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall,
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 12,
@@ -183,8 +205,13 @@ class _CaseCard extends StatelessWidget {
                       children: [
                         StatusChip(status: item.status),
                         SeverityBadge(
-                            severity: item.severityIa,
-                            confidence: item.severityConfidence),
+                          severity: item.effectiveSeverity,
+                          confidence: item.review == null
+                              ? item.severityConfidence
+                              : null,
+                        ),
+                        if (item.effectiveCoverage != null)
+                          CoverageBadge(coverage: item.effectiveCoverage!),
                       ],
                     ),
                   ],

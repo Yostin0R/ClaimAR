@@ -16,7 +16,8 @@ class CaseDetailScreen extends StatelessWidget {
 
   String _link(ClaimCase c) => 'https://claimar.app/informe/demo-${c.id}';
 
-  String _message(ClaimCase c) => '🚗 ClaimAR · Informe de siniestro\n'
+  String _message(ClaimCase c) =>
+      '🚗 ClaimAR · Informe de siniestro\n'
       'Caso: ${c.caseNumber}\n'
       'Vehículo: ${c.vehicle.description} (${c.vehicle.plate})\n'
       'Tipo: ${c.accidentType.label}\n'
@@ -39,7 +40,9 @@ class CaseDetailScreen extends StatelessWidget {
       builder: (context, _) {
         final c = repo.caseById(caseId);
         if (c == null) {
-          return const Scaffold(body: Center(child: Text('Caso no encontrado')));
+          return const Scaffold(
+            body: Center(child: Text('Caso no encontrado')),
+          );
         }
         return Scaffold(
           appBar: AppBar(
@@ -58,22 +61,42 @@ class CaseDetailScreen extends StatelessWidget {
               _HeaderCard(item: c),
               const SectionTitle('Severidad IA'),
               _SeverityCard(item: c),
-              SectionTitle('Fotografías',
-                  trailing: Text(
-                      '${c.requiredPhotosTaken}/${PhotoAngle.requiredAngles.length}')),
+              const SectionTitle('Cobertura'),
+              CoverageCard(item: c, preliminary: repo.isAsegurado),
+              if (!repo.isAsegurado &&
+                  c.origin == CaseOrigin.autoinspeccion &&
+                  c.status == CaseStatus.pendienteRevision)
+                FilledButton.icon(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    Routes.revisar,
+                    arguments: c.id,
+                  ),
+                  icon: const Icon(Icons.rate_review),
+                  label: const Text('Revisar reclamo'),
+                ),
+              SectionTitle(
+                'Fotografías',
+                trailing: Text(
+                  '${c.requiredPhotosTaken}/${PhotoAngle.requiredAngles.length}',
+                ),
+              ),
               _Gallery(item: c),
               const SectionTitle('Lugar del siniestro'),
               AccidentMap(
-                  latitude: c.latitude,
-                  longitude: c.longitude,
-                  address: c.address),
+                latitude: c.latitude,
+                longitude: c.longitude,
+                address: c.address,
+              ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
                   onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                        content:
-                            Text('Simulado: se abriría Google Maps con la ruta')),
+                      content: Text(
+                        'Simulado: se abriría Google Maps con la ruta',
+                      ),
+                    ),
                   ),
                   icon: const Icon(Icons.directions),
                   label: const Text('Cómo llegar'),
@@ -84,16 +107,22 @@ class CaseDetailScreen extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.view_in_ar, size: 32),
                   title: const Text('Vista de realidad aumentada'),
-                  subtitle: Text(c.damages.isEmpty
-                      ? 'Disponible después del análisis IA'
-                      : '${c.damages.length} parte(s) marcadas por severidad'),
+                  subtitle: Text(
+                    c.damages.isEmpty
+                        ? 'Disponible después del análisis IA'
+                        : '${c.damages.length} parte(s) marcadas por severidad',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   enabled: c.damages.isNotEmpty,
                   onTap: () =>
                       Navigator.pushNamed(context, Routes.ar, arguments: c.id),
                 ),
               ),
-              const SectionTitle('Observaciones del inspector'),
+              SectionTitle(
+                c.origin == CaseOrigin.autoinspeccion
+                    ? 'Relato del asegurado'
+                    : 'Observaciones del inspector',
+              ),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -103,8 +132,9 @@ class CaseDetailScreen extends StatelessWidget {
                       SelectableText(c.description),
                       const SizedBox(height: 8),
                       Text(
-                          '${c.inspectorName} · ${formatDateTime(c.accidentDateTime)}',
-                          style: Theme.of(context).textTheme.bodySmall),
+                        '${c.reportedByName ?? c.inspectorName} · ${formatDateTime(c.accidentDateTime)}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),
@@ -116,26 +146,31 @@ class CaseDetailScreen extends StatelessWidget {
                 onCopy: () {
                   Clipboard.setData(ClipboardData(text: _link(c)));
                   ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Enlace copiado')));
+                    const SnackBar(content: Text('Enlace copiado')),
+                  );
                 },
               ),
               const SizedBox(height: 16),
-              if (c.status == CaseStatus.asignado ||
-                  c.status == CaseStatus.enProgreso)
+              if (!repo.isAsegurado &&
+                  c.origin == CaseOrigin.campo &&
+                  (c.status == CaseStatus.asignado ||
+                      c.status == CaseStatus.enProgreso))
                 FilledButton.icon(
                   onPressed: c.hasAnalysis
                       ? () {
                           repo.updateStatus(c, CaseStatus.pendienteRevision);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                                content: Text('Caso enviado a revisión')),
+                              content: Text('Caso enviado a revisión'),
+                            ),
                           );
                         }
                       : null,
                   icon: const Icon(Icons.send),
                   label: const Text('Enviar a revisión del ajustador'),
                   style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48)),
+                    minimumSize: const Size.fromHeight(48),
+                  ),
                 ),
             ],
           ),
@@ -162,16 +197,28 @@ class _HeaderCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(item.vehicle.plate,
-                      style: text.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  child: Text(
+                    item.vehicle.plate,
+                    style: text.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
                 StatusChip(status: item.status),
               ],
             ),
             const SizedBox(height: 4),
             Text(
-                '${item.vehicle.description} · ${item.vehicle.color} · Póliza ${item.vehicle.policyNumber}'),
+              '${item.vehicle.description} · ${item.vehicle.color} · Póliza ${item.vehicle.policyNumber}',
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(item.origin.icon, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(item.origin.label)),
+              ],
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -189,8 +236,10 @@ class _HeaderCard extends StatelessWidget {
                 const Spacer(),
                 SyncIcon(synced: item.synced),
                 const SizedBox(width: 4),
-                Text(item.synced ? 'Sincronizado' : 'Sin sincronizar',
-                    style: text.bodySmall),
+                Text(
+                  item.synced ? 'Sincronizado' : 'Sin sincronizar',
+                  style: text.bodySmall,
+                ),
               ],
             ),
           ],
@@ -212,14 +261,18 @@ class _SeverityCard extends StatelessWidget {
         child: ListTile(
           leading: const Icon(Icons.auto_awesome),
           title: const Text('Sin análisis todavía'),
-          subtitle: Text(item.requiredPhotosTaken <
-                  PhotoAngle.requiredAngles.length
-              ? 'Faltan fotos obligatorias para analizar'
-              : 'Toca para analizar las fotos con IA'),
+          subtitle: Text(
+            item.requiredPhotosTaken < PhotoAngle.requiredAngles.length
+                ? 'Faltan fotos obligatorias para analizar'
+                : 'Toca para analizar las fotos con IA',
+          ),
           trailing: const Icon(Icons.chevron_right),
           enabled: item.requiredPhotosTaken >= PhotoAngle.requiredAngles.length,
-          onTap: () => Navigator.pushNamed(context, Routes.severidad,
-              arguments: item.id),
+          onTap: () => Navigator.pushNamed(
+            context,
+            Routes.severidad,
+            arguments: item.id,
+          ),
         ),
       );
     }
@@ -233,9 +286,10 @@ class _SeverityCard extends StatelessWidget {
           child: Row(
             children: [
               SeverityGauge(
-                  severity: item.severityIa!,
-                  confidence: item.severityConfidence!,
-                  size: 150),
+                severity: item.severityIa!,
+                confidence: item.severityConfidence!,
+                size: 150,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -246,13 +300,19 @@ class _SeverityCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Row(
                           children: [
-                            Icon(Icons.circle, size: 10, color: d.severity.color),
+                            Icon(
+                              Icons.circle,
+                              size: 10,
+                              color: d.severity.color,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text(d.part.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12)),
+                              child: Text(
+                                d.part.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             ),
                           ],
                         ),
@@ -262,18 +322,27 @@ class _SeverityCard extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 6),
                         child: Row(
                           children: [
-                            const Icon(Icons.warning_amber,
-                                size: 16, color: Colors.deepOrange),
+                            const Icon(
+                              Icons.warning_amber,
+                              size: 16,
+                              color: Colors.deepOrange,
+                            ),
                             const SizedBox(width: 4),
-                            Text('${item.fraudFlags.length} alerta(s)',
-                                style: const TextStyle(
-                                    fontSize: 12, color: Colors.deepOrange)),
+                            Text(
+                              '${item.fraudFlags.length} alerta(s)',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.deepOrange,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     const SizedBox(height: 6),
-                    const Text('Ver reporte completo ›',
-                        style: TextStyle(fontSize: 12)),
+                    const Text(
+                      'Ver reporte completo ›',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ],
                 ),
               ),
@@ -335,8 +404,9 @@ class _Gallery extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final angles =
-        PhotoAngle.values.where((a) => a.required || item.photoFor(a) != null);
+    final angles = PhotoAngle.values.where(
+      (a) => a.required || item.photoFor(a) != null,
+    );
     return GridView.count(
       crossAxisCount: 4,
       shrinkWrap: true,
@@ -420,8 +490,10 @@ class _ShareSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Compartir informe',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Compartir informe',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -429,8 +501,10 @@ class _ShareSheet extends StatelessWidget {
                 color: const Color(0xFFDCF8C6),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(message,
-                  style: const TextStyle(color: Colors.black87)),
+              child: Text(
+                message,
+                style: const TextStyle(color: Colors.black87),
+              ),
             ),
             const SizedBox(height: 16),
             ListTile(
@@ -450,8 +524,9 @@ class _ShareSheet extends StatelessWidget {
               onTap: () {
                 Clipboard.setData(ClipboardData(text: link));
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enlace copiado')));
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Enlace copiado')));
               },
             ),
           ],

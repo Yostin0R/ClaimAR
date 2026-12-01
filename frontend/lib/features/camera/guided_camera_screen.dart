@@ -42,13 +42,13 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
   bool get _ready => _gpsOk && _timeOk && _orientationOk;
 
   CasePhoto _photo({required bool gallery}) => CasePhoto(
-        angle: widget.angle,
-        timestamp: DateTime.now(),
-        latitude: -3.99313,
-        longitude: -79.20422,
-        accuracy: gallery ? 35 : 8,
-        fromGallery: gallery,
-      );
+    angle: widget.angle,
+    timestamp: DateTime.now(),
+    latitude: -3.99313,
+    longitude: -79.20422,
+    accuracy: gallery ? 35 : 8,
+    fromGallery: gallery,
+  );
 
   Future<void> _capture() async {
     setState(() => _flash = true);
@@ -63,15 +63,18 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Foto de galería'),
         content: const Text(
-            'Las fotos de galería se marcan para revisión porque sus metadatos '
-            '(GPS y hora) no se verifican en el momento. ¿Continuar?'),
+          'Las fotos de galería se marcan para revisión porque sus metadatos '
+          '(GPS y hora) no se verifican en el momento. ¿Continuar?',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Usar foto')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Usar foto'),
+          ),
         ],
       ),
     );
@@ -94,7 +97,11 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF37474F), Color(0xFF263238), Color(0xFF455A64)],
+                colors: [
+                  Color(0xFF37474F),
+                  Color(0xFF263238),
+                  Color(0xFF455A64),
+                ],
               ),
             ),
           ),
@@ -111,20 +118,29 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
                     Expanded(
                       child: Column(
                         children: [
-                          Text(a.label,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700)),
-                          Text(a.description,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 12)),
+                          Text(
+                            a.label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            a.description,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: Icon(_flashOn ? Icons.flash_on : Icons.flash_off,
-                          color: Colors.white),
+                      icon: Icon(
+                        _flashOn ? Icons.flash_on : Icons.flash_off,
+                        color: Colors.white,
+                      ),
                       onPressed: () => setState(() => _flashOn = !_flashOn),
                     ),
                   ],
@@ -195,19 +211,24 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
   }
 
   Widget _check(String label, bool ok) => Chip(
-        visualDensity: VisualDensity.compact,
-        backgroundColor: Colors.black54,
-        side: BorderSide.none,
-        avatar: ok
-            ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 18)
-            : const SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.white)),
-        label: Text(label,
-            style: const TextStyle(color: Colors.white, fontSize: 12)),
-      );
+    visualDensity: VisualDensity.compact,
+    backgroundColor: Colors.black54,
+    side: BorderSide.none,
+    avatar: ok
+        ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 18)
+        : const SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          ),
+    label: Text(
+      label,
+      style: const TextStyle(color: Colors.white, fontSize: 12),
+    ),
+  );
 }
 
 /// Silueta lateral de un auto como guía de encuadre.
@@ -231,13 +252,16 @@ class _SilhouettePainter extends CustomPainter {
     final body = Path()
       ..moveTo(left, top + h * 0.75)
       ..lineTo(left, top + h * 0.45)
-      ..quadraticBezierTo(left + w * 0.02, top + h * 0.35, left + w * 0.15,
-          top + h * 0.32)
+      ..quadraticBezierTo(
+        left + w * 0.02,
+        top + h * 0.35,
+        left + w * 0.15,
+        top + h * 0.32,
+      )
       ..lineTo(left + w * 0.3, top + h * 0.05)
       ..lineTo(left + w * 0.68, top + h * 0.05)
       ..lineTo(left + w * 0.82, top + h * 0.32)
-      ..quadraticBezierTo(
-          left + w, top + h * 0.38, left + w, top + h * 0.55)
+      ..quadraticBezierTo(left + w, top + h * 0.38, left + w, top + h * 0.55)
       ..lineTo(left + w, top + h * 0.75)
       ..close();
     canvas.drawPath(body, paint);

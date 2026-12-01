@@ -49,6 +49,48 @@ class Vehicle {
   String get description => '$brand $model $year';
 }
 
+/// Póliza del asegurado: define qué tipos de siniestro cubre.
+class Policy {
+  const Policy({
+    required this.number,
+    required this.holderId,
+    required this.plan,
+    required this.vehicle,
+    required this.coveredTypes,
+    this.exclusions = const [],
+  });
+
+  final String number;
+  final String holderId;
+  final String plan;
+  final Vehicle vehicle;
+  final Set<AccidentType> coveredTypes;
+  final List<String> exclusions;
+}
+
+/// Revisión del inspector sobre el análisis de la IA.
+class InspectorReview {
+  const InspectorReview({
+    required this.inspectorName,
+    required this.confirmed,
+    required this.severity,
+    required this.coverage,
+    required this.notes,
+    required this.requiresVisit,
+    required this.date,
+  });
+
+  final String inspectorName;
+
+  /// true = confirmó a la IA; false = la rectificó.
+  final bool confirmed;
+  final Severity severity;
+  final CoverageSuggestion coverage;
+  final String notes;
+  final bool requiresVisit;
+  final DateTime date;
+}
+
 class Damage {
   const Damage({
     required this.part,
@@ -96,15 +138,34 @@ class ClaimCase {
     required this.accidentDateTime,
     required this.description,
     required this.inspectorName,
+    this.origin = CaseOrigin.campo,
+    this.reportedById,
+    this.reportedByName,
     this.severityIa,
     this.severityConfidence,
+    this.coverageIa,
+    this.coverageReason,
+    this.review,
     List<String>? fraudFlags,
     List<Damage>? damages,
     List<CasePhoto>? photos,
     this.synced = true,
-  })  : fraudFlags = fraudFlags ?? [],
-        damages = damages ?? [],
-        photos = photos ?? [];
+  }) : fraudFlags = fraudFlags ?? [],
+       damages = damages ?? [],
+       photos = photos ?? [];
+
+  final CaseOrigin origin;
+  final String? reportedById;
+  final String? reportedByName;
+  CoverageSuggestion? coverageIa;
+  String? coverageReason;
+  InspectorReview? review;
+
+  /// Severidad vigente: la del inspector si ya revisó, si no la de la IA.
+  Severity? get effectiveSeverity => review?.severity ?? severityIa;
+
+  /// Cobertura vigente: la del inspector si ya revisó, si no la de la IA.
+  CoverageSuggestion? get effectiveCoverage => review?.coverage ?? coverageIa;
 
   final String id;
   final String caseNumber;
@@ -116,7 +177,7 @@ class ClaimCase {
   final String address;
   final DateTime accidentDateTime;
   final String description;
-  final String inspectorName;
+  String inspectorName;
   Severity? severityIa;
   double? severityConfidence;
   List<String> fraudFlags;
@@ -126,11 +187,8 @@ class ClaimCase {
 
   bool get hasAnalysis => severityIa != null;
 
-  int get requiredPhotosTaken => photos
-      .where((p) => p.angle.required)
-      .map((p) => p.angle)
-      .toSet()
-      .length;
+  int get requiredPhotosTaken =>
+      photos.where((p) => p.angle.required).map((p) => p.angle).toSet().length;
 
   CasePhoto? photoFor(PhotoAngle angle) {
     for (final p in photos) {

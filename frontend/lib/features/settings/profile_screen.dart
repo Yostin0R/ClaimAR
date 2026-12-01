@@ -30,19 +30,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: CircleAvatar(
               radius: 40,
               backgroundColor: scheme.primaryContainer,
-              child: Text(user?.initials ?? '?',
-                  style: TextStyle(
-                      fontSize: 28, color: scheme.onPrimaryContainer)),
+              child: Text(
+                user?.initials ?? '?',
+                style: TextStyle(
+                  fontSize: 28,
+                  color: scheme.onPrimaryContainer,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 8),
           Center(
-            child: Text(user?.fullName ?? '',
-                style: Theme.of(context).textTheme.titleLarge),
+            child: Text(
+              user?.fullName ?? '',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
-          Center(
-            child: Chip(label: Text(user?.role.label ?? '')),
-          ),
+          Center(child: Chip(label: Text(user?.role.label ?? ''))),
           ListTile(
             leading: const Icon(Icons.email_outlined),
             title: Text(user?.email ?? ''),
@@ -79,8 +83,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               applicationName: 'ClaimAR',
               applicationVersion: '1.0.0 (datos simulados)',
               children: const [
-                Text('App para inspectores de siniestros vehiculares: '
-                    'registro guiado, severidad IA y vista AR.'),
+                Text(
+                  'App de reclamos vehiculares: el asegurado reporta, la IA '
+                  'sugiere severidad y cobertura y el inspector confirma.',
+                ),
               ],
             ),
           ),
@@ -90,7 +96,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onTap: () {
               repo.logout();
               Navigator.pushNamedAndRemoveUntil(
-                  context, Routes.login, (_) => false);
+                context,
+                Routes.login,
+                (_) => false,
+              );
             },
           ),
         ],

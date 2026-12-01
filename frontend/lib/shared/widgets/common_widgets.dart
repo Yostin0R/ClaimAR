@@ -20,8 +20,8 @@ class SeverityBadge extends StatelessWidget {
     final text = s == null
         ? 'Sin análisis'
         : confidence == null
-            ? s.label
-            : '${s.label} · ${percent(confidence!)}';
+        ? s.label
+        : '${s.label} · ${percent(confidence!)}';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -37,7 +37,10 @@ class SeverityBadge extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-                color: color, fontSize: 12, fontWeight: FontWeight.w600),
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -59,14 +62,19 @@ class StatusChip extends StatelessWidget {
         Container(
           width: 8,
           height: 8,
-          decoration:
-              BoxDecoration(color: status.color, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: status.color,
+            shape: BoxShape.circle,
+          ),
         ),
         const SizedBox(width: 6),
         Text(
           status.label,
           style: TextStyle(
-              color: status.color, fontSize: 12, fontWeight: FontWeight.w600),
+            color: status.color,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );
@@ -130,8 +138,10 @@ class SeverityGauge extends StatelessWidget {
                     fontSize: size * 0.1,
                   ),
                 ),
-                Text('Confianza ${percent(confidence)}',
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  'Confianza ${percent(confidence)}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
           ),
@@ -209,9 +219,11 @@ class PhotoThumb extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(taken ? Icons.photo_camera : Icons.add_a_photo_outlined,
-                color: taken ? Colors.white : scheme.onSurfaceVariant,
-                size: 22),
+            Icon(
+              taken ? Icons.photo_camera : Icons.add_a_photo_outlined,
+              color: taken ? Colors.white : scheme.onSurfaceVariant,
+              size: 22,
+            ),
             const SizedBox(height: 4),
             Text(
               angle.label,
@@ -244,11 +256,11 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(text,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
           ?trailing,
         ],
@@ -293,8 +305,10 @@ class AccidentMap extends StatelessWidget {
               right: 8,
               bottom: 8,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(8),
@@ -315,7 +329,10 @@ class AccidentMap extends StatelessWidget {
 class _MapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFE8EEF2));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFE8EEF2),
+    );
     final block = Paint()..color = const Color(0xFFD6E4D3);
     final road = Paint()
       ..color = Colors.white
@@ -324,22 +341,196 @@ class _MapPainter extends CustomPainter {
       ..color = Colors.white
       ..strokeWidth = 4;
     canvas.drawRect(
-        Rect.fromLTWH(size.width * 0.05, size.height * 0.08, size.width * 0.3,
-            size.height * 0.3),
-        block);
+      Rect.fromLTWH(
+        size.width * 0.05,
+        size.height * 0.08,
+        size.width * 0.3,
+        size.height * 0.3,
+      ),
+      block,
+    );
     canvas.drawRect(
-        Rect.fromLTWH(size.width * 0.62, size.height * 0.55, size.width * 0.32,
-            size.height * 0.35),
-        block);
+      Rect.fromLTWH(
+        size.width * 0.62,
+        size.height * 0.55,
+        size.width * 0.32,
+        size.height * 0.35,
+      ),
+      block,
+    );
     for (var x = 0.0; x < size.width; x += 46) {
       canvas.drawLine(Offset(x, 0), Offset(x + 30, size.height), minor);
     }
-    canvas.drawLine(Offset(0, size.height * 0.45),
-        Offset(size.width, size.height * 0.5), road);
-    canvas.drawLine(Offset(size.width * 0.55, 0),
-        Offset(size.width * 0.45, size.height), road);
+    canvas.drawLine(
+      Offset(0, size.height * 0.45),
+      Offset(size.width, size.height * 0.5),
+      road,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.55, 0),
+      Offset(size.width * 0.45, size.height),
+      road,
+    );
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Etiqueta de la sugerencia de cobertura.
+class CoverageBadge extends StatelessWidget {
+  const CoverageBadge({super.key, required this.coverage});
+
+  final CoverageSuggestion coverage;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = coverage.color;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.6)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(coverage.icon, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(
+            coverage.label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tarjeta con la sugerencia de cobertura de la IA y, si existe,
+/// la decisión del inspector.
+class CoverageCard extends StatelessWidget {
+  const CoverageCard({super.key, required this.item, this.preliminary = false});
+
+  final ClaimCase item;
+
+  /// Texto para el asegurado: resultado preliminar.
+  final bool preliminary;
+
+  @override
+  Widget build(BuildContext context) {
+    final cov = item.coverageIa;
+    final review = item.review;
+    final text = Theme.of(context).textTheme;
+    if (cov == null) {
+      return const Card(
+        child: ListTile(
+          leading: Icon(Icons.policy_outlined),
+          title: Text('Cobertura sin analizar'),
+          subtitle: Text('Se calcula junto con el análisis IA.'),
+        ),
+      );
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(cov.icon, color: cov.color, size: 32),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Sugerencia de la IA', style: text.bodySmall),
+                      Text(
+                        cov.label,
+                        style: text.titleMedium?.copyWith(
+                          color: cov.color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (item.coverageReason != null) ...[
+              const SizedBox(height: 8),
+              Text(item.coverageReason!),
+            ],
+            const Divider(height: 24),
+            if (review == null)
+              Row(
+                children: [
+                  const Icon(Icons.hourglass_top, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      preliminary
+                          ? 'Resultado preliminar. Un inspector revisará tu reclamo '
+                                'y confirmará o corregirá este análisis.'
+                          : 'Pendiente de revisión por un inspector.',
+                      style: text.bodySmall,
+                    ),
+                  ),
+                ],
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        review.confirmed ? Icons.check_circle : Icons.edit_note,
+                        color: review.confirmed
+                            ? Colors.green
+                            : Colors.deepPurple,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${review.inspectorName} '
+                          '${review.confirmed ? 'confirmó' : 'rectificó'} el análisis',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      SeverityBadge(severity: review.severity),
+                      CoverageBadge(coverage: review.coverage),
+                      if (review.requiresVisit)
+                        const Chip(
+                          visualDensity: VisualDensity.compact,
+                          avatar: Icon(Icons.directions_car, size: 16),
+                          label: Text('Visita presencial'),
+                        ),
+                    ],
+                  ),
+                  if (review.notes.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text('"${review.notes}"'),
+                  ],
+                  Text(formatDateTime(review.date), style: text.bodySmall),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
