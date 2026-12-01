@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
@@ -51,7 +51,13 @@ class _ReviewInboxScreenState extends State<ReviewInboxScreen> {
           children: [
             BrandMark(size: 40),
             SizedBox(width: AppSpacing.md),
-            BrandTitle(subtitle: 'Forense'),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: BrandTitle(subtitle: 'Forense'),
+              ),
+            ),
           ],
         ),
         actions: [
@@ -60,70 +66,72 @@ class _ReviewInboxScreenState extends State<ReviewInboxScreen> {
             builder: (context, _) => Padding(
               padding: const EdgeInsets.only(right: AppSpacing.lg),
               child: _repo.offlineMode
-                  ? const Pill(label: 'OFFLINE', color: AppColors.warning)
-                  : const Pill(label: 'ONLINE', color: AppColors.success),
+                  ? Pill(label: 'OFFLINE', color: context.estados.aviso)
+                  : Pill(label: 'ONLINE', color: context.estados.exito),
             ),
           ),
         ],
       ),
-      body: ListenableBuilder(
-        listenable: _repo,
-        builder: (context, _) {
-          final all = _repo.pendingReviews;
-          final items = _apply(all);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.xl,
-            ),
-            children: [
-              _InspectorHeader(
-                name: _repo.currentUser?.fullName ?? 'Perito',
-                pending: all.length,
-                alerts: all.where((c) => c.fraudFlags.isNotEmpty).length,
-                syncPercent: _repo.cases.isEmpty
-                    ? 1
-                    : _repo.cases.where((c) => c.synced).length /
-                          _repo.cases.length,
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: _repo,
+          builder: (context, _) {
+            final all = _repo.pendingReviews;
+            final items = _apply(all);
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.xl,
               ),
-              AppSpacing.gapMd,
-              SearchBar(
-                hintText: 'Buscar por VIN, placa o siniestro',
-                leading: const Icon(Icons.search),
-                elevation: const WidgetStatePropertyAll(0),
-                onChanged: (v) => setState(() => _query = v),
-              ),
-              AppSpacing.gapMd,
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _chip('Todos (${all.length})', _Filter.todos),
-                    _chip(
-                      'Urgente / Grave (${all.where(_isUrgent).length})',
-                      _Filter.urgentes,
-                    ),
-                    _chip(
-                      'Alertas (${all.where((c) => c.fraudFlags.isNotEmpty).length})',
-                      _Filter.alertas,
-                    ),
-                  ],
+              children: [
+                _InspectorHeader(
+                  name: _repo.currentUser?.fullName ?? 'Perito',
+                  pending: all.length,
+                  alerts: all.where((c) => c.fraudFlags.isNotEmpty).length,
+                  syncPercent: _repo.cases.isEmpty
+                      ? 1
+                      : _repo.cases.where((c) => c.synced).length /
+                            _repo.cases.length,
                 ),
-              ),
-              AppSpacing.gapMd,
-              if (items.isEmpty)
-                const _Empty()
-              else
-                for (final c in items) ...[
-                  _ReviewCard(item: c),
-                  AppSpacing.gapMd,
-                ],
-              const _FieldInspectionCard(),
-            ],
-          );
-        },
+                AppSpacing.gapMd,
+                SearchBar(
+                  hintText: 'Buscar por VIN, placa o siniestro',
+                  leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll(0),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+                AppSpacing.gapMd,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _chip('Todos (${all.length})', _Filter.todos),
+                      _chip(
+                        'Urgente / Grave (${all.where(_isUrgent).length})',
+                        _Filter.urgentes,
+                      ),
+                      _chip(
+                        'Alertas (${all.where((c) => c.fraudFlags.isNotEmpty).length})',
+                        _Filter.alertas,
+                      ),
+                    ],
+                  ),
+                ),
+                AppSpacing.gapMd,
+                if (items.isEmpty)
+                  const _Empty()
+                else
+                  for (final c in items) ...[
+                    _ReviewCard(item: c),
+                    AppSpacing.gapMd,
+                  ],
+                const _FieldInspectionCard(),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -156,8 +164,8 @@ class _InspectorHeader extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       padding: AppSpacing.card,
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceMuted,
+      decoration: BoxDecoration(
+        color: context.colores.surfaceContainerLow,
         borderRadius: AppRadius.lgAll,
       ),
       child: Column(
@@ -165,12 +173,14 @@ class _InspectorHeader extends StatelessWidget {
         children: [
           Text(
             'GUARDIÁN FORENSE ACTIVO',
-            style: text.labelSmall?.copyWith(color: AppColors.success),
+            style: text.labelSmall?.copyWith(color: context.estados.exito),
           ),
           Text(name, style: text.headlineSmall),
           Text(
             'Perito inspector',
-            style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+            style: text.bodySmall?.copyWith(
+              color: context.colores.onSurfaceVariant,
+            ),
           ),
           AppSpacing.gapMd,
           // Ley de Miller: tres indicadores, no más.
@@ -180,7 +190,7 @@ class _InspectorHeader extends StatelessWidget {
                 child: MetricTile(
                   label: 'Por validar',
                   value: '$pending',
-                  color: AppColors.primary,
+                  color: context.colores.primary,
                   icon: Icons.pending_actions,
                 ),
               ),
@@ -189,7 +199,7 @@ class _InspectorHeader extends StatelessWidget {
                 child: MetricTile(
                   label: 'Alertas',
                   value: '$alerts',
-                  color: AppColors.danger,
+                  color: context.estados.peligro,
                   icon: Icons.gpp_maybe_outlined,
                 ),
               ),
@@ -198,7 +208,7 @@ class _InspectorHeader extends StatelessWidget {
                 child: MetricTile(
                   label: 'Sync',
                   value: percent(syncPercent),
-                  color: AppColors.success,
+                  color: context.estados.exito,
                   icon: Icons.cloud_done_outlined,
                 ),
               ),
@@ -239,52 +249,57 @@ class _ReviewCard extends StatelessWidget {
                     horizontal: AppSpacing.sm,
                     vertical: AppSpacing.xs,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: context.colores.primary,
                     borderRadius: AppRadius.smAll,
                   ),
                   child: Text(
                     item.caseNumber,
-                    style: text.labelMedium?.copyWith(color: Colors.white),
+                    style: text.labelMedium?.copyWith(
+                      color: context.colores.onPrimary,
+                    ),
                   ),
                 ),
                 Text(
                   'Recibido ${timeAgo(item.accidentDateTime)}',
-                  style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+                  style: text.bodySmall?.copyWith(
+                    color: context.colores.onSurfaceVariant,
+                  ),
                 ),
                 if (hasAlert)
-                  const Pill(
+                  Pill(
                     label: 'Alerta de fraude',
-                    color: AppColors.danger,
+                    color: context.estados.peligro,
                     icon: Icons.gpp_maybe_outlined,
                   )
                 else if (sev != null)
                   Pill(
                     label:
                         '${sev.label} (${percent(item.severityConfidence ?? 0)})',
-                    color: sev.color,
+                    color: context.estados.severidad(sev),
                     icon: Icons.warning_amber_rounded,
                   ),
               ],
             ),
             AppSpacing.gapSm,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            Wrap(
+              spacing: AppSpacing.md,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 Text(item.vehicle.plate, style: text.headlineSmall),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    item.vehicle.description,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                Text(
+                  item.vehicle.description,
+                  style: text.bodyMedium?.copyWith(
+                    color: context.colores.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
             Text(
               '${item.accidentType.label} · ${item.reportedByName ?? 'Asegurado'}',
-              style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+              style: text.bodySmall?.copyWith(
+                color: context.colores.onSurfaceVariant,
+              ),
             ),
             AppSpacing.gapMd,
             Row(
@@ -302,7 +317,9 @@ class _ReviewCard extends StatelessWidget {
                   child: MetricTile(
                     label: 'Sugerencia IA',
                     value: cov?.label ?? 'Pendiente',
-                    color: cov?.color ?? AppColors.inkMuted,
+                    color:
+                        (cov == null ? null : context.estados.cobertura(cov)) ??
+                        context.colores.onSurfaceVariant,
                     caption: '${item.photos.length}/7 ángulos',
                   ),
                 ),
@@ -312,7 +329,9 @@ class _ReviewCard extends StatelessWidget {
               AppSpacing.gapMd,
               Text(
                 'DAÑOS DETECTADOS (VISIÓN COMPUTACIONAL)',
-                style: text.labelSmall?.copyWith(color: AppColors.inkMuted),
+                style: text.labelSmall?.copyWith(
+                  color: context.colores.onSurfaceVariant,
+                ),
               ),
               AppSpacing.gapXs,
               Wrap(
@@ -323,7 +342,11 @@ class _ReviewCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.circle, size: 8, color: d.severity.fill),
+                        Icon(
+                          Icons.circle,
+                          size: 8,
+                          color: context.estados.relleno(d.severity),
+                        ),
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
@@ -340,8 +363,8 @@ class _ReviewCard extends StatelessWidget {
               AppSpacing.gapMd,
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: const BoxDecoration(
-                  color: AppColors.dangerSoft,
+                decoration: BoxDecoration(
+                  color: context.estados.peligroSuave,
                   borderRadius: AppRadius.mdAll,
                 ),
                 child: Column(
@@ -351,7 +374,7 @@ class _ReviewCard extends StatelessWidget {
                       Text(
                         fraudFlagLabels[f] ?? f,
                         style: text.bodySmall?.copyWith(
-                          color: AppColors.danger,
+                          color: context.estados.peligro,
                         ),
                       ),
                   ],
@@ -413,8 +436,8 @@ class _FieldInspectionCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       padding: AppSpacing.card,
-      decoration: const BoxDecoration(
-        color: AppColors.primary,
+      decoration: BoxDecoration(
+        color: context.colores.primary,
         borderRadius: AppRadius.lgAll,
       ),
       child: Column(
@@ -422,23 +445,27 @@ class _FieldInspectionCard extends StatelessWidget {
         children: [
           Text(
             'MODO FORENSE TERRENO',
-            style: text.labelSmall?.copyWith(color: AppColors.secondarySoft),
+            style: text.labelSmall?.copyWith(
+              color: context.colores.secondaryContainer,
+            ),
           ),
           AppSpacing.gapXs,
           Text(
             'Iniciar inspección presencial',
-            style: text.titleLarge?.copyWith(color: Colors.white),
+            style: text.titleLarge?.copyWith(color: context.colores.onPrimary),
           ),
           Text(
             'Captura guiada en el lugar, también sin conexión.',
-            style: text.bodyMedium?.copyWith(color: AppColors.secondarySoft),
+            style: text.bodyMedium?.copyWith(
+              color: context.colores.secondaryContainer,
+            ),
           ),
           AppSpacing.gapMd,
           FilledButton.icon(
             onPressed: () => Navigator.pushNamed(context, Routes.nuevoCaso),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.emergency,
-              foregroundColor: Colors.white,
+              backgroundColor: context.estados.emergencia,
+              foregroundColor: context.estados.sobreEmergencia,
             ),
             icon: const Icon(Icons.photo_camera_outlined),
             label: const Text('Cámara guiada'),
@@ -458,7 +485,7 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
       child: Column(
         children: [
-          const Icon(Icons.task_alt, size: 56, color: AppColors.success),
+          Icon(Icons.task_alt, size: 56, color: context.estados.exito),
           AppSpacing.gapSm,
           Text(
             'No hay reclamos pendientes con este filtro',

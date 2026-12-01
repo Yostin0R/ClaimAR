@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+// Los colores de severidad, estado y cobertura no viven aquí: dependen del
+// modo claro/oscuro y se resuelven con `context.estados` (tema_app.dart).
 
 /// Roles de usuario (ver especificación §2.2 / §12.2).
 enum UserRole {
@@ -16,17 +17,16 @@ enum UserRole {
 
 /// Estados del caso (tabla `cases.status`).
 enum CaseStatus {
-  asignado('Asignado', AppColors.neutral),
-  enProgreso('En progreso', AppColors.secondary),
-  pendienteRevision('En revisión', AppColors.warning),
-  visitaProgramada('Visita programada', AppColors.purple),
-  revisado('Revisado', AppColors.success),
-  cerrado('Cerrado', AppColors.neutral),
-  cancelado('Cancelado', AppColors.danger);
+  asignado('Asignado'),
+  enProgreso('En progreso'),
+  pendienteRevision('En revisión'),
+  visitaProgramada('Visita programada'),
+  revisado('Revisado'),
+  cerrado('Cerrado'),
+  cancelado('Cancelado');
 
-  const CaseStatus(this.label, this.color);
+  const CaseStatus(this.label);
   final String label;
-  final Color color;
 }
 
 /// Tipos de siniestro vehicular cubiertos (§2.1).
@@ -47,19 +47,13 @@ enum AccidentType {
 
 /// Severidad clasificada por la IA (4 clases).
 enum Severity {
-  leve('Leve', AppColors.success, AppColors.successFill, 1),
-  moderado('Moderado', AppColors.warning, AppColors.warningFill, 2),
-  grave('Grave', Color(0xFFC2410C), AppColors.emergencyFill, 3),
-  perdidaTotal('Pérdida total', AppColors.danger, AppColors.dangerFill, 4);
+  leve('Leve', 1),
+  moderado('Moderado', 2),
+  grave('Grave', 3),
+  perdidaTotal('Pérdida total', 4);
 
-  const Severity(this.label, this.color, this.fill, this.level);
+  const Severity(this.label, this.level);
   final String label;
-
-  /// Tono para texto e íconos (contraste AA sobre blanco).
-  final Color color;
-
-  /// Tono vivo de Stitch para rellenos, anillos y máscaras.
-  final Color fill;
   final int level;
 }
 
@@ -147,21 +141,12 @@ enum CaseOrigin {
 
 /// Sugerencia de cobertura de la IA. Es orientativa: decide el inspector.
 enum CoverageSuggestion {
-  probablementeCubierto(
-    'Probablemente cubierto',
-    AppColors.success,
-    Icons.verified_user,
-  ),
-  probablementeNoCubierto(
-    'Probablemente no cubierto',
-    AppColors.danger,
-    Icons.gpp_bad,
-  ),
-  requiereRevision('Requiere revisión', AppColors.warning, Icons.policy);
+  probablementeCubierto('Probablemente cubierto', Icons.verified_user),
+  probablementeNoCubierto('Probablemente no cubierto', Icons.gpp_bad),
+  requiereRevision('Requiere revisión', Icons.policy);
 
-  const CoverageSuggestion(this.label, this.color, this.icon);
+  const CoverageSuggestion(this.label, this.icon);
   final String label;
-  final Color color;
   final IconData icon;
 }
 

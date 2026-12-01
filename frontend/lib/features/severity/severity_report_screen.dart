@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
@@ -47,9 +47,11 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
               : 'Reporte IA · ${_case.vehicle.plate}',
         ),
       ),
-      body: _analyzing || !_case.hasAnalysis
-          ? _AnalyzingView(photos: _case.photos.length)
-          : _report(context),
+      body: SafeArea(
+        child: _analyzing || !_case.hasAnalysis
+            ? _AnalyzingView(photos: _case.photos.length)
+            : _report(context),
+      ),
     );
   }
 
@@ -63,8 +65,8 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
         // Encabezado: deja claro que es preliminar (la IA solo sugiere).
         Container(
           padding: AppSpacing.card,
-          decoration: const BoxDecoration(
-            color: AppColors.surfaceMuted,
+          decoration: BoxDecoration(
+            color: context.colores.surfaceContainerLow,
             borderRadius: AppRadius.lgAll,
           ),
           child: Column(
@@ -72,7 +74,7 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.check_circle, color: AppColors.success),
+                  Icon(Icons.check_circle, color: context.estados.exito),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
@@ -80,7 +82,12 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
                       style: text.titleMedium,
                     ),
                   ),
-                  Pill(label: _case.status.label, color: _case.status.color),
+                  Flexible(
+                    child: Pill(
+                      label: _case.status.label,
+                      color: context.estados.estadoCaso(_case.status),
+                    ),
+                  ),
                 ],
               ),
               AppSpacing.gapSm,
@@ -103,7 +110,7 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
                   children: [
                     ConfidenceRing(
                       value: _case.severityConfidence!,
-                      color: sev.fill,
+                      color: context.estados.relleno(sev),
                     ),
                     const SizedBox(width: AppSpacing.lg),
                     Expanded(
@@ -113,7 +120,7 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
                           Text(
                             'NIVEL ${sev.label.toUpperCase()}',
                             style: text.titleMedium?.copyWith(
-                              color: sev.color,
+                              color: context.estados.severidad(sev),
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -122,7 +129,7 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
                             '${_case.damages.length} componente(s) con daño · '
                             '${_case.photos.length} fotos analizadas',
                             style: text.bodySmall?.copyWith(
-                              color: AppColors.inkMuted,
+                              color: context.colores.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -135,7 +142,9 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'DESGLOSE DE PIEZAS',
-                    style: text.labelSmall?.copyWith(color: AppColors.inkMuted),
+                    style: text.labelSmall?.copyWith(
+                      color: context.colores.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 AppSpacing.gapSm,
@@ -149,14 +158,14 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
         if (_case.fraudFlags.isNotEmpty && !aseg) ...[
           const SectionTitle('Alertas para el perito'),
           Card(
-            color: AppColors.dangerSoft,
+            color: context.estados.peligroSuave,
             child: Column(
               children: [
                 for (final f in _case.fraudFlags)
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.gpp_maybe_outlined,
-                      color: AppColors.danger,
+                      color: context.estados.peligro,
                     ),
                     title: Text(fraudFlagLabels[f] ?? f),
                     subtitle: const Text(
@@ -235,21 +244,38 @@ class _DamageRow extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.canvas,
+      decoration: BoxDecoration(
+        color: context.colores.surface,
         borderRadius: AppRadius.smAll,
       ),
       child: Row(
         children: [
-          const Icon(Icons.car_repair, size: 18, color: AppColors.inkMuted),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(damage.part.label, style: text.bodyMedium)),
-          Text(
-            percent(damage.confidence),
-            style: text.labelLarge?.copyWith(color: damage.severity.color),
+          Icon(
+            Icons.car_repair,
+            size: 18,
+            color: context.colores.onSurfaceVariant,
           ),
           const SizedBox(width: AppSpacing.sm),
-          Pill(label: damage.severity.label, color: damage.severity.color),
+          Expanded(
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(damage.part.label, style: text.bodyMedium),
+                Text(
+                  percent(damage.confidence),
+                  style: text.labelLarge?.copyWith(
+                    color: context.estados.severidad(damage.severity),
+                  ),
+                ),
+                Pill(
+                  label: damage.severity.label,
+                  color: context.estados.severidad(damage.severity),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -276,11 +302,15 @@ class _NextStep extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 16,
-          backgroundColor: first ? AppColors.primary : AppColors.surfaceMuted,
+          backgroundColor: first
+              ? context.colores.primary
+              : context.colores.surfaceContainerLow,
           child: Text(
             '$number',
             style: text.labelLarge?.copyWith(
-              color: first ? Colors.white : AppColors.primary,
+              color: first
+                  ? context.colores.onPrimary
+                  : context.colores.primary,
             ),
           ),
         ),
@@ -292,7 +322,9 @@ class _NextStep extends StatelessWidget {
               Text(title, style: text.titleSmall),
               Text(
                 body,
-                style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+                style: text.bodySmall?.copyWith(
+                  color: context.colores.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -361,7 +393,7 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
                       : i == _stage
                       ? Icons.hourglass_top
                       : Icons.radio_button_unchecked,
-                  color: i < _stage ? AppColors.success : null,
+                  color: i < _stage ? context.estados.exito : null,
                 ),
                 title: Text(_stages[i]),
               ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../app.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
@@ -16,66 +16,69 @@ class NotificationsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Notificaciones'),
         actions: [
-          TextButton(
+          IconButton(
+            tooltip: 'Marcar todas como leídas',
             onPressed: repo.markAllRead,
-            child: const Text('Marcar leídas'),
+            icon: const Icon(Icons.done_all),
           ),
         ],
       ),
-      body: ListenableBuilder(
-        listenable: repo,
-        builder: (context, _) {
-          final items = repo.notifications;
-          if (items.isEmpty) {
-            return const Center(child: Text('No tienes notificaciones'));
-          }
-          return ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) {
-              final n = items[i];
-              return ListTile(
-                leading: CircleAvatar(child: Icon(n.kind.icon)),
-                title: Text(
-                  n.title,
-                  style: TextStyle(
-                    fontWeight: n.read ? FontWeight.normal : FontWeight.w700,
-                  ),
-                ),
-                subtitle: Text(n.body),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      timeAgo(n.date),
-                      style: Theme.of(context).textTheme.bodySmall,
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: repo,
+          builder: (context, _) {
+            final items = repo.notifications;
+            if (items.isEmpty) {
+              return const Center(child: Text('No tienes notificaciones'));
+            }
+            return ListView.separated(
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, i) {
+                final n = items[i];
+                return ListTile(
+                  leading: CircleAvatar(child: Icon(n.kind.icon)),
+                  title: Text(
+                    n.title,
+                    style: TextStyle(
+                      fontWeight: n.read ? FontWeight.normal : FontWeight.w700,
                     ),
-                    if (!n.read)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 4),
-                        child: Icon(
-                          Icons.circle,
-                          size: 10,
-                          color: AppColors.secondary,
-                        ),
+                  ),
+                  subtitle: Text(n.body),
+                  trailing: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        timeAgo(n.date),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                  ],
-                ),
-                onTap: () {
-                  repo.markRead(n);
-                  if (n.caseId != null) {
-                    Navigator.pushNamed(
-                      context,
-                      Routes.detalleCaso,
-                      arguments: n.caseId,
-                    );
-                  }
-                },
-              );
-            },
-          );
-        },
+                      if (!n.read)
+                        Padding(
+                          padding: EdgeInsets.only(top: 4),
+                          child: Icon(
+                            Icons.circle,
+                            size: 10,
+                            color: context.colores.secondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                  onTap: () {
+                    repo.markRead(n);
+                    if (n.caseId != null) {
+                      Navigator.pushNamed(
+                        context,
+                        Routes.detalleCaso,
+                        arguments: n.caseId,
+                      );
+                    }
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

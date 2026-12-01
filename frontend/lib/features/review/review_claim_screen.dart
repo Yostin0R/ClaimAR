@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
@@ -84,172 +84,174 @@ class _ReviewClaimScreenState extends State<ReviewClaimScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${c.caseNumber} · ${c.vehicle.description}',
-                    style: text.titleSmall,
-                  ),
-                  Text(
-                    '${c.accidentType.label} · ${formatDateTime(c.accidentDateTime)}',
-                  ),
-                  Text(c.address, style: text.bodySmall),
-                  const SizedBox(height: 8),
-                  Text('Relato del asegurado', style: text.labelMedium),
-                  Text('"${c.description}"'),
-                ],
-              ),
-            ),
-          ),
-          SectionTitle(
-            'Fotos del asegurado',
-            trailing: Text('${c.photos.length}'),
-          ),
-          SizedBox(
-            height: 76,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final p in c.photos)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: SizedBox(
-                      width: 76,
-                      child: PhotoThumb(angle: p.angle, photo: p),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SectionTitle('Análisis de la IA'),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      SeverityBadge(
-                        severity: c.severityIa,
-                        confidence: c.severityConfidence,
-                      ),
-                      if (c.coverageIa != null)
-                        CoverageBadge(coverage: c.coverageIa!),
-                    ],
-                  ),
-                  if (c.coverageReason != null) ...[
-                    const SizedBox(height: 8),
-                    Text(c.coverageReason!),
-                  ],
-                  const SizedBox(height: 8),
-                  for (final d in c.damages)
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      '• ${d.part.label}: ${d.severity.label} '
-                      '(${percent(d.confidence)})',
+                      '${c.caseNumber} · ${c.vehicle.description}',
+                      style: text.titleSmall,
                     ),
-                  for (final f in c.fraudFlags)
+                    Text(
+                      '${c.accidentType.label} · ${formatDateTime(c.accidentDateTime)}',
+                    ),
+                    Text(c.address, style: text.bodySmall),
+                    const SizedBox(height: 8),
+                    Text('Relato del asegurado', style: text.labelMedium),
+                    Text('"${c.description}"'),
+                  ],
+                ),
+              ),
+            ),
+            SectionTitle(
+              'Fotos del asegurado',
+              trailing: Text('${c.photos.length}'),
+            ),
+            SizedBox(
+              height: 76,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final p in c.photos)
                     Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.warning_amber,
-                            size: 18,
-                            color: AppColors.danger,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(child: Text(fraudFlagLabels[f] ?? f)),
-                        ],
+                      padding: const EdgeInsets.only(right: 8),
+                      child: SizedBox(
+                        width: 76,
+                        child: PhotoThumb(angle: p.angle, photo: p),
                       ),
                     ),
                 ],
               ),
             ),
-          ),
-          const SectionTitle('Tu decisión'),
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(
-                value: true,
-                icon: Icon(Icons.check),
-                label: Text('Confirmar IA'),
+            const SectionTitle('Análisis de la IA'),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        SeverityBadge(
+                          severity: c.severityIa,
+                          confidence: c.severityConfidence,
+                        ),
+                        if (c.coverageIa != null)
+                          CoverageBadge(coverage: c.coverageIa!),
+                      ],
+                    ),
+                    if (c.coverageReason != null) ...[
+                      const SizedBox(height: 8),
+                      Text(c.coverageReason!),
+                    ],
+                    const SizedBox(height: 8),
+                    for (final d in c.damages)
+                      Text(
+                        '• ${d.part.label}: ${d.severity.label} '
+                        '(${percent(d.confidence)})',
+                      ),
+                    for (final f in c.fraudFlags)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.warning_amber,
+                              size: 18,
+                              color: context.estados.peligro,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(child: Text(fraudFlagLabels[f] ?? f)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              ButtonSegment(
-                value: false,
-                icon: Icon(Icons.edit),
-                label: Text('Rectificar'),
+            ),
+            const SectionTitle('Tu decisión'),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(
+                  value: true,
+                  icon: Icon(Icons.check),
+                  label: Text('Confirmar IA'),
+                ),
+                ButtonSegment(
+                  value: false,
+                  icon: Icon(Icons.edit),
+                  label: Text('Rectificar'),
+                ),
+              ],
+              selected: {_confirm},
+              onSelectionChanged: (s) => setState(() => _confirm = s.first),
+            ),
+            if (!_confirm) ...[
+              const SizedBox(height: 16),
+              DropdownButtonFormField<Severity>(
+                initialValue: _severity,
+                decoration: const InputDecoration(labelText: 'Severidad'),
+                items: [
+                  for (final s in Severity.values)
+                    DropdownMenuItem(value: s, child: Text(s.label)),
+                ],
+                onChanged: (v) => setState(() => _severity = v ?? _severity),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<CoverageSuggestion>(
+                initialValue: _coverage,
+                decoration: const InputDecoration(labelText: 'Cobertura'),
+                items: [
+                  for (final cv in CoverageSuggestion.values)
+                    DropdownMenuItem(value: cv, child: Text(cv.label)),
+                ],
+                onChanged: (v) => setState(() => _coverage = v ?? _coverage),
               ),
             ],
-            selected: {_confirm},
-            onSelectionChanged: (s) => setState(() => _confirm = s.first),
-          ),
-          if (!_confirm) ...[
-            const SizedBox(height: 16),
-            DropdownButtonFormField<Severity>(
-              initialValue: _severity,
-              decoration: const InputDecoration(labelText: 'Severidad'),
-              items: [
-                for (final s in Severity.values)
-                  DropdownMenuItem(value: s, child: Text(s.label)),
-              ],
-              onChanged: (v) => setState(() => _severity = v ?? _severity),
-            ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<CoverageSuggestion>(
-              initialValue: _coverage,
-              decoration: const InputDecoration(labelText: 'Cobertura'),
-              items: [
-                for (final cv in CoverageSuggestion.values)
-                  DropdownMenuItem(value: cv, child: Text(cv.label)),
-              ],
-              onChanged: (v) => setState(() => _coverage = v ?? _coverage),
+            TextField(
+              controller: _notes,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: _confirm
+                    ? 'Nota para el asegurado (opcional)'
+                    : 'Motivo de la rectificación',
+                alignLabelWithHint: true,
+              ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Requiere visita presencial'),
+              subtitle: const Text('Pasa a inspección en campo'),
+              value: _visit,
+              onChanged: (v) => setState(() => _visit = v),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _submit,
+              icon: const Icon(Icons.send),
+              label: const Text('Guardar revisión'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'La aprobación final del reclamo y el monto de indemnización '
+              'los define el ajustador.',
+              style: text.bodySmall,
+              textAlign: TextAlign.center,
             ),
           ],
-          const SizedBox(height: 12),
-          TextField(
-            controller: _notes,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: _confirm
-                  ? 'Nota para el asegurado (opcional)'
-                  : 'Motivo de la rectificación',
-              alignLabelWithHint: true,
-            ),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Requiere visita presencial'),
-            subtitle: const Text('Pasa a inspección en campo'),
-            value: _visit,
-            onChanged: (v) => setState(() => _visit = v),
-          ),
-          const SizedBox(height: 8),
-          FilledButton.icon(
-            onPressed: _submit,
-            icon: const Icon(Icons.send),
-            label: const Text('Guardar revisión'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'La aprobación final del reclamo y el monto de indemnización '
-            'los define el ajustador.',
-            style: text.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-        ],
+        ),
       ),
     );
   }

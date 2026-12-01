@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/enums.dart';
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../models/models.dart';
@@ -25,7 +25,9 @@ class SeverityBadge extends StatelessWidget {
         : '${s.label} · ${percent(confidence!)}';
     return Pill(
       label: text,
-      color: s?.color ?? AppColors.inkMuted,
+      color:
+          (s == null ? null : context.estados.severidad(s)) ??
+          context.colores.onSurfaceVariant,
       icon: Icons.auto_awesome,
     );
   }
@@ -90,7 +92,7 @@ class StatusChip extends StatelessWidget {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: status.color,
+            color: context.estados.estadoCaso(status),
             shape: BoxShape.circle,
           ),
         ),
@@ -98,7 +100,7 @@ class StatusChip extends StatelessWidget {
         Text(
           status.label,
           style: TextStyle(
-            color: status.color,
+            color: context.estados.estadoCaso(status),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -121,7 +123,7 @@ class SyncIcon extends StatelessWidget {
       child: Icon(
         synced ? Icons.cloud_done : Icons.cloud_upload_outlined,
         size: 18,
-        color: synced ? AppColors.success : AppColors.warning,
+        color: synced ? context.estados.exito : context.estados.aviso,
       ),
     );
   }
@@ -151,7 +153,9 @@ class SeverityGauge extends StatelessWidget {
         width: size,
         height: size * 0.68,
         child: CustomPaint(
-          painter: _GaugePainter(value),
+          painter: _GaugePainter(value, [
+            for (final s in Severity.values) context.estados.relleno(s),
+          ], context.colores.onSurface),
           child: Align(
             alignment: Alignment.bottomCenter,
             child: Column(
@@ -160,7 +164,7 @@ class SeverityGauge extends StatelessWidget {
                 Text(
                   severity.label.toUpperCase(),
                   style: TextStyle(
-                    color: severity.color,
+                    color: context.estados.severidad(severity),
                     fontWeight: FontWeight.w800,
                     fontSize: size * 0.1,
                   ),
@@ -179,9 +183,11 @@ class SeverityGauge extends StatelessWidget {
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter(this.value);
+  _GaugePainter(this.value, this.segmentos, this.aguja);
 
   final double value;
+  final List<Color> segmentos;
+  final Color aguja;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -196,7 +202,7 @@ class _GaugePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..strokeCap = StrokeCap.butt
-        ..color = Severity.values[i].fill;
+        ..color = segmentos[i];
       final start = pi + i * pi / segments + gap / 2;
       canvas.drawArc(rect, start, pi / segments - gap, false, paint);
     }
@@ -204,11 +210,11 @@ class _GaugePainter extends CustomPainter {
     final needleLen = radius - stroke;
     final tip = center + Offset(cos(angle), sin(angle)) * needleLen;
     final needle = Paint()
-      ..color = Colors.black87
+      ..color = aguja
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, tip, needle);
-    canvas.drawCircle(center, 6, Paint()..color = Colors.black87);
+    canvas.drawCircle(center, 6, Paint()..color = aguja);
   }
 
   @override
@@ -247,7 +253,7 @@ class PhotoThumb extends StatelessWidget {
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 2),
-                      color: Colors.black.withValues(alpha: 0.55),
+                      color: ColoresVisor.velo,
                       child: Text(
                         angle.label,
                         maxLines: 1,
@@ -255,7 +261,7 @@ class PhotoThumb extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 9,
-                          color: Colors.white,
+                          color: ColoresVisor.texto,
                         ),
                       ),
                     ),
@@ -281,18 +287,23 @@ class PhotoThumb extends StatelessWidget {
                 children: [
                   Icon(
                     taken ? Icons.photo_camera : Icons.add_a_photo_outlined,
-                    color: taken ? Colors.white : scheme.onSurfaceVariant,
+                    color: taken ? scheme.onPrimary : scheme.onSurfaceVariant,
                     size: 22,
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    angle.label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: taken ? Colors.white : scheme.onSurfaceVariant,
+                  // Flexible: con la letra del sistema al máximo la etiqueta
+                  // se recorta con "…" en vez de desbordar la miniatura.
+                  Flexible(
+                    child: Text(
+                      angle.label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: taken
+                            ? scheme.onPrimary
+                            : scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -336,8 +347,11 @@ class CoverageBadge extends StatelessWidget {
   final CoverageSuggestion coverage;
 
   @override
-  Widget build(BuildContext context) =>
-      Pill(label: coverage.label, color: coverage.color, icon: coverage.icon);
+  Widget build(BuildContext context) => Pill(
+    label: coverage.label,
+    color: context.estados.cobertura(coverage),
+    icon: coverage.icon,
+  );
 }
 
 /// Tarjeta con la sugerencia de cobertura de la IA y, si existe,
@@ -372,7 +386,7 @@ class CoverageCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(cov.icon, color: cov.color, size: 32),
+                Icon(cov.icon, color: context.estados.cobertura(cov), size: 32),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -382,7 +396,7 @@ class CoverageCard extends StatelessWidget {
                       Text(
                         cov.label,
                         style: text.titleMedium?.copyWith(
-                          color: cov.color,
+                          color: context.estados.cobertura(cov),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -421,8 +435,8 @@ class CoverageCard extends StatelessWidget {
                       Icon(
                         review.confirmed ? Icons.check_circle : Icons.edit_note,
                         color: review.confirmed
-                            ? AppColors.success
-                            : AppColors.purple,
+                            ? context.estados.exito
+                            : context.estados.morado,
                       ),
                       const SizedBox(width: 6),
                       Expanded(

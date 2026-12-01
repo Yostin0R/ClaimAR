@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/widgets/stitch_widgets.dart';
@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.sos, color: AppColors.emergency, size: 40),
+        icon: Icon(Icons.sos, color: context.estados.emergencia, size: 40),
         title: const Text('Asistencia 24/7'),
         content: const Text(
           'Simulado: se llamaría a la línea de asistencia vial de la '
@@ -102,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Inspección pericial aumentada',
                       textAlign: TextAlign.center,
                       style: text.titleSmall?.copyWith(
-                        color: AppColors.inkMuted,
+                        color: context.colores.onSurfaceVariant,
                       ),
                     ),
                     AppSpacing.gapXl,
@@ -184,11 +184,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: _loading ? null : _login,
                               iconAlignment: IconAlignment.end,
                               icon: _loading
-                                  ? const SizedBox.square(
+                                  ? SizedBox.square(
                                       dimension: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Colors.white,
+                                        color: context.colores.onPrimary,
                                       ),
                                     )
                                   : const Icon(Icons.arrow_forward),
@@ -202,14 +202,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     Row(
                       children: [
                         const Expanded(child: Divider()),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          child: Text(
-                            'O AUTENTICACIÓN RÁPIDA',
-                            style: text.labelSmall?.copyWith(
-                              color: AppColors.inkMuted,
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            child: Text(
+                              'O AUTENTICACIÓN RÁPIDA',
+                              textAlign: TextAlign.center,
+                              style: text.labelSmall?.copyWith(
+                                color: context.colores.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),
@@ -219,10 +222,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     AppSpacing.gapLg,
                     Card(
                       child: ListTile(
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.fingerprint,
                           size: 32,
-                          color: AppColors.secondary,
+                          color: context.colores.secondary,
                         ),
                         title: const Text('Huella / Face ID'),
                         subtitle: const Text('Autenticación biométrica local'),
@@ -236,7 +239,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       AppSpacing.gapMd,
                       // Von Restorff: el único bloque naranja es la emergencia.
                       Material(
-                        color: AppColors.emergency,
+                        color: context.estados.emergencia,
                         borderRadius: AppRadius.mdAll,
                         child: InkWell(
                           borderRadius: AppRadius.mdAll,
@@ -245,9 +248,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             padding: AppSpacing.card,
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.emergency_outlined,
-                                  color: Colors.white,
+                                  color: context.estados.sobreEmergencia,
                                   size: 32,
                                 ),
                                 const SizedBox(width: AppSpacing.md),
@@ -259,20 +262,25 @@ class _LoginScreenState extends State<LoginScreen> {
                                       Text(
                                         '¿Emergencia en carretera?',
                                         style: text.titleMedium?.copyWith(
-                                          color: Colors.white,
+                                          color:
+                                              context.estados.sobreEmergencia,
                                         ),
                                       ),
                                       Text(
                                         'Asistencia 24/7 sin iniciar sesión',
                                         style: text.bodyMedium?.copyWith(
-                                          color: Colors.white,
+                                          color:
+                                              context.estados.sobreEmergencia,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const Icon(Icons.sos, color: Colors.white),
+                                Icon(
+                                  Icons.sos,
+                                  color: context.estados.sobreEmergencia,
+                                ),
                               ],
                             ),
                           ),
@@ -293,7 +301,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Protección de Datos Personales (LOPDP, Ecuador).',
                       textAlign: TextAlign.center,
                       style: text.bodySmall?.copyWith(
-                        color: AppColors.inkMuted,
+                        color: context.colores.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -319,7 +327,7 @@ class _DemoUsersCard extends StatelessWidget {
         .where((u) => (u.role == UserRole.asegurado) == asegurado)
         .toList();
     return Card(
-      color: AppColors.surfaceMuted,
+      color: context.colores.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Column(

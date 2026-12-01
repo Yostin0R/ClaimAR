@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
@@ -21,29 +21,31 @@ class PoliciesScreen extends StatelessWidget {
     final repo = MockRepository.instance;
     return Scaffold(
       appBar: AppBar(title: const Text('Mis pólizas')),
-      body: ListenableBuilder(
-        listenable: repo,
-        builder: (context, _) {
-          final policies = repo.myPolicies;
-          if (policies.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Text(
-                  'No tienes pólizas registradas. Comunícate con tu aseguradora.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: repo,
+          builder: (context, _) {
+            final policies = repo.myPolicies;
+            if (policies.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Text(
+                    'No tienes pólizas registradas. Comunícate con tu aseguradora.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
-              ),
+              );
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: policies.length,
+              separatorBuilder: (_, _) => AppSpacing.gapMd,
+              itemBuilder: (context, i) => _PolicyCard(policy: policies[i]),
             );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            itemCount: policies.length,
-            separatorBuilder: (_, _) => AppSpacing.gapMd,
-            itemBuilder: (context, i) => _PolicyCard(policy: policies[i]),
-          );
-        },
+          },
+        ),
       ),
     );
   }
@@ -77,25 +79,25 @@ class _PolicyCard extends StatelessWidget {
                       Text(
                         'Nº ${policy.number}',
                         style: text.bodySmall?.copyWith(
-                          color: AppColors.inkMuted,
+                          color: context.colores.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Pill(label: 'Activa', color: AppColors.success),
+                Pill(label: 'Activa', color: context.estados.exito),
               ],
             ),
             AppSpacing.gapMd,
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceMuted,
+              decoration: BoxDecoration(
+                color: context.colores.surfaceContainerLow,
                 borderRadius: AppRadius.mdAll,
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.directions_car, color: AppColors.primary),
+                  Icon(Icons.directions_car, color: context.colores.primary),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
@@ -114,7 +116,7 @@ class _PolicyCard extends StatelessWidget {
                 for (final t in policy.coveredTypes)
                   Pill(
                     label: t.label,
-                    color: AppColors.success,
+                    color: context.estados.exito,
                     icon: Icons.check,
                   ),
               ],
@@ -128,7 +130,7 @@ class _PolicyCard extends StatelessWidget {
                   for (final t in notCovered)
                     Pill(
                       label: t.label,
-                      color: AppColors.danger,
+                      color: context.estados.peligro,
                       icon: Icons.close,
                     ),
                 ],
@@ -141,10 +143,10 @@ class _PolicyCard extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.remove_circle_outline,
                         size: 16,
-                        color: AppColors.inkMuted,
+                        color: context.colores.onSurfaceVariant,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(child: Text(e, style: text.bodyMedium)),

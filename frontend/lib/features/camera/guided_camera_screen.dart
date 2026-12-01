@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../tema/tema_app.dart';
 import '../../core/constants/enums.dart';
 import '../../shared/models/models.dart';
 
@@ -87,146 +88,156 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
   Widget build(BuildContext context) {
     final a = widget.angle;
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // "Vista previa" simulada
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF37474F),
-                  Color(0xFF263238),
-                  Color(0xFF455A64),
-                ],
+      backgroundColor: ColoresVisor.fondo,
+      body: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // "Vista previa" simulada
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    ColoresVisor.panelClaro,
+                    ColoresVisor.fondo,
+                    ColoresVisor.panelClaro,
+                  ],
+                ),
               ),
             ),
-          ),
-          CustomPaint(painter: _SilhouettePainter(_ready)),
-          SafeArea(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Text(
-                            a.label,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            a.description,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        _flashOn ? Icons.flash_on : Icons.flash_off,
-                        color: Colors.white,
-                      ),
-                      onPressed: () => setState(() => _flashOn = !_flashOn),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    _check('GPS ±8 m', _gpsOk),
-                    _check('Hora verificada', _timeOk),
-                    _check('Orientación', _orientationOk),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  _ready
-                      ? 'Encuadra el vehículo dentro de la silueta'
-                      : 'Validando sensores…',
-                  style: const TextStyle(color: Colors.white),
-                ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 0, 32, 24),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            CustomPaint(painter: _SilhouettePainter(_ready)),
+            SafeArea(
+              child: Column(
+                children: [
+                  Row(
                     children: [
-                      IconButton.filledTonal(
-                        iconSize: 28,
-                        onPressed: _fromGallery,
-                        icon: const Icon(Icons.photo_library_outlined),
-                        tooltip: 'Galería',
+                      IconButton(
+                        icon: const Icon(
+                          Icons.close,
+                          color: ColoresVisor.texto,
+                        ),
+                        onPressed: () => Navigator.pop(context),
                       ),
-                      GestureDetector(
-                        onTap: _ready ? _capture : null,
-                        child: Container(
-                          width: 78,
-                          height: 78,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 4),
-                          ),
-                          padding: const EdgeInsets.all(5),
-                          child: DecoratedBox(
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              a.label,
+                              style: const TextStyle(
+                                color: ColoresVisor.texto,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              a.description,
+                              style: const TextStyle(
+                                color: ColoresVisor.textoSuave,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          _flashOn ? Icons.flash_on : Icons.flash_off,
+                          color: ColoresVisor.texto,
+                        ),
+                        onPressed: () => setState(() => _flashOn = !_flashOn),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      _check('GPS ±8 m', _gpsOk),
+                      _check('Hora verificada', _timeOk),
+                      _check('Orientación', _orientationOk),
+                    ],
+                  ),
+                  const Spacer(),
+                  Text(
+                    _ready
+                        ? 'Encuadra el vehículo dentro de la silueta'
+                        : 'Validando sensores…',
+                    style: const TextStyle(color: ColoresVisor.texto),
+                  ),
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 0, 32, 24),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton.filledTonal(
+                          iconSize: 28,
+                          onPressed: _fromGallery,
+                          icon: const Icon(Icons.photo_library_outlined),
+                          tooltip: 'Galería',
+                        ),
+                        GestureDetector(
+                          onTap: _ready ? _capture : null,
+                          child: Container(
+                            width: 78,
+                            height: 78,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: _ready ? Colors.white : Colors.white24,
+                              border: Border.all(
+                                color: ColoresVisor.texto,
+                                width: 4,
+                              ),
+                            ),
+                            padding: const EdgeInsets.all(5),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _ready
+                                    ? ColoresVisor.texto
+                                    : ColoresVisor.apagado,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 56),
-                    ],
+                        const SizedBox(width: 56),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          IgnorePointer(
-            child: AnimatedOpacity(
-              opacity: _flash ? 1 : 0,
-              duration: const Duration(milliseconds: 120),
-              child: const ColoredBox(color: Colors.white),
+            IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _flash ? 1 : 0,
+                duration: const Duration(milliseconds: 120),
+                child: const ColoredBox(color: ColoresVisor.texto),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _check(String label, bool ok) => Chip(
     visualDensity: VisualDensity.compact,
-    backgroundColor: Colors.black54,
+    backgroundColor: ColoresVisor.velo,
     side: BorderSide.none,
     avatar: ok
-        ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 18)
+        ? const Icon(Icons.check_circle, color: ColoresVisor.guia, size: 18)
         : const SizedBox(
             width: 14,
             height: 14,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Colors.white,
+              color: ColoresVisor.texto,
             ),
           ),
     label: Text(
       label,
-      style: const TextStyle(color: Colors.white, fontSize: 12),
+      style: const TextStyle(color: ColoresVisor.texto, fontSize: 12),
     ),
   );
 }
@@ -239,7 +250,7 @@ class _SilhouettePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final color = ready ? Colors.greenAccent : Colors.white70;
+    final color = ready ? ColoresVisor.guia : ColoresVisor.textoSuave;
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

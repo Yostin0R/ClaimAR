@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:claimar/app.dart';
+import 'package:claimar/main.dart';
 
 void main() {
   testWidgets('Muestra la pantalla de login', (tester) async {

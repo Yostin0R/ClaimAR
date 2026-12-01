@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 
@@ -81,7 +81,7 @@ class _AccidentMapState extends State<AccidentMap> {
                   initialZoom: 16,
                   minZoom: 3,
                   maxZoom: 18.5,
-                  backgroundColor: AppColors.surfaceMuted,
+                  backgroundColor: context.colores.surfaceContainerLow,
                   interactionOptions: const InteractionOptions(
                     flags:
                         InteractiveFlag.drag |
@@ -106,8 +106,10 @@ class _AccidentMapState extends State<AccidentMap> {
                           point: _point,
                           radius: accuracy,
                           useRadiusInMeter: true,
-                          color: AppColors.primary.withValues(alpha: 0.10),
-                          borderColor: AppColors.primary.withValues(
+                          color: context.colores.primary.withValues(
+                            alpha: 0.10,
+                          ),
+                          borderColor: context.colores.primary.withValues(
                             alpha: 0.45,
                           ),
                           borderStrokeWidth: 2,
@@ -126,13 +128,15 @@ class _AccidentMapState extends State<AccidentMap> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.surface.withValues(alpha: 0.82),
+                  color: context.colores.surfaceContainerLowest.withValues(
+                    alpha: 0.82,
+                  ),
                   borderRadius: AppRadius.smAll,
                 ),
                 child: Text(
                   '© OpenStreetMap contributors',
                   style: text.labelSmall?.copyWith(
-                    color: AppColors.inkMuted,
+                    color: context.colores.onSurfaceVariant,
                     fontSize: 9,
                   ),
                 ),
@@ -150,7 +154,9 @@ class _AccidentMapState extends State<AccidentMap> {
                       Icon(
                         failed ? Icons.cloud_off : Icons.gps_fixed,
                         size: 14,
-                        color: failed ? AppColors.warning : AppColors.success,
+                        color: failed
+                            ? context.estados.aviso
+                            : context.estados.exito,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -184,10 +190,10 @@ class _AccidentMapState extends State<AccidentMap> {
               child: _glass(
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on,
                       size: 18,
-                      color: AppColors.primary,
+                      color: context.colores.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -200,14 +206,14 @@ class _AccidentMapState extends State<AccidentMap> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(
-                              color: AppColors.ink,
+                              color: context.colores.onSurface,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             formatCoords(widget.latitude, widget.longitude),
                             style: text.labelSmall?.copyWith(
-                              color: AppColors.inkMuted,
+                              color: context.colores.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -217,7 +223,10 @@ class _AccidentMapState extends State<AccidentMap> {
                       onPressed: _copyCoords,
                       tooltip: 'Copiar coordenadas',
                       iconSize: 18,
-                      icon: const Icon(Icons.copy, color: AppColors.inkMuted),
+                      icon: Icon(
+                        Icons.copy,
+                        color: context.colores.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -235,12 +244,12 @@ class _AccidentMapState extends State<AccidentMap> {
       vertical: AppSpacing.sm,
     ),
     decoration: BoxDecoration(
-      color: AppColors.surface.withValues(alpha: 0.94),
+      color: context.colores.surfaceContainerLowest.withValues(alpha: 0.94),
       borderRadius: AppRadius.mdAll,
-      border: Border.all(color: AppColors.border),
+      border: Border.all(color: context.colores.outlineVariant),
       boxShadow: [
         BoxShadow(
-          color: AppColors.ink.withValues(alpha: 0.10),
+          color: context.colores.onSurface.withValues(alpha: 0.10),
           blurRadius: 8,
           offset: const Offset(0, 2),
         ),
@@ -268,20 +277,23 @@ class _CarPin extends StatelessWidget {
     height: 38,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: AppColors.primary,
-      border: Border.all(color: AppColors.surface, width: 3),
+      color: context.colores.primary,
+      border: Border.all(
+        color: context.colores.surfaceContainerLowest,
+        width: 3,
+      ),
       boxShadow: [
         BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.40),
+          color: context.colores.primary.withValues(alpha: 0.40),
           blurRadius: 12,
           spreadRadius: 2,
         ),
       ],
     ),
-    child: const Icon(
+    child: Icon(
       Icons.directions_car_filled,
       size: 19,
-      color: AppColors.surface,
+      color: context.colores.surfaceContainerLowest,
     ),
   );
 }
@@ -294,7 +306,7 @@ class _ZoomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surface.withValues(alpha: 0.94),
+    color: context.colores.surfaceContainerLowest.withValues(alpha: 0.94),
     shape: const RoundedRectangleBorder(borderRadius: AppRadius.smAll),
     elevation: 1,
     child: InkWell(
@@ -303,7 +315,7 @@ class _ZoomButton extends StatelessWidget {
       child: SizedBox(
         width: AppTouch.min,
         height: AppTouch.min,
-        child: Icon(icon, size: 20, color: AppColors.ink),
+        child: Icon(icon, size: 20, color: context.colores.onSurface),
       ),
     ),
   );

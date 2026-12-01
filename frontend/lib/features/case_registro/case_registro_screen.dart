@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
@@ -205,66 +205,68 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
           ),
         ],
       ),
-      body: Stepper(
-        currentStep: _step,
-        onStepContinue: _continue,
-        onStepCancel: _step == 0 ? null : () => setState(() => _step--),
-        onStepTapped: (i) {
-          if (i < _step) setState(() => _step = i);
-        },
-        controlsBuilder: (context, details) => Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Row(
-            children: [
-              FilledButton(
-                onPressed: details.onStepContinue,
-                child: Text(
-                  _step == 3
-                      ? (_asegurado
-                            ? 'Enviar reclamo'
-                            : 'Guardar y analizar con IA')
-                      : 'Continuar',
+      body: SafeArea(
+        child: Stepper(
+          currentStep: _step,
+          onStepContinue: _continue,
+          onStepCancel: _step == 0 ? null : () => setState(() => _step--),
+          onStepTapped: (i) {
+            if (i < _step) setState(() => _step = i);
+          },
+          controlsBuilder: (context, details) => Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Row(
+              children: [
+                FilledButton(
+                  onPressed: details.onStepContinue,
+                  child: Text(
+                    _step == 3
+                        ? (_asegurado
+                              ? 'Enviar reclamo'
+                              : 'Guardar y analizar con IA')
+                        : 'Continuar',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              if (details.onStepCancel != null)
-                TextButton(
-                  onPressed: details.onStepCancel,
-                  child: const Text('Atrás'),
-                ),
-            ],
-          ),
-        ),
-        steps: [
-          Step(
-            title: Text(_asegurado ? 'Póliza y vehículo' : 'Vehículo'),
-            subtitle: _step > 0 ? Text(_plate.text.toUpperCase()) : null,
-            isActive: _step >= 0,
-            state: _step > 0 ? StepState.complete : StepState.indexed,
-            content: _asegurado ? _policyStep() : _vehicleStep(),
-          ),
-          Step(
-            title: const Text('Siniestro y ubicación'),
-            subtitle: _step > 1 && _type != null ? Text(_type!.label) : null,
-            isActive: _step >= 1,
-            state: _step > 1 ? StepState.complete : StepState.indexed,
-            content: _accidentStep(),
-          ),
-          Step(
-            title: const Text('Fotografías guiadas'),
-            subtitle: Text(
-              '$_requiredDone/${PhotoAngle.requiredAngles.length} obligatorias',
+                const SizedBox(width: 8),
+                if (details.onStepCancel != null)
+                  TextButton(
+                    onPressed: details.onStepCancel,
+                    child: const Text('Atrás'),
+                  ),
+              ],
             ),
-            isActive: _step >= 2,
-            state: _step > 2 ? StepState.complete : StepState.indexed,
-            content: _photosStep(),
           ),
-          Step(
-            title: const Text('Revisión'),
-            isActive: _step >= 3,
-            content: _reviewStep(),
-          ),
-        ],
+          steps: [
+            Step(
+              title: Text(_asegurado ? 'Póliza y vehículo' : 'Vehículo'),
+              subtitle: _step > 0 ? Text(_plate.text.toUpperCase()) : null,
+              isActive: _step >= 0,
+              state: _step > 0 ? StepState.complete : StepState.indexed,
+              content: _asegurado ? _policyStep() : _vehicleStep(),
+            ),
+            Step(
+              title: const Text('Siniestro y ubicación'),
+              subtitle: _step > 1 && _type != null ? Text(_type!.label) : null,
+              isActive: _step >= 1,
+              state: _step > 1 ? StepState.complete : StepState.indexed,
+              content: _accidentStep(),
+            ),
+            Step(
+              title: const Text('Fotografías guiadas'),
+              subtitle: Text(
+                '$_requiredDone/${PhotoAngle.requiredAngles.length} obligatorias',
+              ),
+              isActive: _step >= 2,
+              state: _step > 2 ? StepState.complete : StepState.indexed,
+              content: _photosStep(),
+            ),
+            Step(
+              title: const Text('Revisión'),
+              isActive: _step >= 3,
+              content: _reviewStep(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -465,11 +467,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
               padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.gps_fixed,
-                    size: 16,
-                    color: AppColors.success,
-                  ),
+                  Icon(Icons.gps_fixed, size: 16, color: context.estados.exito),
                   const SizedBox(width: 6),
                   Text('Precisión ±${_accuracy!.round()} m'),
                   const Spacer(),
@@ -519,11 +517,11 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(
               backgroundColor: _photos.containsKey(a)
-                  ? AppColors.successSoft
+                  ? context.estados.exitoSuave
                   : null,
               child: Icon(
                 _photos.containsKey(a) ? Icons.check : a.icon,
-                color: _photos.containsKey(a) ? AppColors.success : null,
+                color: _photos.containsKey(a) ? context.estados.exito : null,
               ),
             ),
             title: Text(a.required ? a.label : '${a.label} (opcional)'),

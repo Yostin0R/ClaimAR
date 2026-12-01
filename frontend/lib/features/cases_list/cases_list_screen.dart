@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/stitch_widgets.dart';
+import '../case_detalle/case_detail_screen.dart';
 
 /// Lista de reclamos/casos (Stitch: "Mis reclamos · Asegurado").
 ///
@@ -25,6 +26,19 @@ class _CasesListScreenState extends State<CasesListScreen> {
   final _repo = MockRepository.instance;
   CaseStatus? _filter;
   String _query = '';
+
+  /// Caso abierto en el panel de detalle (solo en ventanas anchas). Vive
+  /// en el State, así la selección se conserva al girar el teléfono.
+  String? _selectedId;
+
+  /// Ancho desde el que se muestra lista y detalle lado a lado.
+  ///
+  /// Herramienta: `LayoutBuilder`, porque importa el espacio que recibe
+  /// esta pantalla (en tableta ya le restó el riel de navegación), no el
+  /// de la ventana. Umbral 840 dp: inicio de la clase "expandida" de
+  /// Material 3; con menos, una lista de ~400 dp más el detalle dejaría
+  /// el detalle por debajo de 400 dp y sus tarjetas se cortarían.
+  static const anchoListaDetalle = 840.0;
 
   static const _filters = [
     CaseStatus.asignado,
@@ -58,7 +72,15 @@ class _CasesListScreenState extends State<CasesListScreen> {
           children: [
             const BrandMark(size: 40),
             const SizedBox(width: AppSpacing.md),
-            BrandTitle(subtitle: isAsegurado ? 'Asegurados' : 'Forense'),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: BrandTitle(
+                  subtitle: isAsegurado ? 'Asegurados' : 'Forense',
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -71,59 +93,96 @@ class _CasesListScreenState extends State<CasesListScreen> {
               label: const Text('Nuevo siniestro'),
             )
           : null,
-      body: ListenableBuilder(
-        listenable: _repo,
-        builder: (context, _) {
-          final items = _visible;
-          return RefreshIndicator(
-            onRefresh: () =>
-                Future<void>.delayed(const Duration(milliseconds: 900)),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                96,
-              ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final ancho = constraints.maxWidth >= anchoListaDetalle;
+            final lista = _list(isAsegurado, ancho);
+            if (!ancho) return lista;
+            final sel = _selectedId == null
+                ? null
+                : _repo.caseById(_selectedId!);
+            return Row(
               children: [
-                if (isAsegurado) ...[
-                  _Greeting(name: _repo.currentUser?.fullName ?? ''),
-                  AppSpacing.gapMd,
-                  for (final p in _repo.myPolicies.take(1))
-                    _PolicyStrip(policy: p),
-                  AppSpacing.gapMd,
-                  _ReportCallout(onTap: _report),
-                  AppSpacing.gapLg,
-                ] else ...[
-                  SearchBar(
-                    hintText: 'Buscar por placa o número de caso',
-                    leading: const Icon(Icons.search),
-                    elevation: const WidgetStatePropertyAll(0),
-                    onChanged: (v) => setState(() => _query = v),
+                SizedBox(width: 400, child: lista),
+                const VerticalDivider(),
+                Expanded(
+                  child: sel == null
+                      ? Center(
+                          child: Text(
+                            'Elige un reclamo para ver su detalle',
+                            style: context.textos.bodyMedium,
+                          ),
+                        )
+                      : CaseDetailScreen(key: ValueKey(sel.id), caseId: sel.id),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _list(bool isAsegurado, bool ancho) {
+    return ListenableBuilder(
+      listenable: _repo,
+      builder: (context, _) {
+        final items = _visible;
+        return RefreshIndicator(
+          onRefresh: () =>
+              Future<void>.delayed(const Duration(milliseconds: 900)),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              96,
+            ),
+            children: [
+              if (isAsegurado) ...[
+                _Greeting(name: _repo.currentUser?.fullName ?? ''),
+                AppSpacing.gapMd,
+                for (final p in _repo.myPolicies.take(1))
+                  _PolicyStrip(policy: p),
+                AppSpacing.gapMd,
+                _ReportCallout(onTap: _report),
+                AppSpacing.gapLg,
+              ] else ...[
+                SearchBar(
+                  hintText: 'Buscar por placa o número de caso',
+                  leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll(0),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+                AppSpacing.gapMd,
+              ],
+              _FilterChips(
+                filters: _filters,
+                selected: _filter,
+                countOf: (s) => _repo.visibleCases
+                    .where((c) => s == null || c.status == s)
+                    .length,
+                onSelected: (s) => setState(() => _filter = s),
+              ),
+              AppSpacing.gapMd,
+              if (items.isEmpty)
+                const _EmptyState()
+              else
+                for (final c in items) ...[
+                  _ClaimCard(
+                    item: c,
+                    selected: ancho && c.id == _selectedId,
+                    onOpen: ancho
+                        ? () => setState(() => _selectedId = c.id)
+                        : null,
                   ),
                   AppSpacing.gapMd,
                 ],
-                _FilterChips(
-                  filters: _filters,
-                  selected: _filter,
-                  countOf: (s) => _repo.visibleCases
-                      .where((c) => s == null || c.status == s)
-                      .length,
-                  onSelected: (s) => setState(() => _filter = s),
-                ),
-                AppSpacing.gapMd,
-                if (items.isEmpty)
-                  const _EmptyState()
-                else
-                  for (final c in items) ...[
-                    _ClaimCard(item: c),
-                    AppSpacing.gapMd,
-                  ],
-              ],
-            ),
-          );
-        },
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -141,7 +200,9 @@ class _Greeting extends StatelessWidget {
       children: [
         Text(
           'Bienvenido de vuelta',
-          style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+          style: text.bodyMedium?.copyWith(
+            color: context.colores.onSurfaceVariant,
+          ),
         ),
         Text('Hola, $name', style: text.headlineSmall),
       ],
@@ -159,13 +220,13 @@ class _PolicyStrip extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceMuted,
+      decoration: BoxDecoration(
+        color: context.colores.surfaceContainerLow,
         borderRadius: AppRadius.mdAll,
       ),
       child: Row(
         children: [
-          const Icon(Icons.circle, size: 10, color: AppColors.successFill),
+          Icon(Icons.circle, size: 10, color: context.estados.rellenoLeve),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -174,12 +235,14 @@ class _PolicyStrip extends StatelessWidget {
                 Text('Póliza ${policy.plan}', style: text.titleSmall),
                 Text(
                   'Nº ${policy.number} · ${policy.vehicle.plate}',
-                  style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+                  style: text.bodySmall?.copyWith(
+                    color: context.colores.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
-          const Pill(label: 'Activa', color: AppColors.success),
+          Pill(label: 'Activa', color: context.estados.exito),
         ],
       ),
     );
@@ -197,10 +260,10 @@ class _ReportCallout extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       padding: AppSpacing.card,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: AppRadius.lgAll,
         gradient: LinearGradient(
-          colors: [AppColors.emergency, Color(0xFFC2410C)],
+          colors: [context.colores.tertiary, context.estados.emergencia],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -210,23 +273,29 @@ class _ReportCallout extends StatelessWidget {
         children: [
           Text(
             'AUTOINSPECCIÓN EN MENOS DE 5 MIN',
-            style: text.labelSmall?.copyWith(color: Colors.white),
+            style: text.labelSmall?.copyWith(
+              color: context.estados.sobreEmergencia,
+            ),
           ),
           AppSpacing.gapXs,
           Text(
             '¿Tuviste un incidente vehicular?',
-            style: text.titleLarge?.copyWith(color: Colors.white),
+            style: text.titleLarge?.copyWith(
+              color: context.estados.sobreEmergencia,
+            ),
           ),
           Text(
             'Guía paso a paso con fotos y análisis de daños.',
-            style: text.bodyMedium?.copyWith(color: Colors.white),
+            style: text.bodyMedium?.copyWith(
+              color: context.estados.sobreEmergencia,
+            ),
           ),
           AppSpacing.gapMd,
           FilledButton.icon(
             onPressed: onTap,
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.emergency,
+              backgroundColor: context.colores.surfaceContainerLowest,
+              foregroundColor: context.estados.emergencia,
               minimumSize: const Size.fromHeight(AppTouch.min),
             ),
             icon: const Icon(Icons.photo_camera_outlined),
@@ -283,7 +352,11 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.huge),
       child: Column(
         children: [
-          const Icon(Icons.inbox_outlined, size: 56, color: AppColors.inkMuted),
+          Icon(
+            Icons.inbox_outlined,
+            size: 56,
+            color: context.colores.onSurfaceVariant,
+          ),
           AppSpacing.gapSm,
           Text(
             'No hay reclamos con este filtro',
@@ -308,25 +381,41 @@ int claimStep(ClaimCase c) => switch (c.status) {
 const claimSteps = ['Ingreso', 'Análisis IA', 'Perito', 'Resolución'];
 
 class _ClaimCard extends StatelessWidget {
-  const _ClaimCard({required this.item});
+  const _ClaimCard({required this.item, this.selected = false, this.onOpen});
 
   final ClaimCase item;
+  final bool selected;
+
+  /// En ventanas anchas abre el detalle al lado en vez de navegar.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final sev = item.effectiveSeverity;
     final cov = item.effectiveCoverage;
-    void open() =>
-        Navigator.pushNamed(context, Routes.detalleCaso, arguments: item.id);
+    void open() => onOpen != null
+        ? onOpen!()
+        : Navigator.pushNamed(context, Routes.detalleCaso, arguments: item.id);
     return Card(
+      shape: selected
+          ? RoundedRectangleBorder(
+              borderRadius: AppRadius.mdAll,
+              side: BorderSide(color: context.colores.secondary, width: 2),
+            )
+          : null,
       child: InkWell(
         onTap: open,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Acento superior con el color de la severidad (Semejanza).
-            Container(height: 4, color: sev?.fill ?? AppColors.border),
+            Container(
+              height: 4,
+              color:
+                  (sev == null ? null : context.estados.relleno(sev)) ??
+                  context.colores.outlineVariant,
+            ),
             Padding(
               padding: AppSpacing.card,
               child: Column(
@@ -344,13 +433,16 @@ class _ClaimCard extends StatelessWidget {
                               'Placa ${item.vehicle.plate} · '
                               '${formatDateTime(item.accidentDateTime)}',
                               style: text.bodySmall?.copyWith(
-                                color: AppColors.inkMuted,
+                                color: context.colores.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Pill(label: item.status.label, color: item.status.color),
+                      Pill(
+                        label: item.status.label,
+                        color: context.estados.estadoCaso(item.status),
+                      ),
                     ],
                   ),
                   AppSpacing.gapXs,
@@ -366,7 +458,11 @@ class _ClaimCard extends StatelessWidget {
                           label: 'Severidad IA',
                           icon: Icons.warning_amber_rounded,
                           value: sev?.label ?? 'Pendiente',
-                          color: sev?.color ?? AppColors.inkMuted,
+                          color:
+                              (sev == null
+                                  ? null
+                                  : context.estados.severidad(sev)) ??
+                              context.colores.onSurfaceVariant,
                           caption:
                               item.review == null &&
                                   item.severityConfidence != null
@@ -384,7 +480,11 @@ class _ClaimCard extends StatelessWidget {
                           value: cov == null
                               ? 'Pendiente'
                               : cov.label.replaceFirst('Probablemente ', ''),
-                          color: cov?.color ?? AppColors.inkMuted,
+                          color:
+                              (cov == null
+                                  ? null
+                                  : context.estados.cobertura(cov)) ??
+                              context.colores.onSurfaceVariant,
                           caption: cov == null
                               ? null
                               : item.review == null
@@ -404,9 +504,9 @@ class _ClaimCard extends StatelessWidget {
                         ),
                       ),
                       if (!item.synced)
-                        const Pill(
+                        Pill(
                           label: 'Sin sincronizar',
-                          color: AppColors.warning,
+                          color: context.estados.aviso,
                           icon: Icons.cloud_upload_outlined,
                         ),
                     ],

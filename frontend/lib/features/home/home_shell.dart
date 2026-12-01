@@ -77,28 +77,74 @@ class _HomeShellState extends State<HomeShell> {
     ),
   ];
 
+  /// Llave fija del contenido: al pasar de barra a riel (girar el teléfono o
+  /// agrandar la ventana) el IndexedStack cambia de padre, y con la
+  /// GlobalKey Flutter lo mueve en vez de recrearlo, así cada pestaña
+  /// conserva su estado (filtros, desplazamiento, formularios).
+  final _contenidoKey = GlobalKey();
+
+  /// Ancho desde el que se usa el riel lateral.
+  ///
+  /// Herramienta: `MediaQuery.sizeOf`, porque la navegación principal
+  /// depende del ancho de toda la ventana, no del de un widget. Umbral 600
+  /// dp: es el inicio de la clase "mediana" de Material 3. Bajo 600 la
+  /// barra inferior queda al alcance del pulgar (ley de Fitts); desde 600
+  /// (teléfono en horizontal, plegable abierto, tableta) la barra robaría
+  /// alto útil y el riel aprovecha el ancho sobrante. No se decide por tipo
+  /// de dispositivo: un teléfono girado también pasa a riel.
+  static const anchoRiel = 600.0;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [for (final t in _tabs) t.page],
-      ),
-      bottomNavigationBar: ListenableBuilder(
-        listenable: _repo,
-        builder: (context, _) => NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            for (final t in _tabs)
-              NavigationDestination(
-                icon: _badged(t, Icon(t.icon)),
-                selectedIcon: Icon(t.selectedIcon),
-                label: t.label,
+    final usarRiel = MediaQuery.sizeOf(context).width >= anchoRiel;
+    final contenido = IndexedStack(
+      key: _contenidoKey,
+      index: _index,
+      children: [for (final t in _tabs) t.page],
+    );
+    return ListenableBuilder(
+      listenable: _repo,
+      builder: (context, _) {
+        if (usarRiel) {
+          return Scaffold(
+            body: SafeArea(
+              child: Row(
+                children: [
+                  NavigationRail(
+                    selectedIndex: _index,
+                    onDestinationSelected: (i) => setState(() => _index = i),
+                    destinations: [
+                      for (final t in _tabs)
+                        NavigationRailDestination(
+                          icon: _badged(t, Icon(t.icon)),
+                          selectedIcon: Icon(t.selectedIcon),
+                          label: Text(t.label),
+                        ),
+                    ],
+                  ),
+                  const VerticalDivider(),
+                  Expanded(child: contenido),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
+          );
+        }
+        return Scaffold(
+          body: contenido,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            destinations: [
+              for (final t in _tabs)
+                NavigationDestination(
+                  icon: _badged(t, Icon(t.icon)),
+                  selectedIcon: Icon(t.selectedIcon),
+                  label: t.label,
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 

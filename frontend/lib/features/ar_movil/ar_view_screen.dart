@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
@@ -43,63 +43,75 @@ class _ArViewScreenState extends State<ArViewScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: context.colores.onPrimaryContainer,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        backgroundColor: ColoresVisor.transparente,
+        foregroundColor: ColoresVisor.texto,
         title: Text('AR · ${_case.vehicle.plate}'),
       ),
-      body: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Icon(Icons.view_in_ar, color: Colors.white70, size: 18),
-                SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Vista simulada. Toca una parte para ver el daño.',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.view_in_ar,
+                    color: ColoresVisor.textoSuave,
+                    size: 18,
                   ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final size = constraints.biggest;
-                final rects = carPartRects(size);
-                return GestureDetector(
-                  onTapUp: (details) {
-                    VehiclePart? hit;
-                    rects.forEach((part, r) {
-                      if (r.inflate(4).contains(details.localPosition)) {
-                        hit = part;
-                      }
-                    });
-                    setState(() => _selected = hit);
-                  },
-                  child: AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (context, _) => CustomPaint(
-                      size: size,
-                      painter: _CarPainter(
-                        rects: rects,
-                        severityOf: (p) => _damageFor(p)?.severity,
-                        selected: _selected,
-                        pulse: _pulse.value,
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Vista simulada. Toca una parte para ver el daño.',
+                      style: TextStyle(
+                        color: ColoresVisor.textoSuave,
+                        fontSize: 12,
                       ),
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
-          ),
-          _legend(),
-          _infoPanel(context),
-        ],
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = constraints.biggest;
+                  final rects = carPartRects(size);
+                  return GestureDetector(
+                    onTapUp: (details) {
+                      VehiclePart? hit;
+                      rects.forEach((part, r) {
+                        if (r.inflate(4).contains(details.localPosition)) {
+                          hit = part;
+                        }
+                      });
+                      setState(() => _selected = hit);
+                    },
+                    child: AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (context, _) => CustomPaint(
+                        size: size,
+                        painter: _CarPainter(
+                          rects: rects,
+                          severityOf: (p) => _damageFor(p)?.severity,
+                          estados: context.estados,
+                          carroceria: context.colores.outline,
+                          techo: context.colores.onSurfaceVariant,
+                          selected: _selected,
+                          pulse: _pulse.value,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            _legend(),
+            _infoPanel(context),
+          ],
+        ),
       ),
     );
   }
@@ -114,11 +126,14 @@ class _ArViewScreenState extends State<ArViewScreen>
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.square, size: 12, color: s.fill),
+              Icon(Icons.square, size: 12, color: context.estados.relleno(s)),
               const SizedBox(width: 4),
               Text(
                 s.label,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: const TextStyle(
+                  color: ColoresVisor.textoSuave,
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -159,7 +174,7 @@ class _ArViewScreenState extends State<ArViewScreen>
                     'Severidad: ${d.severity.label} · '
                     'confianza ${percent(d.confidence)}',
                     style: TextStyle(
-                      color: d.severity.color,
+                      color: context.estados.severidad(d.severity),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -237,10 +252,16 @@ class _CarPainter extends CustomPainter {
     required this.severityOf,
     required this.selected,
     required this.pulse,
+    required this.estados,
+    required this.carroceria,
+    required this.techo,
   });
 
   final Map<VehiclePart, Rect> rects;
   final Severity? Function(VehiclePart) severityOf;
+  final ColoresEstado estados;
+  final Color carroceria;
+  final Color techo;
   final VehiclePart? selected;
   final double pulse;
 
@@ -253,7 +274,7 @@ class _CarPainter extends CustomPainter {
     // Carrocería
     canvas.drawRRect(
       RRect.fromRectAndRadius(body, const Radius.circular(28)),
-      Paint()..color = const Color(0xFF90A4AE),
+      Paint()..color = carroceria,
     );
     // Techo / parabrisas
     final roof = Rect.fromLTRB(
@@ -264,7 +285,7 @@ class _CarPainter extends CustomPainter {
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(roof, const Radius.circular(12)),
-      Paint()..color = const Color(0xFF546E7A),
+      Paint()..color = techo,
     );
 
     rects.forEach((part, r) {
@@ -273,7 +294,10 @@ class _CarPainter extends CustomPainter {
       if (sev != null) {
         canvas.drawRRect(
           rr,
-          Paint()..color = sev.fill.withValues(alpha: 0.45 + 0.4 * pulse),
+          Paint()
+            ..color = estados
+                .relleno(sev)
+                .withValues(alpha: 0.45 + 0.4 * pulse),
         );
       }
       canvas.drawRRect(
@@ -281,7 +305,9 @@ class _CarPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = part == selected ? 3 : 1
-          ..color = part == selected ? Colors.white : Colors.white54,
+          ..color = part == selected
+              ? ColoresVisor.texto
+              : ColoresVisor.textoMedio,
       );
     });
   }

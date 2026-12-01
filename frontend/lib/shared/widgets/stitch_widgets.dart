@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 
@@ -21,12 +21,12 @@ class BrandMark extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: context.colores.primary,
         borderRadius: BorderRadius.circular(size * 0.28),
       ),
       child: Icon(
         Icons.shield_outlined,
-        color: AppColors.secondarySoft,
+        color: context.colores.secondaryContainer,
         size: size * 0.55,
       ),
     );
@@ -55,7 +55,7 @@ class BrandTitle extends StatelessWidget {
                 text: 'AR',
                 style: text.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.emergency,
+                  color: context.estados.emergencia,
                 ),
               ),
             ],
@@ -64,7 +64,9 @@ class BrandTitle extends StatelessWidget {
         if (subtitle != null)
           Text(
             subtitle!.toUpperCase(),
-            style: text.labelSmall?.copyWith(color: AppColors.inkMuted),
+            style: text.labelSmall?.copyWith(
+              color: context.colores.onSurfaceVariant,
+            ),
           ),
       ],
     );
@@ -100,7 +102,7 @@ class ConfidenceRing extends StatelessWidget {
         width: size,
         height: size,
         child: CustomPaint(
-          painter: _RingPainter(v, color),
+          painter: _RingPainter(v, color, context.colores.outlineVariant),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -109,12 +111,14 @@ class ConfidenceRing extends StatelessWidget {
                   percent(v),
                   style: text.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: context.colores.primary,
                   ),
                 ),
                 Text(
                   caption,
-                  style: text.labelSmall?.copyWith(color: AppColors.inkMuted),
+                  style: text.labelSmall?.copyWith(
+                    color: context.colores.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -126,10 +130,11 @@ class ConfidenceRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.value, this.color);
+  _RingPainter(this.value, this.color, this.pista);
 
   final double value;
   final Color color;
+  final Color pista;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -143,7 +148,7 @@ class _RingPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = AppColors.border;
+      ..color = pista;
     final arc = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -155,7 +160,7 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.value != value || old.color != color;
+      old.value != value || old.color != color || old.pista != pista;
 }
 
 /// Tarjeta de métrica pequeña (Stitch: "Por validar 3", "SEVERIDAD IA").
@@ -217,7 +222,9 @@ class MetricTile extends StatelessWidget {
           if (caption != null)
             Text(
               caption!,
-              style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+              style: text.bodySmall?.copyWith(
+                color: context.colores.onSurfaceVariant,
+              ),
             ),
         ],
       ),
@@ -253,10 +260,10 @@ class StepProgress extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: AppRadius.pillAll,
                     color: i < current
-                        ? AppColors.successFill
+                        ? context.estados.rellenoLeve
                         : i == current
-                        ? AppColors.secondary
-                        : AppColors.border,
+                        ? context.colores.secondary
+                        : context.colores.outlineVariant,
                   ),
                 ),
               ),
@@ -275,10 +282,10 @@ class StepProgress extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: text.labelSmall?.copyWith(
                     color: i < current
-                        ? AppColors.success
+                        ? context.estados.exito
                         : i == current
-                        ? AppColors.secondary
-                        : AppColors.inkMuted,
+                        ? context.colores.secondary
+                        : context.colores.onSurfaceVariant,
                   ),
                 ),
               ),

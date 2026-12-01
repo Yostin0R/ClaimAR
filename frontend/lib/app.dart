@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/constants/enums.dart';
-import 'core/theme/app_theme.dart';
 import 'features/ar_movil/ar_view_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/camera/car_scan_screen.dart';
@@ -27,97 +25,76 @@ class Routes {
   static const revisar = '/caso/revisar';
 }
 
-class ClaimArApp extends StatelessWidget {
-  const ClaimArApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ClaimAR',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      locale: const Locale('es', 'EC'),
-      supportedLocales: const [Locale('es', 'EC'), Locale('es')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      initialRoute: Routes.login,
-      onGenerateRoute: _onGenerateRoute,
-    );
-  }
-
-  Route<dynamic> _onGenerateRoute(RouteSettings settings) {
-    final args = settings.arguments;
-    switch (settings.name) {
-      case Routes.login:
+/// Genera las rutas con nombre de la app (la usa `MaterialApp` en main.dart).
+Route<dynamic> generarRuta(RouteSettings settings) {
+  final args = settings.arguments;
+  switch (settings.name) {
+    case Routes.login:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const LoginScreen(),
+      );
+    case Routes.home:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const HomeShell(),
+      );
+    case Routes.nuevoCaso:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const CaseRegistroScreen(),
+      );
+    case Routes.detalleCaso:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => CaseDetailScreen(caseId: args as String),
+      );
+    case Routes.severidad:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => SeverityReportScreen(caseId: args as String),
+      );
+    case Routes.ar:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => ArViewScreen(caseId: args as String),
+      );
+    case Routes.revisar:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => ReviewClaimScreen(caseId: args as String),
+      );
+    case Routes.guiaCarro:
+      if (args is! CarScanArgs) {
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const LoginScreen(),
+          builder: (_) => const Scaffold(
+            body: Center(child: Text('Pantalla no encontrada')),
+          ),
         );
-      case Routes.home:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => const HomeShell(),
-        );
-      case Routes.nuevoCaso:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => const CaseRegistroScreen(),
-        );
-      case Routes.detalleCaso:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => CaseDetailScreen(caseId: args as String),
-        );
-      case Routes.severidad:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => SeverityReportScreen(caseId: args as String),
-        );
-      case Routes.ar:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => ArViewScreen(caseId: args as String),
-        );
-      case Routes.revisar:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => ReviewClaimScreen(caseId: args as String),
-        );
-      case Routes.guiaCarro:
-        if (args is! CarScanArgs) {
-          return MaterialPageRoute(
-            settings: settings,
-            builder: (_) => const Scaffold(
-              body: Center(child: Text('Pantalla no encontrada')),
-            ),
-          );
-        }
-        return MaterialPageRoute<CasePhoto>(
-          settings: settings,
-          builder: (_) => CarScanScreen(args: args),
-        );
-      case Routes.camara:
-        if (args is! PhotoAngle) {
-          return MaterialPageRoute<CasePhoto>(
-            settings: settings,
-            fullscreenDialog: true,
-            builder: (_) => const Scaffold(
-              body: Center(child: Text('Pantalla no encontrada')),
-            ),
-          );
-        }
+      }
+      return MaterialPageRoute<CasePhoto>(
+        settings: settings,
+        builder: (_) => CarScanScreen(args: args),
+      );
+    case Routes.camara:
+      if (args is! PhotoAngle) {
         return MaterialPageRoute<CasePhoto>(
           settings: settings,
           fullscreenDialog: true,
-          builder: (_) => GuidedCameraScreen(angle: args),
+          builder: (_) => const Scaffold(
+            body: Center(child: Text('Pantalla no encontrada')),
+          ),
         );
-    }
-    return MaterialPageRoute(
-      builder: (_) =>
-          const Scaffold(body: Center(child: Text('Pantalla no encontrada'))),
-    );
+      }
+      return MaterialPageRoute<CasePhoto>(
+        settings: settings,
+        fullscreenDialog: true,
+        builder: (_) => GuidedCameraScreen(angle: args),
+      );
   }
+  return MaterialPageRoute(
+    builder: (_) =>
+        const Scaffold(body: Center(child: Text('Pantalla no encontrada'))),
+  );
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../tema/tema_app.dart';
 import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
@@ -43,7 +43,7 @@ class CaseDetailScreen extends StatelessWidget {
         final c = repo.caseById(caseId);
         if (c == null) {
           return const Scaffold(
-            body: Center(child: Text('Caso no encontrado')),
+            body: SafeArea(child: Center(child: Text('Caso no encontrado'))),
           );
         }
         return Scaffold(
@@ -57,124 +57,129 @@ class CaseDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              _HeaderCard(item: c),
-              const SectionTitle('Severidad IA'),
-              _SeverityCard(item: c),
-              const SectionTitle('Cobertura'),
-              CoverageCard(item: c, preliminary: repo.isAsegurado),
-              if (!repo.isAsegurado &&
-                  c.origin == CaseOrigin.autoinspeccion &&
-                  c.status == CaseStatus.pendienteRevision)
-                FilledButton.icon(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    Routes.revisar,
-                    arguments: c.id,
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              children: [
+                _HeaderCard(item: c),
+                const SectionTitle('Severidad IA'),
+                _SeverityCard(item: c),
+                const SectionTitle('Cobertura'),
+                CoverageCard(item: c, preliminary: repo.isAsegurado),
+                if (!repo.isAsegurado &&
+                    c.origin == CaseOrigin.autoinspeccion &&
+                    c.status == CaseStatus.pendienteRevision)
+                  FilledButton.icon(
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      Routes.revisar,
+                      arguments: c.id,
+                    ),
+                    icon: const Icon(Icons.rate_review),
+                    label: const Text('Revisar reclamo'),
                   ),
-                  icon: const Icon(Icons.rate_review),
-                  label: const Text('Revisar reclamo'),
+                SectionTitle(
+                  'Fotografías',
+                  trailing: Text(
+                    '${c.requiredPhotosTaken}/${PhotoAngle.requiredAngles.length}',
+                  ),
                 ),
-              SectionTitle(
-                'Fotografías',
-                trailing: Text(
-                  '${c.requiredPhotosTaken}/${PhotoAngle.requiredAngles.length}',
+                _Gallery(item: c),
+                const SectionTitle('Lugar del siniestro'),
+                AccidentMap(
+                  latitude: c.latitude,
+                  longitude: c.longitude,
+                  address: c.address,
                 ),
-              ),
-              _Gallery(item: c),
-              const SectionTitle('Lugar del siniestro'),
-              AccidentMap(
-                latitude: c.latitude,
-                longitude: c.longitude,
-                address: c.address,
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Simulado: se abriría Google Maps con la ruta',
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Simulado: se abriría Google Maps con la ruta',
+                        ),
                       ),
                     ),
-                  ),
-                  icon: const Icon(Icons.directions),
-                  label: const Text('Cómo llegar'),
-                ),
-              ),
-              const SectionTitle('Partes dañadas en AR'),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.view_in_ar, size: 32),
-                  title: const Text('Vista de realidad aumentada'),
-                  subtitle: Text(
-                    c.damages.isEmpty
-                        ? 'Disponible después del análisis IA'
-                        : '${c.damages.length} parte(s) marcadas por severidad',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  enabled: c.damages.isNotEmpty,
-                  onTap: () =>
-                      Navigator.pushNamed(context, Routes.ar, arguments: c.id),
-                ),
-              ),
-              SectionTitle(
-                c.origin == CaseOrigin.autoinspeccion
-                    ? 'Relato del asegurado'
-                    : 'Observaciones del inspector',
-              ),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SelectableText(c.description),
-                      const SizedBox(height: 8),
-                      Text(
-                        '${c.reportedByName ?? c.inspectorName} · ${formatDateTime(c.accidentDateTime)}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
+                    icon: const Icon(Icons.directions),
+                    label: const Text('Cómo llegar'),
                   ),
                 ),
-              ),
-              const SectionTitle('Compartir informe'),
-              _ShareButtons(
-                onWhatsApp: () => _share(context, c),
-                onTelegram: () => _share(context, c),
-                onCopy: () {
-                  Clipboard.setData(ClipboardData(text: _link(c)));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enlace copiado')),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              if (!repo.isAsegurado &&
-                  c.origin == CaseOrigin.campo &&
-                  (c.status == CaseStatus.asignado ||
-                      c.status == CaseStatus.enProgreso))
-                FilledButton.icon(
-                  onPressed: c.hasAnalysis
-                      ? () {
-                          repo.updateStatus(c, CaseStatus.pendienteRevision);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Caso enviado a revisión'),
-                            ),
-                          );
-                        }
-                      : null,
-                  icon: const Icon(Icons.send),
-                  label: const Text('Enviar a revisión del ajustador'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
+                const SectionTitle('Partes dañadas en AR'),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.view_in_ar, size: 32),
+                    title: const Text('Vista de realidad aumentada'),
+                    subtitle: Text(
+                      c.damages.isEmpty
+                          ? 'Disponible después del análisis IA'
+                          : '${c.damages.length} parte(s) marcadas por severidad',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    enabled: c.damages.isNotEmpty,
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      Routes.ar,
+                      arguments: c.id,
+                    ),
                   ),
                 ),
-            ],
+                SectionTitle(
+                  c.origin == CaseOrigin.autoinspeccion
+                      ? 'Relato del asegurado'
+                      : 'Observaciones del inspector',
+                ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SelectableText(c.description),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${c.reportedByName ?? c.inspectorName} · ${formatDateTime(c.accidentDateTime)}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SectionTitle('Compartir informe'),
+                _ShareButtons(
+                  onWhatsApp: () => _share(context, c),
+                  onTelegram: () => _share(context, c),
+                  onCopy: () {
+                    Clipboard.setData(ClipboardData(text: _link(c)));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Enlace copiado')),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                if (!repo.isAsegurado &&
+                    c.origin == CaseOrigin.campo &&
+                    (c.status == CaseStatus.asignado ||
+                        c.status == CaseStatus.enProgreso))
+                  FilledButton.icon(
+                    onPressed: c.hasAnalysis
+                        ? () {
+                            repo.updateStatus(c, CaseStatus.pendienteRevision);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Caso enviado a revisión'),
+                              ),
+                            );
+                          }
+                        : null,
+                    icon: const Icon(Icons.send),
+                    label: const Text('Enviar a revisión del ajustador'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -305,7 +310,7 @@ class _SeverityCard extends StatelessWidget {
                             Icon(
                               Icons.circle,
                               size: 10,
-                              color: d.severity.color,
+                              color: context.estados.severidad(d.severity),
                             ),
                             const SizedBox(width: 6),
                             Expanded(
@@ -324,17 +329,17 @@ class _SeverityCard extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 6),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.warning_amber,
                               size: 16,
-                              color: AppColors.danger,
+                              color: context.estados.peligro,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '${item.fraudFlags.length} alerta(s)',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.danger,
+                                color: context.estados.peligro,
                               ),
                             ),
                           ],
@@ -365,7 +370,7 @@ class _Gallery extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (context) => Dialog.fullscreen(
-        backgroundColor: Colors.black,
+        backgroundColor: ColoresVisor.fondo,
         child: Stack(
           children: [
             Center(
@@ -381,7 +386,7 @@ class _Gallery extends StatelessWidget {
               top: 32,
               left: 8,
               child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white),
+                icon: const Icon(Icons.close, color: ColoresVisor.texto),
                 onPressed: () => Navigator.pop(context),
               ),
             ),
@@ -395,7 +400,7 @@ class _Gallery extends StatelessWidget {
                 'GPS ${formatCoords(photo.latitude, photo.longitude)} '
                 '(±${photo.accuracy.round()} m)\n'
                 'Origen: ${photo.fromGallery ? 'galería (revisar metadatos)' : 'cámara'}',
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: ColoresVisor.texto),
               ),
             ),
           ],
@@ -447,7 +452,7 @@ class _ShareButtons extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: onWhatsApp,
-            icon: const Icon(Icons.chat, color: Color(0xFF25D366)),
+            icon: const Icon(Icons.chat),
             label: const Text('WhatsApp'),
           ),
         ),
@@ -455,7 +460,7 @@ class _ShareButtons extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: onTelegram,
-            icon: const Icon(Icons.send, color: Color(0xFF229ED9)),
+            icon: const Icon(Icons.send),
             label: const Text('Telegram'),
           ),
         ),
@@ -500,22 +505,22 @@ class _ShareSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFDCF8C6),
+                color: context.colores.secondaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 message,
-                style: const TextStyle(color: Colors.black87),
+                style: TextStyle(color: context.colores.onSecondaryContainer),
               ),
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.chat, color: Color(0xFF25D366)),
+              leading: const Icon(Icons.chat),
               title: const Text('Enviar por WhatsApp'),
               onTap: () => done('WhatsApp'),
             ),
             ListTile(
-              leading: const Icon(Icons.send, color: Color(0xFF229ED9)),
+              leading: const Icon(Icons.send),
               title: const Text('Enviar por Telegram'),
               onTap: () => done('Telegram'),
             ),

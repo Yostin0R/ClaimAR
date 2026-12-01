@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../tema/tema_app.dart';
 import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/theme/app_spacing.dart';
@@ -228,10 +229,7 @@ class _CarScanScreenState extends State<CarScanScreen>
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
       final size = Size(source.width.toDouble(), source.height.toDouble());
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()..color = const Color(0xFF0E1518),
-      );
+      canvas.drawRect(Offset.zero & size, Paint()..color = ColoresVisor.fondo);
       canvas.drawImage(source, Offset.zero, Paint());
       out = await recorder.endRecording().toImage(source.width, source.height);
       final bytes = await out.toByteData(format: ui.ImageByteFormat.png);
@@ -274,10 +272,10 @@ class _CarScanScreenState extends State<CarScanScreen>
     if (_shot != null) return _preview(text);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0E1518),
+      backgroundColor: ColoresVisor.fondo,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        backgroundColor: ColoresVisor.transparente,
+        foregroundColor: ColoresVisor.texto,
         title: const Text('Guía de captura'),
         actions: [
           Padding(
@@ -285,187 +283,200 @@ class _CarScanScreenState extends State<CarScanScreen>
             child: Center(
               child: Text(
                 a.required ? 'Obligatoria' : 'Opcional',
-                style: text.labelMedium?.copyWith(color: Colors.white70),
+                style: text.labelMedium?.copyWith(
+                  color: ColoresVisor.textoSuave,
+                ),
               ),
             ),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final w = constraints.maxWidth;
-                final h = constraints.maxHeight;
-                final zone = Rect.fromLTRB(
-                  _target.zone.left * w,
-                  _target.zone.top * h,
-                  _target.zone.right * w,
-                  _target.zone.bottom * h,
-                );
-                return Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ModelViewer(
-                        src: 'assets/models/carro.glb',
-                        alt: 'Vehículo a inspeccionar, marcado en verde',
-                        backgroundColor: const Color(0xFF0E1518),
-                        cameraOrbit: _target.cameraOrbit,
-                        cameraControls: true,
-                        disableTap: true,
-                        disablePan: true,
-                        autoRotate: false,
-                        loading: Loading.eager,
-                        interactionPrompt: InteractionPrompt.none,
-                        shadowIntensity: 0.6,
-                        exposure: 1.1,
-                        onWebViewCreated: (controller) {
-                          _web = controller;
-                          unawaited(_paintGreen(controller));
-                        },
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final w = constraints.maxWidth;
+                  final h = constraints.maxHeight;
+                  final zone = Rect.fromLTRB(
+                    _target.zone.left * w,
+                    _target.zone.top * h,
+                    _target.zone.right * w,
+                    _target.zone.bottom * h,
+                  );
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ModelViewer(
+                          src: 'assets/models/carro.glb',
+                          alt: 'Vehículo a inspeccionar, marcado en verde',
+                          backgroundColor: ColoresVisor.fondo,
+                          cameraOrbit: _target.cameraOrbit,
+                          cameraControls: true,
+                          disableTap: true,
+                          disablePan: true,
+                          autoRotate: false,
+                          loading: Loading.eager,
+                          interactionPrompt: InteractionPrompt.none,
+                          shadowIntensity: 0.6,
+                          exposure: 1.1,
+                          onWebViewCreated: (controller) {
+                            _web = controller;
+                            unawaited(_paintGreen(controller));
+                          },
+                        ),
                       ),
-                    ),
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: AnimatedBuilder(
-                          animation: Listenable.merge([_scan, _pulse]),
-                          builder: (context, _) => CustomPaint(
-                            painter: _ScanPainter(
-                              zone: zone,
-                              sweep: _scan.value,
-                              pulse: _pulse.value,
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: AnimatedBuilder(
+                            animation: Listenable.merge([_scan, _pulse]),
+                            builder: (context, _) => CustomPaint(
+                              painter: _ScanPainter(
+                                zone: zone,
+                                sweep: _scan.value,
+                                pulse: _pulse.value,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: AnimatedBuilder(
-                          animation: _flash,
-                          builder: (context, _) => Opacity(
-                            opacity: (1 - _flash.value) * 0.85,
-                            child: const ColoredBox(color: Colors.white),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: AnimatedBuilder(
+                            animation: _flash,
+                            builder: (context, _) => Opacity(
+                              opacity: (1 - _flash.value) * 0.85,
+                              child: const ColoredBox(
+                                color: ColoresVisor.texto,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: AppSpacing.lg,
-                      top: AppSpacing.sm,
-                      child: ListenableBuilder(
-                        listenable: _scan,
-                        builder: (context, _) => _badge(
-                          icon: Icons.center_focus_strong,
-                          label: _scan.isAnimating
-                              ? 'Escaneando el vehículo…'
-                              : 'Zona a fotografiar',
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: (zone.left + zone.right) / 2 - 74,
-                      top: (zone.top - 44)
-                          .clamp(AppSpacing.huge + 8, h - 8)
-                          .toDouble(),
-                      child: SizedBox(
-                        width: 148,
-                        child: Center(
-                          child: _badge(
-                            icon: a.icon,
-                            label: a.label,
-                            strong: true,
+                      Positioned(
+                        left: AppSpacing.lg,
+                        top: AppSpacing.sm,
+                        child: ListenableBuilder(
+                          listenable: _scan,
+                          builder: (context, _) => _badge(
+                            icon: Icons.center_focus_strong,
+                            label: _scan.isAnimating
+                                ? 'Escaneando el vehículo…'
+                                : 'Zona a fotografiar',
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
-            ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF131E23),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(AppRadius.lg),
+                      Positioned(
+                        left: (zone.left + zone.right) / 2 - 74,
+                        top: (zone.top - 44)
+                            .clamp(AppSpacing.huge + 8, h - 8)
+                            .toDouble(),
+                        child: SizedBox(
+                          width: 148,
+                          child: Center(
+                            child: _badge(
+                              icon: a.icon,
+                              label: a.label,
+                              strong: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        a.label,
-                        style: text.titleLarge?.copyWith(color: Colors.white),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () {
-                        _scan.forward(from: 0);
-                        if (!_painted && _web != null) {
-                          unawaited(_paintGreen(_web!));
-                        }
-                      },
-                      tooltip: 'Reescanear',
-                      icon: const Icon(Icons.refresh, color: Colors.white),
-                    ),
-                  ],
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
+              ),
+              decoration: const BoxDecoration(
+                color: ColoresVisor.panel,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.lg),
                 ),
-                Text(
-                  _target.hint,
-                  style: text.bodyMedium?.copyWith(color: Colors.white70),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _web == null
-                                ? 'La captura del auto 3D requiere la app móvil.'
-                                : 'Toca el obturador: la foto se toma de esta '
-                                      'vista en verde.',
-                            style: text.bodySmall?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.6),
-                            ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          a.label,
+                          style: text.titleLarge?.copyWith(
+                            color: ColoresVisor.texto,
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          TextButton.icon(
-                            onPressed: _openCamera,
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              foregroundColor: _scanGreen,
-                              minimumSize: const Size(0, AppTouch.min),
-                              alignment: Alignment.centerLeft,
-                            ),
-                            icon: const Icon(Icons.photo_library_outlined),
-                            label: const Text('Usar cámara real o galería'),
-                          ),
-                        ],
+                        ),
                       ),
+                      IconButton(
+                        onPressed: () {
+                          _scan.forward(from: 0);
+                          if (!_painted && _web != null) {
+                            unawaited(_paintGreen(_web!));
+                          }
+                        },
+                        tooltip: 'Reescanear',
+                        icon: const Icon(
+                          Icons.refresh,
+                          color: ColoresVisor.texto,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    _target.hint,
+                    style: text.bodyMedium?.copyWith(
+                      color: ColoresVisor.textoSuave,
                     ),
-                    const SizedBox(width: AppSpacing.lg),
-                    _shutter(),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _web == null
+                                  ? 'La captura del auto 3D requiere la app móvil.'
+                                  : 'Toca el obturador: la foto se toma de esta '
+                                        'vista en verde.',
+                              style: text.bodySmall?.copyWith(
+                                color: ColoresVisor.textoSuave,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            TextButton.icon(
+                              onPressed: _openCamera,
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                foregroundColor: ColoresVisor.guia,
+                                minimumSize: const Size(0, AppTouch.min),
+                                alignment: Alignment.centerLeft,
+                              ),
+                              icon: const Icon(Icons.photo_library_outlined),
+                              label: const Text('Usar cámara real o galería'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.lg),
+                      _shutter(),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -473,91 +484,99 @@ class _CarScanScreenState extends State<CarScanScreen>
   Widget _preview(TextTheme text) {
     final image = _shot!;
     return Scaffold(
-      backgroundColor: const Color(0xFF0E1518),
+      backgroundColor: ColoresVisor.fondo,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        backgroundColor: ColoresVisor.transparente,
+        foregroundColor: ColoresVisor.texto,
         title: const Text('Confirmar foto'),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Center(
-                child: ClipRRect(
-                  borderRadius: AppRadius.lgAll,
-                  child: Image.memory(
-                    image,
-                    fit: BoxFit.contain,
-                    gaplessPlayback: true,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Center(
+                  child: ClipRRect(
+                    borderRadius: AppRadius.lgAll,
+                    child: Image.memory(
+                      image,
+                      fit: BoxFit.contain,
+                      gaplessPlayback: true,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
-            ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF131E23),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(AppRadius.lg),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
+              ),
+              decoration: const BoxDecoration(
+                color: ColoresVisor.panel,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.lg),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${widget.args.angle.label} · foto del vehículo en verde',
+                    style: text.titleMedium?.copyWith(
+                      color: ColoresVisor.texto,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Revísala antes de usarla. Si el encuadre no sirve, repite.',
+                    style: text.bodySmall?.copyWith(
+                      color: ColoresVisor.textoSuave,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            _scan.forward(from: 0);
+                            setState(() => _shot = null);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: ColoresVisor.texto,
+                            side: const BorderSide(
+                              color: ColoresVisor.textoTenue,
+                            ),
+                          ),
+                          icon: const Icon(Icons.replay),
+                          label: const Text('Repetir'),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: _useShot,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ColoresVisor.guia,
+                            foregroundColor: ColoresVisor.fondo,
+                          ),
+                          icon: const Icon(Icons.check),
+                          label: const Text('Usar foto'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${widget.args.angle.label} · foto del vehículo en verde',
-                  style: text.titleMedium?.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Revísala antes de usarla. Si el encuadre no sirve, repite.',
-                  style: text.bodySmall?.copyWith(color: Colors.white70),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          _scan.forward(from: 0);
-                          setState(() => _shot = null);
-                        },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white38),
-                        ),
-                        icon: const Icon(Icons.replay),
-                        label: const Text('Repetir'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _useShot,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _scanGreen,
-                          foregroundColor: const Color(0xFF0E1518),
-                        ),
-                        icon: const Icon(Icons.check),
-                        label: const Text('Usar foto'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -570,7 +589,7 @@ class _CarScanScreenState extends State<CarScanScreen>
       child: Tooltip(
         message: 'Tomar foto',
         child: Material(
-          color: Colors.transparent,
+          color: ColoresVisor.transparente,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -581,12 +600,12 @@ class _CarScanScreenState extends State<CarScanScreen>
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
+                border: Border.all(color: ColoresVisor.texto, width: 3),
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: ready ? _scanGreen : Colors.white24,
+                  color: ready ? ColoresVisor.guia : ColoresVisor.apagado,
                 ),
                 child: Center(
                   child: _capturing
@@ -595,12 +614,12 @@ class _CarScanScreenState extends State<CarScanScreen>
                           height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            color: Color(0xFF0E1518),
+                            color: ColoresVisor.fondo,
                           ),
                         )
                       : const Icon(
                           Icons.photo_camera,
-                          color: Color(0xFF0E1518),
+                          color: ColoresVisor.fondo,
                           size: 30,
                         ),
                 ),
@@ -619,9 +638,11 @@ class _CarScanScreenState extends State<CarScanScreen>
   }) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
-      color: strong ? _scanGreen : Colors.black.withValues(alpha: 0.55),
+      color: strong ? ColoresVisor.guia : ColoresVisor.velo,
       borderRadius: AppRadius.pillAll,
-      border: Border.all(color: _scanGreen.withValues(alpha: strong ? 1 : 0.6)),
+      border: Border.all(
+        color: ColoresVisor.guia.withValues(alpha: strong ? 1 : 0.6),
+      ),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -629,7 +650,7 @@ class _CarScanScreenState extends State<CarScanScreen>
         Icon(
           icon,
           size: 15,
-          color: strong ? const Color(0xFF0E1518) : _scanGreen,
+          color: strong ? ColoresVisor.fondo : ColoresVisor.guia,
         ),
         const SizedBox(width: 6),
         Flexible(
@@ -638,7 +659,7 @@ class _CarScanScreenState extends State<CarScanScreen>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: strong ? const Color(0xFF0E1518) : _scanGreen,
+              color: strong ? ColoresVisor.fondo : ColoresVisor.guia,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -648,10 +669,6 @@ class _CarScanScreenState extends State<CarScanScreen>
     ),
   );
 }
-
-/// Verde de escaneo. Excepción permitida al tema (vista de cámara/AR): el
-/// verde debe leerse sobre el render 3D, que no controlamos.
-const _scanGreen = Color(0xFF4ADE80);
 
 /// Pinta el único material del GLB de verde mate y quita la textura.
 /// Devuelve `true` cuando la escena ya existía; si no, se reintenta.
@@ -689,7 +706,7 @@ class _ScanPainter extends CustomPainter {
     // Relleno tenue: la zona se lee sin tapar el daño.
     canvas.drawRRect(
       rr,
-      Paint()..color = _scanGreen.withValues(alpha: 0.10 + 0.10 * pulse),
+      Paint()..color = ColoresVisor.guia.withValues(alpha: 0.10 + 0.10 * pulse),
     );
 
     // Borde blanco + esquinas tipo visor sobre el auto ya verde.
@@ -698,13 +715,13 @@ class _ScanPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = Colors.white.withValues(alpha: 0.45),
+        ..color = ColoresVisor.textoMedio,
     );
     final corner = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round
-      ..color = Colors.white;
+      ..color = ColoresVisor.texto;
     const c = 18.0;
     for (final (p, dx, dy) in [
       (zone.topLeft, 1.0, 1.0),
@@ -714,7 +731,7 @@ class _ScanPainter extends CustomPainter {
     ]) {
       canvas.drawLine(p, p + Offset(c * dx, 0), corner);
       canvas.drawLine(p, p + Offset(0, c * dy), corner);
-      canvas.drawCircle(p, 2.2, Paint()..color = Colors.white);
+      canvas.drawCircle(p, 2.2, Paint()..color = ColoresVisor.texto);
     }
 
     // Línea de barrido mientras se "escanea".
@@ -727,8 +744,8 @@ class _ScanPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              _scanGreen.withValues(alpha: 0),
-              _scanGreen.withValues(alpha: 0.18),
+              ColoresVisor.guia.withValues(alpha: 0),
+              ColoresVisor.guia.withValues(alpha: 0.18),
             ],
           ).createShader(Rect.fromLTRB(zone.left, y - 24, zone.right, y)),
       );
@@ -736,7 +753,7 @@ class _ScanPainter extends CustomPainter {
         Offset(zone.left, y),
         Offset(zone.right, y),
         Paint()
-          ..color = _scanGreen
+          ..color = ColoresVisor.guia
           ..strokeWidth = 2
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       );
