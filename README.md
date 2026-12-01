@@ -102,11 +102,17 @@ Para los casos que sí requieren visita (o los que la aseguradora asigna directa
 ## Estado actual
 
 - `frontend/`: app Flutter con pantallas navegables y **datos simulados** (sin backend todavía).
-  Hoy cubre sobre todo el flujo del inspector (Fase 2): login con roles, lista de casos,
-  registro con 7 ángulos guiados, cámara simulada, reporte de severidad IA, vista AR simulada,
-  informe del caso, compartir, notificaciones y sincronización.
-- Pendiente para la Fase 1: rol asegurado y su flujo de reporte, sugerencia de cobertura de
-  la IA y bandeja de revisión del inspector con confirmar / rectificar.
+  Cubre las dos fases: autoinspección del asegurado (póliza, formulario, 7 fotos guiadas,
+  resultado preliminar con sugerencia de cobertura) y revisión del inspector (bandeja de
+  pendientes, confirmar / rectificar, visita presencial), además de login con roles, cámara
+  simulada, reporte de severidad IA, vista AR, informe, compartir, notificaciones y sync.
+- `frontend/assets/models/carro.glb`: modelo 3D del vehículo. La captura de fotos pasa por una
+  guía que pinta el auto de verde, marca la zona con un visor blanco y **toma la foto del
+  propio render 3D** (obturador, confirmación y reintento), sin abrir la cámara
+  (`model_viewer_plus`). La cámara real/galería queda como acción secundaria.
+  El mapa de ubicación usa teselas reales de OpenStreetMap (`flutter_map`), con atribución.
+- `claimar-api/docs/`: contrato **OpenAPI 3.0** de la API y visor Swagger. Es la fuente de
+  verdad del API que el backend FastAPI debe implementar.
 
 Especificación técnica completa: [`CLAIMAR_PROJECT_SPEC.md`](CLAIMAR_PROJECT_SPEC.md).
 
@@ -124,14 +130,47 @@ flutter run                                        # o: flutter run -d chrome
 Usuarios de prueba (contraseña `demo123`): `inspector@claimar.app`, `ajustador@claimar.app`,
 `supervisor@claimar.app`, `admin@claimar.app`.
 
+## Documentación de la API (Swagger / OpenAPI)
+
+El contrato está en [`claimar-api/docs/openapi.yaml`](claimar-api/docs/openapi.yaml)
+(OpenAPI 3.0.3, 16 endpoints, esquemas = modelos reales de la app).
+
+Para verlo como **Swagger UI** (hace falta servirlo por HTTP, no abrir el archivo con `file://`):
+
+```bash
+cd claimar-api/docs
+python3 -m http.server 8080
+# abrir http://localhost:8080/swagger.html
+```
+
+Alternativas sin escribir código:
+
+```bash
+# Redoc, con recarga en vivo
+npx @redocly/cli preview-docs claimar-api/docs/openapi.yaml
+
+# Validar el contrato (esto corre en CI)
+npx @redocly/cli lint claimar-api/docs/openapi.yaml
+```
+
+El backend (FastAPI) debe generar su OpenAPI desde los mismos esquemas y exponerlo en
+`/openapi.json`, de modo que Swagger UI quede en `/docs`. Regla de negocio que el contrato
+ya refleja: **la IA sugiere, la decisión la toma una persona**; toda respuesta con
+`severityIa`/`coverageIa` trae `review` y el cliente debe mostrarla como preliminar mientras
+`review` sea `null`.
+
 ## Estructura
 
 ```
 .
 ├── CLAIMAR_PROJECT_SPEC.md   # Especificación del proyecto
+├── claimar-api/
+│   └── docs/
+│       ├── openapi.yaml      # Contrato OpenAPI 3.0 (fuente de verdad del API)
+│       └── swagger.html      # Visor Swagger UI
 └── frontend/                 # App Flutter
     └── lib/
-        ├── core/             # Tema, enums, utilidades
+        ├── core/             # Tema (colores, tipografía, espaciado), enums, utilidades
         ├── shared/           # Modelos, datos simulados, widgets comunes
         └── features/         # Pantallas por módulo (auth, casos, registro, cámara, IA, AR...)
 ```

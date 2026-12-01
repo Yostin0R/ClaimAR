@@ -6,6 +6,7 @@ import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
+import '../../shared/widgets/accident_map.dart';
 import '../../shared/widgets/common_widgets.dart';
 
 /// Informe / dashboard visual del caso (spec §8.2).

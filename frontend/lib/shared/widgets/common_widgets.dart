@@ -200,44 +200,77 @@ class PhotoThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final taken = photo != null;
+    final image = photo?.image;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          gradient: taken
-              ? LinearGradient(
-                  colors: [scheme.primary, scheme.tertiary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          color: taken ? null : scheme.surfaceContainerHighest,
-        ),
-        padding: const EdgeInsets.all(4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              taken ? Icons.photo_camera : Icons.add_a_photo_outlined,
-              color: taken ? Colors.white : scheme.onSurfaceVariant,
-              size: 22,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              angle.label,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10,
-                color: taken ? Colors.white : scheme.onSurfaceVariant,
+      child: image != null
+          ? Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: scheme.surfaceContainerHighest,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.memory(image, fit: BoxFit.cover, gaplessPlayback: true),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      color: Colors.black.withValues(alpha: 0.55),
+                      child: Text(
+                        angle.label,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                gradient: taken
+                    ? LinearGradient(
+                        colors: [scheme.primary, scheme.tertiary],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : null,
+                color: taken ? null : scheme.surfaceContainerHighest,
+              ),
+              padding: const EdgeInsets.all(4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    taken ? Icons.photo_camera : Icons.add_a_photo_outlined,
+                    color: taken ? Colors.white : scheme.onSurfaceVariant,
+                    size: 22,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    angle.label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: taken ? Colors.white : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -267,114 +300,6 @@ class SectionTitle extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Mapa simulado (placeholder hasta integrar google_maps_flutter).
-class AccidentMap extends StatelessWidget {
-  const AccidentMap({
-    super.key,
-    required this.latitude,
-    required this.longitude,
-    required this.address,
-    this.height = 170,
-  });
-
-  final double latitude;
-  final double longitude;
-  final String address;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: SizedBox(
-        height: height,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            CustomPaint(painter: _MapPainter()),
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 28),
-                child: Icon(Icons.location_on, color: Colors.red, size: 44),
-              ),
-            ),
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$address\n${formatCoords(latitude, longitude)}',
-                  style: const TextStyle(fontSize: 11, color: Colors.black87),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MapPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFFE8EEF2),
-    );
-    final block = Paint()..color = const Color(0xFFD6E4D3);
-    final road = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 10;
-    final minor = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 4;
-    canvas.drawRect(
-      Rect.fromLTWH(
-        size.width * 0.05,
-        size.height * 0.08,
-        size.width * 0.3,
-        size.height * 0.3,
-      ),
-      block,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(
-        size.width * 0.62,
-        size.height * 0.55,
-        size.width * 0.32,
-        size.height * 0.35,
-      ),
-      block,
-    );
-    for (var x = 0.0; x < size.width; x += 46) {
-      canvas.drawLine(Offset(x, 0), Offset(x + 30, size.height), minor);
-    }
-    canvas.drawLine(
-      Offset(0, size.height * 0.45),
-      Offset(size.width, size.height * 0.5),
-      road,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.55, 0),
-      Offset(size.width * 0.45, size.height),
-      road,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Etiqueta de la sugerencia de cobertura.

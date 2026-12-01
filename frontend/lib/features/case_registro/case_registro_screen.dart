@@ -5,7 +5,8 @@ import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
-import '../../shared/widgets/common_widgets.dart';
+import '../../shared/widgets/accident_map.dart';
+import '../camera/car_scan_screen.dart';
 
 /// Registro de siniestro: asistente de 4 pasos
 /// (vehículo → siniestro + GPS → 7 ángulos guiados → revisión).
@@ -106,8 +107,15 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   }
 
   Future<void> _capture(PhotoAngle angle) async {
-    final photo = await Navigator.of(context)
-        .pushNamed<CasePhoto>(Routes.camara, arguments: angle);
+    final photo = await Navigator.of(context).pushNamed<CasePhoto>(
+      Routes.guiaCarro,
+      arguments: CarScanArgs(
+        angle: angle,
+        latitude: _lat ?? -3.99313,
+        longitude: _lng ?? -79.20422,
+        accuracy: _accuracy ?? 8,
+      ),
+    );
     if (photo != null) setState(() => _photos[angle] = photo);
   }
 
@@ -449,7 +457,8 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
               latitude: _lat!,
               longitude: _lng!,
               address: _address!,
-              height: 140,
+              height: 160,
+              accuracyMeters: _accuracy,
             ),
             Padding(
               padding: const EdgeInsets.only(top: 6),

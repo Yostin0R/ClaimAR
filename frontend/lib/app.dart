@@ -5,6 +5,7 @@ import 'core/constants/enums.dart';
 import 'core/theme/app_theme.dart';
 import 'features/ar_movil/ar_view_screen.dart';
 import 'features/auth/login_screen.dart';
+import 'features/camera/car_scan_screen.dart';
 import 'features/camera/guided_camera_screen.dart';
 import 'features/case_detalle/case_detail_screen.dart';
 import 'features/case_registro/case_registro_screen.dart';
@@ -21,6 +22,7 @@ class Routes {
   static const detalleCaso = '/caso/detalle';
   static const severidad = '/caso/severidad';
   static const ar = '/caso/ar';
+  static const guiaCarro = '/caso/guia';
   static const camara = '/camara';
   static const revisar = '/caso/revisar';
 }
@@ -84,11 +86,33 @@ class ClaimArApp extends StatelessWidget {
           settings: settings,
           builder: (_) => ReviewClaimScreen(caseId: args as String),
         );
+      case Routes.guiaCarro:
+        if (args is! CarScanArgs) {
+          return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => const Scaffold(
+              body: Center(child: Text('Pantalla no encontrada')),
+            ),
+          );
+        }
+        return MaterialPageRoute<CasePhoto>(
+          settings: settings,
+          builder: (_) => CarScanScreen(args: args),
+        );
       case Routes.camara:
+        if (args is! PhotoAngle) {
+          return MaterialPageRoute<CasePhoto>(
+            settings: settings,
+            fullscreenDialog: true,
+            builder: (_) => const Scaffold(
+              body: Center(child: Text('Pantalla no encontrada')),
+            ),
+          );
+        }
         return MaterialPageRoute<CasePhoto>(
           settings: settings,
           fullscreenDialog: true,
-          builder: (_) => GuidedCameraScreen(angle: args as PhotoAngle),
+          builder: (_) => GuidedCameraScreen(angle: args),
         );
     }
     return MaterialPageRoute(

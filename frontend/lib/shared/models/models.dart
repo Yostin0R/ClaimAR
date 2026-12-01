@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/enums.dart';
@@ -114,6 +116,7 @@ class CasePhoto {
     this.accuracy = 8,
     this.fromGallery = false,
     this.synced = false,
+    this.image,
   });
 
   final PhotoAngle angle;
@@ -123,6 +126,9 @@ class CasePhoto {
   final double accuracy;
   final bool fromGallery;
   bool synced;
+
+  /// PNG de la captura. Nulo en las fotos de demo y en las de galería.
+  final Uint8List? image;
 }
 
 class ClaimCase {
