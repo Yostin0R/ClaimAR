@@ -71,7 +71,8 @@ class MockRepository extends ChangeNotifier {
     await Future<void>.delayed(const Duration(milliseconds: 700));
     final normalized = email.trim().toLowerCase();
     for (final u in users) {
-      if (u.email == normalized && password == demoPassword) {
+      // Se ignoran espacios al inicio o al final (autocompletado del teclado).
+      if (u.email == normalized && password.trim() == demoPassword) {
         currentUser = u;
         notifyListeners();
         return u;
