@@ -13,6 +13,7 @@ import 'features/home/home_shell.dart';
 import 'features/review/review_claim_screen.dart';
 import 'features/severity/severity_report_screen.dart';
 import 'shared/models/models.dart';
+import 'shared/data/mock_repository.dart';
 
 /// Rutas de la app (navegación con Navigator y rutas con nombre).
 class Routes {
@@ -67,9 +68,14 @@ class ClaimArApp extends StatelessWidget {
           builder: (_) => const CaseRegistroScreen(),
         );
       case Routes.detalleCaso:
+        final item = args is String
+            ? MockRepository.instance.caseById(args)
+            : null;
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => CaseDetailScreen(caseId: args as String),
+          builder: (_) => item == null
+              ? const Scaffold(body: Center(child: Text('Caso no encontrado')))
+              : CaseDetailScreen(item: item),
         );
       case Routes.severidad:
         return MaterialPageRoute(

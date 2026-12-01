@@ -11,9 +11,9 @@ import '../../shared/widgets/common_widgets.dart';
 
 /// Informe / dashboard visual del caso (spec §8.2).
 class CaseDetailScreen extends StatelessWidget {
-  const CaseDetailScreen({super.key, required this.caseId});
+  const CaseDetailScreen({super.key, required this.item});
 
-  final String caseId;
+  final ClaimCase item;
 
   String _link(ClaimCase c) => 'https://claimar.app/informe/demo-${c.id}';
 
@@ -39,7 +39,7 @@ class CaseDetailScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: repo,
       builder: (context, _) {
-        final c = repo.caseById(caseId);
+        final c = repo.caseById(item.id);
         if (c == null) {
           return const Scaffold(
             body: Center(child: Text('Caso no encontrado')),
@@ -48,7 +48,9 @@ class CaseDetailScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(c.caseNumber),
+            leading: BackButton(onPressed: () => Navigator.of(context).pop(c)),
             actions: [
+              _FavoriteButton(item: c),
               IconButton(
                 tooltip: 'Compartir',
                 icon: const Icon(Icons.share),
@@ -179,6 +181,27 @@ class CaseDetailScreen extends StatelessWidget {
       },
     );
   }
+}
+
+class _FavoriteButton extends StatefulWidget {
+  const _FavoriteButton({required this.item});
+
+  final ClaimCase item;
+
+  @override
+  State<_FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<_FavoriteButton> {
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: widget.item.favorite
+        ? 'Quitar de favoritos'
+        : 'Añadir a favoritos',
+    icon: Icon(widget.item.favorite ? Icons.star : Icons.star_border),
+    onPressed: () =>
+        setState(() => MockRepository.instance.toggleFavorite(widget.item)),
+  );
 }
 
 class _HeaderCard extends StatelessWidget {

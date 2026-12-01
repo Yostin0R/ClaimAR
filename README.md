@@ -101,6 +101,21 @@ Para los casos que sí requieren visita (o los que la aseguradora asigna directa
 
 ## Estado actual
 
+### Navegación de casos y favorito
+
+```mermaid
+flowchart LR
+    A[Lista de casos] -->|push MaterialPageRoute: ClaimCase requerido| B[Detalle del caso]
+    B -->|pop: ClaimCase actualizado por flecha| A
+    B -.->|gesto atrás: null; consulta del mismo caso en repositorio| A
+```
+
+La lista impide una segunda apertura mientras espera el resultado del detalle. El botón de
+favorito conserva el estado en `ClaimCase` dentro del repositorio simulado; la lista recibe el
+resultado, comprueba que su contexto siga montado y muestra el cambio con una estrella y un
+SnackBar. El gesto del sistema también vuelve a la lista y conserva el cambio. El formulario
+de registro confirma antes de descartar datos editados.
+
 - `frontend/`: app Flutter con pantallas navegables y **datos simulados** (sin backend todavía).
   Cubre las dos fases: autoinspección del asegurado (póliza, formulario, 7 fotos guiadas,
   resultado preliminar con sugerencia de cobertura) y revisión del inspector (bandeja de

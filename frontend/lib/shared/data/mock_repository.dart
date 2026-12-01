@@ -193,6 +193,11 @@ class MockRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleFavorite(ClaimCase c) {
+    c.favorite = !c.favorite;
+    notifyListeners();
+  }
+
   // ------------------------------------------------------------- IA (sim)
 
   /// Simula el pipeline IA: detección de partes + clasificación 4 clases.

@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../case_detalle/case_detail_screen.dart';
 
 class CasesListScreen extends StatefulWidget {
   const CasesListScreen({super.key});
@@ -18,6 +19,36 @@ class _CasesListScreenState extends State<CasesListScreen> {
   final _repo = MockRepository.instance;
   CaseStatus? _filter;
   String _query = '';
+  bool _openingDetail = false;
+
+  Future<void> _openDetail(ClaimCase item) async {
+    if (_openingDetail) return;
+    _openingDetail = true;
+    final wasFavorite = item.favorite;
+    try {
+      final updated = await Navigator.of(context).push<ClaimCase>(
+        MaterialPageRoute(builder: (_) => CaseDetailScreen(item: item)),
+      );
+      if (!mounted || !context.mounted) return;
+      // El gesto del sistema puede devolver null; el caso sigue en memoria.
+      final current = updated ?? _repo.caseById(item.id);
+      if (current == null) return;
+      setState(() {});
+      if (current.favorite != wasFavorite) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              current.favorite
+                  ? 'Caso añadido a favoritos'
+                  : 'Caso quitado de favoritos',
+            ),
+          ),
+        );
+      }
+    } finally {
+      _openingDetail = false;
+    }
+  }
 
   static const _filters = [
     CaseStatus.asignado,
@@ -122,7 +153,10 @@ class _CasesListScreenState extends State<CasesListScreen> {
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
                     itemCount: items.length,
-                    itemBuilder: (context, i) => _CaseCard(item: items[i]),
+                    itemBuilder: (context, i) => _CaseCard(
+                      item: items[i],
+                      onTap: () => _openDetail(items[i]),
+                    ),
                   ),
           );
         },
@@ -132,9 +166,10 @@ class _CasesListScreenState extends State<CasesListScreen> {
 }
 
 class _CaseCard extends StatelessWidget {
-  const _CaseCard({required this.item});
+  const _CaseCard({required this.item, required this.onTap});
 
   final ClaimCase item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -144,11 +179,7 @@ class _CaseCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 6),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.pushNamed(
-          context,
-          Routes.detalleCaso,
-          arguments: item.id,
-        ),
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -184,6 +215,8 @@ class _CaseCard extends StatelessWidget {
                           ),
                         ),
                         SyncIcon(synced: item.synced),
+                        if (item.favorite)
+                          const Icon(Icons.star, semanticLabel: 'Favorito'),
                       ],
                     ),
                     const SizedBox(height: 2),

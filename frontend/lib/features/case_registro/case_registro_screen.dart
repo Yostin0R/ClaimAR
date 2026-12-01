@@ -46,6 +46,51 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
 
   // Fotos
   final Map<PhotoAngle, CasePhoto> _photos = {};
+  bool _dirty = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in [
+      _plate,
+      _brand,
+      _model,
+      _year,
+      _color,
+      _policy,
+      _description,
+    ]) {
+      controller.addListener(_markDirty);
+    }
+  }
+
+  void _markDirty() {
+    if (!_dirty && mounted) setState(() => _dirty = true);
+  }
+
+  Future<void> _confirmDiscard(bool didPop) async {
+    if (didPop || !_dirty) return;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Descartar el registro?'),
+        content: const Text('Los cambios del siniestro se perderán.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Continuar editando'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Descartar'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || discard != true) return;
+    setState(() => _dirty = false);
+    Navigator.of(context).pop();
+  }
 
   @override
   void dispose() {
@@ -80,6 +125,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
       _accuracy = 8;
       _address = 'Av. Universitaria y Mercadillo, Loja';
     });
+    _markDirty();
   }
 
   Future<void> _pickDateTime() async {
@@ -94,7 +140,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(_dateTime),
     );
-    if (time == null) return;
+    if (time == null || !mounted) return;
     setState(
       () => _dateTime = DateTime(
         date.year,
@@ -104,6 +150,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
         time.minute,
       ),
     );
+    _markDirty();
   }
 
   Future<void> _capture(PhotoAngle angle) async {
@@ -116,7 +163,11 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
         accuracy: _accuracy ?? 8,
       ),
     );
-    if (photo != null) setState(() => _photos[angle] = photo);
+    if (!mounted) return;
+    if (photo != null) {
+      setState(() => _photos[angle] = photo);
+      _markDirty();
+    }
   }
 
   Future<void> _captureNext() async {
@@ -189,81 +240,87 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_asegurado ? 'Reportar siniestro' : 'Registrar siniestro'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text(
-                _repo.nextCaseNumber(),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) => _confirmDiscard(didPop),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            _asegurado ? 'Reportar siniestro' : 'Registrar siniestro',
           ),
-        ],
-      ),
-      body: Stepper(
-        currentStep: _step,
-        onStepContinue: _continue,
-        onStepCancel: _step == 0 ? null : () => setState(() => _step--),
-        onStepTapped: (i) {
-          if (i < _step) setState(() => _step = i);
-        },
-        controlsBuilder: (context, details) => Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Row(
-            children: [
-              FilledButton(
-                onPressed: details.onStepContinue,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
                 child: Text(
-                  _step == 3
-                      ? (_asegurado
-                            ? 'Enviar reclamo'
-                            : 'Guardar y analizar con IA')
-                      : 'Continuar',
+                  _repo.nextCaseNumber(),
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-              const SizedBox(width: 8),
-              if (details.onStepCancel != null)
-                TextButton(
-                  onPressed: details.onStepCancel,
-                  child: const Text('Atrás'),
-                ),
-            ],
-          ),
-        ),
-        steps: [
-          Step(
-            title: Text(_asegurado ? 'Póliza y vehículo' : 'Vehículo'),
-            subtitle: _step > 0 ? Text(_plate.text.toUpperCase()) : null,
-            isActive: _step >= 0,
-            state: _step > 0 ? StepState.complete : StepState.indexed,
-            content: _asegurado ? _policyStep() : _vehicleStep(),
-          ),
-          Step(
-            title: const Text('Siniestro y ubicación'),
-            subtitle: _step > 1 && _type != null ? Text(_type!.label) : null,
-            isActive: _step >= 1,
-            state: _step > 1 ? StepState.complete : StepState.indexed,
-            content: _accidentStep(),
-          ),
-          Step(
-            title: const Text('Fotografías guiadas'),
-            subtitle: Text(
-              '$_requiredDone/${PhotoAngle.requiredAngles.length} obligatorias',
             ),
-            isActive: _step >= 2,
-            state: _step > 2 ? StepState.complete : StepState.indexed,
-            content: _photosStep(),
+          ],
+        ),
+        body: Stepper(
+          currentStep: _step,
+          onStepContinue: _continue,
+          onStepCancel: _step == 0 ? null : () => setState(() => _step--),
+          onStepTapped: (i) {
+            if (i < _step) setState(() => _step = i);
+          },
+          controlsBuilder: (context, details) => Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Row(
+              children: [
+                FilledButton(
+                  onPressed: details.onStepContinue,
+                  child: Text(
+                    _step == 3
+                        ? (_asegurado
+                              ? 'Enviar reclamo'
+                              : 'Guardar y analizar con IA')
+                        : 'Continuar',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                if (details.onStepCancel != null)
+                  TextButton(
+                    onPressed: details.onStepCancel,
+                    child: const Text('Atrás'),
+                  ),
+              ],
+            ),
           ),
-          Step(
-            title: const Text('Revisión'),
-            isActive: _step >= 3,
-            content: _reviewStep(),
-          ),
-        ],
+          steps: [
+            Step(
+              title: Text(_asegurado ? 'Póliza y vehículo' : 'Vehículo'),
+              subtitle: _step > 0 ? Text(_plate.text.toUpperCase()) : null,
+              isActive: _step >= 0,
+              state: _step > 0 ? StepState.complete : StepState.indexed,
+              content: _asegurado ? _policyStep() : _vehicleStep(),
+            ),
+            Step(
+              title: const Text('Siniestro y ubicación'),
+              subtitle: _step > 1 && _type != null ? Text(_type!.label) : null,
+              isActive: _step >= 1,
+              state: _step > 1 ? StepState.complete : StepState.indexed,
+              content: _accidentStep(),
+            ),
+            Step(
+              title: const Text('Fotografías guiadas'),
+              subtitle: Text(
+                '$_requiredDone/${PhotoAngle.requiredAngles.length} obligatorias',
+              ),
+              isActive: _step >= 2,
+              state: _step > 2 ? StepState.complete : StepState.indexed,
+              content: _photosStep(),
+            ),
+            Step(
+              title: const Text('Revisión'),
+              isActive: _step >= 3,
+              content: _reviewStep(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -294,6 +351,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
             ],
             onChanged: (p) {
               if (p == null) return;
+              _markDirty();
               setState(() {
                 _selectedPolicy = p;
                 _plate.text = p.vehicle.plate;
@@ -425,7 +483,10 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
                   ),
                 ),
             ],
-            onChanged: (v) => setState(() => _type = v),
+            onChanged: (v) {
+              _markDirty();
+              setState(() => _type = v);
+            },
             validator: (v) => v == null ? 'Selecciona el tipo' : null,
           ),
           const SizedBox(height: 12),
