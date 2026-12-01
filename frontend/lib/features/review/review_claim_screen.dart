@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
@@ -164,7 +165,7 @@ class _ReviewClaimScreenState extends State<ReviewClaimScreen> {
                           const Icon(
                             Icons.warning_amber,
                             size: 18,
-                            color: Colors.deepOrange,
+                            color: AppColors.danger,
                           ),
                           const SizedBox(width: 6),
                           Expanded(child: Text(fraudFlagLabels[f] ?? f)),

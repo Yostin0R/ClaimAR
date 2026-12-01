@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 
@@ -53,7 +54,7 @@ class _SyncScreenState extends State<SyncScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Card(
-                color: offline ? Colors.orange.shade50 : Colors.green.shade50,
+                color: offline ? AppColors.warningSoft : AppColors.successSoft,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -61,7 +62,7 @@ class _SyncScreenState extends State<SyncScreen> {
                       Icon(
                         offline ? Icons.cloud_off : Icons.cloud_done,
                         size: 40,
-                        color: offline ? Colors.orange : Colors.green,
+                        color: offline ? AppColors.warning : AppColors.success,
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -134,7 +135,7 @@ class _SyncScreenState extends State<SyncScreen> {
                 ListTile(
                   leading: const Icon(
                     Icons.cloud_upload_outlined,
-                    color: Colors.orange,
+                    color: AppColors.warning,
                   ),
                   title: Text('${c.caseNumber} · ${c.vehicle.plate}'),
                   subtitle: Text(

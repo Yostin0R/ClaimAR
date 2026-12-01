@@ -3,10 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/enums.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../models/models.dart';
 
-/// Etiqueta de color para la severidad IA.
+/// Etiqueta de color para la severidad IA (pill de Stitch).
 class SeverityBadge extends StatelessWidget {
   const SeverityBadge({super.key, required this.severity, this.confidence});
 
@@ -16,30 +18,55 @@ class SeverityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = severity;
-    final color = s?.color ?? Colors.grey;
     final text = s == null
         ? 'Sin análisis'
         : confidence == null
         ? s.label
         : '${s.label} · ${percent(confidence!)}';
+    return Pill(
+      label: text,
+      color: s?.color ?? AppColors.inkMuted,
+      icon: Icons.auto_awesome,
+    );
+  }
+}
+
+/// Pill de estado: fondo al 10 % y texto del mismo tono (Stitch
+/// "Status Pills & Telemetry Chips").
+///
+/// Ley aplicada: Región común. La forma de píldora separa el estado de la
+/// estructura de la tarjeta.
+class Pill extends StatelessWidget {
+  const Pill({super.key, required this.label, required this.color, this.icon});
+
+  final String label;
+  final Color color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.6)),
+        color: color.withValues(alpha: 0.1),
+        borderRadius: AppRadius.pillAll,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.auto_awesome, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: color),
             ),
           ),
         ],
@@ -94,7 +121,7 @@ class SyncIcon extends StatelessWidget {
       child: Icon(
         synced ? Icons.cloud_done : Icons.cloud_upload_outlined,
         size: 18,
-        color: synced ? Colors.green : Colors.orange,
+        color: synced ? AppColors.success : AppColors.warning,
       ),
     );
   }
@@ -169,7 +196,7 @@ class _GaugePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..strokeCap = StrokeCap.butt
-        ..color = Severity.values[i].color;
+        ..color = Severity.values[i].fill;
       final start = pi + i * pi / segments + gap / 2;
       canvas.drawArc(rect, start, pi / segments - gap, false, paint);
     }
@@ -309,32 +336,8 @@ class CoverageBadge extends StatelessWidget {
   final CoverageSuggestion coverage;
 
   @override
-  Widget build(BuildContext context) {
-    final color = coverage.color;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.6)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(coverage.icon, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(
-            coverage.label,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Pill(label: coverage.label, color: coverage.color, icon: coverage.icon);
 }
 
 /// Tarjeta con la sugerencia de cobertura de la IA y, si existe,
@@ -418,8 +421,8 @@ class CoverageCard extends StatelessWidget {
                       Icon(
                         review.confirmed ? Icons.check_circle : Icons.edit_note,
                         color: review.confirmed
-                            ? Colors.green
-                            : Colors.deepPurple,
+                            ? AppColors.success
+                            : AppColors.purple,
                       ),
                       const SizedBox(width: 6),
                       Expanded(

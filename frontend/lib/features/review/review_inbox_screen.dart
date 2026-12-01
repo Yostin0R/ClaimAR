@@ -1,52 +1,210 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../core/constants/enums.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../shared/widgets/stitch_widgets.dart';
 
-/// Bandeja del inspector: reclamos reportados por asegurados que esperan
-/// revisión, ordenados por prioridad (severidad, alertas, cobertura dudosa).
-class ReviewInboxScreen extends StatelessWidget {
+/// Bandeja del perito inspector (Stitch: "Bandeja de revisión · Perito").
+///
+/// Reclamos de autoinspección que esperan revisión, ordenados por prioridad
+/// (severidad, alertas, cobertura dudosa).
+class ReviewInboxScreen extends StatefulWidget {
   const ReviewInboxScreen({super.key});
 
   @override
+  State<ReviewInboxScreen> createState() => _ReviewInboxScreenState();
+}
+
+enum _Filter { todos, urgentes, alertas }
+
+class _ReviewInboxScreenState extends State<ReviewInboxScreen> {
+  final _repo = MockRepository.instance;
+  _Filter _filter = _Filter.todos;
+  String _query = '';
+
+  bool _isUrgent(ClaimCase c) => (c.severityIa?.level ?? 0) >= 3;
+
+  List<ClaimCase> _apply(List<ClaimCase> all) {
+    final q = _query.trim().toLowerCase();
+    return all.where((c) {
+      if (_filter == _Filter.urgentes && !_isUrgent(c)) return false;
+      if (_filter == _Filter.alertas && c.fraudFlags.isEmpty) return false;
+      if (q.isEmpty) return true;
+      return c.vehicle.plate.toLowerCase().contains(q) ||
+          c.caseNumber.toLowerCase().contains(q) ||
+          c.vehicle.vin.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final repo = MockRepository.instance;
     return Scaffold(
-      appBar: AppBar(title: const Text('Por revisar')),
+      appBar: AppBar(
+        titleSpacing: AppSpacing.lg,
+        title: const Row(
+          children: [
+            BrandMark(size: 40),
+            SizedBox(width: AppSpacing.md),
+            BrandTitle(subtitle: 'Forense'),
+          ],
+        ),
+        actions: [
+          ListenableBuilder(
+            listenable: _repo,
+            builder: (context, _) => Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.lg),
+              child: _repo.offlineMode
+                  ? const Pill(label: 'OFFLINE', color: AppColors.warning)
+                  : const Pill(label: 'ONLINE', color: AppColors.success),
+            ),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
-        listenable: repo,
+        listenable: _repo,
         builder: (context, _) {
-          final items = repo.pendingReviews;
-          if (items.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.task_alt, size: 56, color: Colors.green),
-                  SizedBox(height: 8),
-                  Text('No hay reclamos pendientes de revisión'),
-                ],
-              ),
-            );
-          }
+          final all = _repo.pendingReviews;
+          final items = _apply(all);
           return ListView(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                child: Text(
-                  '${items.length} reclamo(s) enviados por asegurados. '
-                  'Revisa el análisis de la IA y confírmalo o rectifícalo.',
-                  style: Theme.of(context).textTheme.bodySmall,
+              _InspectorHeader(
+                name: _repo.currentUser?.fullName ?? 'Perito',
+                pending: all.length,
+                alerts: all.where((c) => c.fraudFlags.isNotEmpty).length,
+                syncPercent: _repo.cases.isEmpty
+                    ? 1
+                    : _repo.cases.where((c) => c.synced).length /
+                          _repo.cases.length,
+              ),
+              AppSpacing.gapMd,
+              SearchBar(
+                hintText: 'Buscar por VIN, placa o siniestro',
+                leading: const Icon(Icons.search),
+                elevation: const WidgetStatePropertyAll(0),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+              AppSpacing.gapMd,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _chip('Todos (${all.length})', _Filter.todos),
+                    _chip(
+                      'Urgente / Grave (${all.where(_isUrgent).length})',
+                      _Filter.urgentes,
+                    ),
+                    _chip(
+                      'Alertas (${all.where((c) => c.fraudFlags.isNotEmpty).length})',
+                      _Filter.alertas,
+                    ),
+                  ],
                 ),
               ),
-              for (final c in items) _ReviewCard(item: c),
+              AppSpacing.gapMd,
+              if (items.isEmpty)
+                const _Empty()
+              else
+                for (final c in items) ...[
+                  _ReviewCard(item: c),
+                  AppSpacing.gapMd,
+                ],
+              const _FieldInspectionCard(),
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _chip(String label, _Filter f) => Padding(
+    padding: const EdgeInsets.only(right: AppSpacing.sm),
+    child: ChoiceChip(
+      label: Text(label),
+      selected: _filter == f,
+      onSelected: (_) => setState(() => _filter = f),
+    ),
+  );
+}
+
+class _InspectorHeader extends StatelessWidget {
+  const _InspectorHeader({
+    required this.name,
+    required this.pending,
+    required this.alerts,
+    required this.syncPercent,
+  });
+
+  final String name;
+  final int pending;
+  final int alerts;
+  final double syncPercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: AppSpacing.card,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: AppRadius.lgAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'GUARDIÁN FORENSE ACTIVO',
+            style: text.labelSmall?.copyWith(color: AppColors.success),
+          ),
+          Text(name, style: text.headlineSmall),
+          Text(
+            'Perito inspector',
+            style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+          ),
+          AppSpacing.gapMd,
+          // Ley de Miller: tres indicadores, no más.
+          Row(
+            children: [
+              Expanded(
+                child: MetricTile(
+                  label: 'Por validar',
+                  value: '$pending',
+                  color: AppColors.primary,
+                  icon: Icons.pending_actions,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: MetricTile(
+                  label: 'Alertas',
+                  value: '$alerts',
+                  color: AppColors.danger,
+                  icon: Icons.gpp_maybe_outlined,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: MetricTile(
+                  label: 'Sync',
+                  value: percent(syncPercent),
+                  color: AppColors.success,
+                  icon: Icons.cloud_done_outlined,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -60,83 +218,253 @@ class _ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final sev = item.severityIa;
+    final cov = item.coverageIa;
+    final hasAlert = item.fraudFlags.isNotEmpty;
+    void review() =>
+        Navigator.pushNamed(context, Routes.revisar, arguments: item.id);
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () =>
-            Navigator.pushNamed(context, Routes.revisar, arguments: item.id),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    item.vehicle.plate,
-                    style: text.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+      child: Padding(
+        padding: AppSpacing.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(item.caseNumber, style: text.bodySmall)),
-                  Text(timeAgo(item.accidentDateTime), style: text.bodySmall),
-                ],
-              ),
-              Text('${item.vehicle.description} · ${item.accidentType.label}'),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: AppRadius.smAll,
+                  ),
+                  child: Text(
+                    item.caseNumber,
+                    style: text.labelMedium?.copyWith(color: Colors.white),
+                  ),
+                ),
+                Text(
+                  'Recibido ${timeAgo(item.accidentDateTime)}',
+                  style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+                ),
+                if (hasAlert)
+                  const Pill(
+                    label: 'Alerta de fraude',
+                    color: AppColors.danger,
+                    icon: Icons.gpp_maybe_outlined,
+                  )
+                else if (sev != null)
+                  Pill(
+                    label:
+                        '${sev.label} (${percent(item.severityConfidence ?? 0)})',
+                    color: sev.color,
+                    icon: Icons.warning_amber_rounded,
+                  ),
+              ],
+            ),
+            AppSpacing.gapSm,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(item.vehicle.plate, style: text.headlineSmall),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    item.vehicle.description,
+                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              '${item.accidentType.label} · ${item.reportedByName ?? 'Asegurado'}',
+              style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+            ),
+            AppSpacing.gapMd,
+            Row(
+              children: [
+                SizedBox(
+                  width: 96,
+                  height: 72,
+                  child: PhotoThumb(
+                    angle: PhotoAngle.detalle1,
+                    photo: item.photoFor(PhotoAngle.detalle1),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: MetricTile(
+                    label: 'Sugerencia IA',
+                    value: cov?.label ?? 'Pendiente',
+                    color: cov?.color ?? AppColors.inkMuted,
+                    caption: '${item.photos.length}/7 ángulos',
+                  ),
+                ),
+              ],
+            ),
+            if (item.damages.isNotEmpty) ...[
+              AppSpacing.gapMd,
               Text(
-                'Reportado por ${item.reportedByName ?? 'asegurado'}',
-                style: text.bodySmall,
+                'DAÑOS DETECTADOS (VISIÓN COMPUTACIONAL)',
+                style: text.labelSmall?.copyWith(color: AppColors.inkMuted),
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapXs,
               Wrap(
-                spacing: 8,
-                runSpacing: 6,
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
                 children: [
-                  SeverityBadge(
-                    severity: item.severityIa,
-                    confidence: item.severityConfidence,
-                  ),
-                  if (item.coverageIa != null)
-                    CoverageBadge(coverage: item.coverageIa!),
-                  if (item.fraudFlags.isNotEmpty)
+                  for (final d in item.damages)
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.warning_amber,
-                          size: 16,
-                          color: Colors.deepOrange,
-                        ),
-                        const SizedBox(width: 2),
-                        Text(
-                          '${item.fraudFlags.length} alerta(s)',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.deepOrange,
+                        Icon(Icons.circle, size: 8, color: d.severity.fill),
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Text(
+                            '${d.part.label} ${percent(d.confidence)}',
+                            style: text.bodySmall,
                           ),
                         ),
                       ],
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    Routes.revisar,
-                    arguments: item.id,
-                  ),
-                  icon: const Icon(Icons.rate_review_outlined),
-                  label: const Text('Revisar'),
+            ],
+            if (hasAlert) ...[
+              AppSpacing.gapMd,
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: const BoxDecoration(
+                  color: AppColors.dangerSoft,
+                  borderRadius: AppRadius.mdAll,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final f in item.fraudFlags)
+                      Text(
+                        fraudFlagLabels[f] ?? f,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.danger,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],
-          ),
+            AppSpacing.gapMd,
+            // Una acción primaria (revisar) y una secundaria (AR).
+            // LayoutBuilder: se mide el ancho real de la tarjeta, no el de la
+            // pantalla. Bajo 420 dp los dos botones no caben lado a lado sin
+            // cortar el texto (y menos con la letra grande), así que se
+            // apilan; desde 420 van en fila.
+            LayoutBuilder(
+              builder: (context, c) {
+                final revisar = FilledButton.icon(
+                  onPressed: review,
+                  icon: const Icon(Icons.gavel),
+                  label: const Text('Revisar y dictaminar'),
+                );
+                final ar = FilledButton.tonalIcon(
+                  onPressed: item.damages.isEmpty
+                      ? null
+                      : () => Navigator.pushNamed(
+                          context,
+                          Routes.ar,
+                          arguments: item.id,
+                        ),
+                  icon: const Icon(Icons.view_in_ar),
+                  label: const Text('Inspeccionar AR'),
+                );
+                if (c.maxWidth < 420) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [revisar, AppSpacing.gapSm, ar],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: revisar),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: ar),
+                  ],
+                );
+              },
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// Acceso a la inspección en campo (Fase 2).
+class _FieldInspectionCard extends StatelessWidget {
+  const _FieldInspectionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: AppSpacing.card,
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: AppRadius.lgAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'MODO FORENSE TERRENO',
+            style: text.labelSmall?.copyWith(color: AppColors.secondarySoft),
+          ),
+          AppSpacing.gapXs,
+          Text(
+            'Iniciar inspección presencial',
+            style: text.titleLarge?.copyWith(color: Colors.white),
+          ),
+          Text(
+            'Captura guiada en el lugar, también sin conexión.',
+            style: text.bodyMedium?.copyWith(color: AppColors.secondarySoft),
+          ),
+          AppSpacing.gapMd,
+          FilledButton.icon(
+            onPressed: () => Navigator.pushNamed(context, Routes.nuevoCaso),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.emergency,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.photo_camera_outlined),
+            label: const Text('Cámara guiada'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+      child: Column(
+        children: [
+          const Icon(Icons.task_alt, size: 56, color: AppColors.success),
+          AppSpacing.gapSm,
+          Text(
+            'No hay reclamos pendientes con este filtro',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
       ),
     );
   }

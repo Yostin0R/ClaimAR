@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
+
 /// Roles de usuario (ver especificación §2.2 / §12.2).
 enum UserRole {
   asegurado('Asegurado'),
@@ -14,13 +16,13 @@ enum UserRole {
 
 /// Estados del caso (tabla `cases.status`).
 enum CaseStatus {
-  asignado('Asignado', Color(0xFF546E7A)),
-  enProgreso('En progreso', Color(0xFF1565C0)),
-  pendienteRevision('Pendiente de revisión', Color(0xFFEF6C00)),
-  visitaProgramada('Visita programada', Color(0xFF6A1B9A)),
-  revisado('Revisado', Color(0xFF2E7D32)),
-  cerrado('Cerrado', Color(0xFF424242)),
-  cancelado('Cancelado', Color(0xFFC62828));
+  asignado('Asignado', AppColors.neutral),
+  enProgreso('En progreso', AppColors.secondary),
+  pendienteRevision('En revisión', AppColors.warning),
+  visitaProgramada('Visita programada', AppColors.purple),
+  revisado('Revisado', AppColors.success),
+  cerrado('Cerrado', AppColors.neutral),
+  cancelado('Cancelado', AppColors.danger);
 
   const CaseStatus(this.label, this.color);
   final String label;
@@ -45,14 +47,19 @@ enum AccidentType {
 
 /// Severidad clasificada por la IA (4 clases).
 enum Severity {
-  leve('Leve', Color(0xFF2E7D32), 1),
-  moderado('Moderado', Color(0xFFF9A825), 2),
-  grave('Grave', Color(0xFFEF6C00), 3),
-  perdidaTotal('Pérdida total', Color(0xFFC62828), 4);
+  leve('Leve', AppColors.success, AppColors.successFill, 1),
+  moderado('Moderado', AppColors.warning, AppColors.warningFill, 2),
+  grave('Grave', Color(0xFFC2410C), AppColors.emergencyFill, 3),
+  perdidaTotal('Pérdida total', AppColors.danger, AppColors.dangerFill, 4);
 
-  const Severity(this.label, this.color, this.level);
+  const Severity(this.label, this.color, this.fill, this.level);
   final String label;
+
+  /// Tono para texto e íconos (contraste AA sobre blanco).
   final Color color;
+
+  /// Tono vivo de Stitch para rellenos, anillos y máscaras.
+  final Color fill;
   final int level;
 }
 
@@ -142,15 +149,15 @@ enum CaseOrigin {
 enum CoverageSuggestion {
   probablementeCubierto(
     'Probablemente cubierto',
-    Color(0xFF2E7D32),
+    AppColors.success,
     Icons.verified_user,
   ),
   probablementeNoCubierto(
     'Probablemente no cubierto',
-    Color(0xFFC62828),
+    AppColors.danger,
     Icons.gpp_bad,
   ),
-  requiereRevision('Requiere revisión', Color(0xFFEF6C00), Icons.policy);
+  requiereRevision('Requiere revisión', AppColors.warning, Icons.policy);
 
   const CoverageSuggestion(this.label, this.color, this.icon);
   final String label;

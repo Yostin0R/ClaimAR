@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
@@ -42,7 +43,7 @@ class _ArViewScreenState extends State<ArViewScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1C262B),
+      backgroundColor: AppColors.primaryDark,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
@@ -113,7 +114,7 @@ class _ArViewScreenState extends State<ArViewScreen>
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.square, size: 12, color: s.color),
+              Icon(Icons.square, size: 12, color: s.fill),
               const SizedBox(width: 4),
               Text(
                 s.label,
@@ -272,7 +273,7 @@ class _CarPainter extends CustomPainter {
       if (sev != null) {
         canvas.drawRRect(
           rr,
-          Paint()..color = sev.color.withValues(alpha: 0.45 + 0.4 * pulse),
+          Paint()..color = sev.fill.withValues(alpha: 0.45 + 0.4 * pulse),
         );
       }
       canvas.drawRRect(

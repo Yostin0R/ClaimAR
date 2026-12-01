@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../app.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
@@ -53,7 +54,11 @@ class NotificationsScreen extends StatelessWidget {
                     if (!n.read)
                       const Padding(
                         padding: EdgeInsets.only(top: 4),
-                        child: Icon(Icons.circle, size: 10, color: Colors.blue),
+                        child: Icon(
+                          Icons.circle,
+                          size: 10,
+                          color: AppColors.secondary,
+                        ),
                       ),
                   ],
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
@@ -464,7 +465,11 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
               padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
-                  const Icon(Icons.gps_fixed, size: 16, color: Colors.green),
+                  const Icon(
+                    Icons.gps_fixed,
+                    size: 16,
+                    color: AppColors.success,
+                  ),
                   const SizedBox(width: 6),
                   Text('Precisión ±${_accuracy!.round()} m'),
                   const Spacer(),
@@ -514,11 +519,11 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(
               backgroundColor: _photos.containsKey(a)
-                  ? Colors.green.withValues(alpha: 0.15)
+                  ? AppColors.successSoft
                   : null,
               child: Icon(
                 _photos.containsKey(a) ? Icons.check : a.icon,
-                color: _photos.containsKey(a) ? Colors.green : null,
+                color: _photos.containsKey(a) ? AppColors.success : null,
               ),
             ),
             title: Text(a.required ? a.label : '${a.label} (opcional)'),

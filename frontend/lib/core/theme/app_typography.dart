@@ -4,25 +4,27 @@ import 'package:flutter/material.dart';
 ///
 /// Ley aplicada: Jerarquía por Prägnanz. Cinco niveles visibles y nada más:
 /// título de pantalla, título de sección, título de tarjeta, cuerpo y metadato.
-/// No se agrega una tipografía externa (Ponytail: cero dependencias por estética).
+/// Pesos y tamaños del sistema de diseño de Stitch (Inter). Se usa la fuente
+/// del sistema: no se agrega una tipografía externa (Ponytail: cero
+/// dependencias por estética).
 abstract final class AppTypography {
   static TextTheme textTheme(TextTheme base) {
     return base.copyWith(
       headlineSmall: const TextStyle(
         fontSize: 24,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w800,
         height: 1.25,
         letterSpacing: -0.3,
       ),
       titleLarge: const TextStyle(
         fontSize: 20,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 1.3,
         letterSpacing: -0.2,
       ),
       titleMedium: const TextStyle(
         fontSize: 16,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 1.35,
       ),
       titleSmall: const TextStyle(

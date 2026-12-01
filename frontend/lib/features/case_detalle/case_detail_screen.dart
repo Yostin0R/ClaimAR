@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
@@ -326,14 +327,14 @@ class _SeverityCard extends StatelessWidget {
                             const Icon(
                               Icons.warning_amber,
                               size: 16,
-                              color: Colors.deepOrange,
+                              color: AppColors.danger,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '${item.fraudFlags.length} alerta(s)',
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Colors.deepOrange,
+                                color: AppColors.danger,
                               ),
                             ),
                           ],

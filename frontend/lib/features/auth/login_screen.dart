@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../core/constants/enums.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../shared/data/mock_repository.dart';
+import '../../shared/widgets/stitch_widgets.dart';
 
+/// Inicio de sesión (Stitch: "ClaimAR Móvil · Iniciar sesión").
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -17,6 +22,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final _repo = MockRepository.instance;
   bool _loading = false;
   bool _obscure = true;
+  bool _remember = true;
+
+  /// true = asegurado; false = peritos / inspectores y demás roles internos.
+  bool _asegurado = true;
 
   @override
   void dispose() {
@@ -47,101 +56,245 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.pushReplacementNamed(context, Routes.home);
   }
 
+  void _emergency() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.sos, color: AppColors.emergency, size: 40),
+        title: const Text('Asistencia 24/7'),
+        content: const Text(
+          'Simulado: se llamaría a la línea de asistencia vial de la '
+          'aseguradora. Si hay heridos, llama primero al 911.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.car_crash, size: 72, color: scheme.primary),
-                    const SizedBox(height: 8),
+                    const Center(child: BrandMark(size: 72)),
+                    AppSpacing.gapMd,
                     Text(
                       'ClaimAR',
                       textAlign: TextAlign.center,
-                      style: text.headlineLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: scheme.primary,
-                      ),
+                      style: text.headlineSmall,
                     ),
                     Text(
-                      'Inspección de siniestros vehiculares',
+                      'Inspección pericial aumentada',
                       textAlign: TextAlign.center,
-                      style: text.bodyMedium,
-                    ),
-                    const SizedBox(height: 32),
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'Correo electrónico',
-                        prefixIcon: Icon(Icons.email_outlined),
+                      style: text.titleSmall?.copyWith(
+                        color: AppColors.inkMuted,
                       ),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) {
-                          return 'Ingresa tu correo';
-                        }
-                        if (!v.contains('@')) return 'Correo no válido';
-                        return null;
-                      },
                     ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        labelText: 'Contraseña',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscure ? Icons.visibility : Icons.visibility_off,
-                          ),
-                          onPressed: () => setState(() => _obscure = !_obscure),
+                    AppSpacing.gapXl,
+                    // Ley de Hick: dos perfiles explícitos reducen la elección
+                    // a una sola decisión antes del formulario.
+                    SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment(
+                          value: true,
+                          icon: Icon(Icons.person_outline),
+                          label: Text('Asegurado'),
+                        ),
+                        ButtonSegment(
+                          value: false,
+                          icon: Icon(Icons.badge_outlined),
+                          label: Text('Peritos'),
+                        ),
+                      ],
+                      selected: {_asegurado},
+                      onSelectionChanged: (s) =>
+                          setState(() => _asegurado = s.first),
+                    ),
+                    AppSpacing.gapLg,
+                    Card(
+                      child: Padding(
+                        padding: AppSpacing.card,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: const InputDecoration(
+                                labelText: 'Correo electrónico',
+                                prefixIcon: Icon(Icons.mail_outline),
+                              ),
+                              validator: (v) {
+                                if (v == null || v.trim().isEmpty) {
+                                  return 'Ingresa tu correo';
+                                }
+                                if (!v.contains('@')) return 'Correo no válido';
+                                return null;
+                              },
+                            ),
+                            AppSpacing.gapLg,
+                            TextFormField(
+                              controller: _password,
+                              obscureText: _obscure,
+                              decoration: InputDecoration(
+                                labelText: 'Contraseña',
+                                prefixIcon: const Icon(Icons.lock_outline),
+                                suffixIcon: IconButton(
+                                  tooltip: _obscure
+                                      ? 'Mostrar contraseña'
+                                      : 'Ocultar contraseña',
+                                  icon: Icon(
+                                    _obscure
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _obscure = !_obscure),
+                                ),
+                              ),
+                              validator: (v) => (v == null || v.length < 6)
+                                  ? 'Mínimo 6 caracteres'
+                                  : null,
+                              onFieldSubmitted: (_) => _login(),
+                            ),
+                            CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: _remember,
+                              onChanged: (v) =>
+                                  setState(() => _remember = v ?? false),
+                              title: const Text('Recordar sesión'),
+                            ),
+                            FilledButton.icon(
+                              onPressed: _loading ? null : _login,
+                              iconAlignment: IconAlignment.end,
+                              icon: _loading
+                                  ? const SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(Icons.arrow_forward),
+                              label: const Text('Iniciar sesión'),
+                            ),
+                          ],
                         ),
                       ),
-                      validator: (v) => (v == null || v.length < 6)
-                          ? 'Mínimo 6 caracteres'
-                          : null,
-                      onFieldSubmitted: (_) => _login(),
                     ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _loading ? null : _login,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(50),
+                    AppSpacing.gapLg,
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                          child: Text(
+                            'O AUTENTICACIÓN RÁPIDA',
+                            style: text.labelSmall?.copyWith(
+                              color: AppColors.inkMuted,
+                            ),
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    AppSpacing.gapLg,
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.fingerprint,
+                          size: 32,
+                          color: AppColors.secondary,
+                        ),
+                        title: const Text('Huella / Face ID'),
+                        subtitle: const Text('Autenticación biométrica local'),
+                        trailing: FilledButton.tonal(
+                          onPressed: _loading ? null : _biometric,
+                          child: const Text('Ingresar'),
+                        ),
                       ),
-                      child: _loading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Ingresar'),
                     ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: _loading ? null : _biometric,
-                      icon: const Icon(Icons.fingerprint),
-                      label: const Text('Ingresar con huella'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
+                    if (_asegurado) ...[
+                      AppSpacing.gapMd,
+                      // Von Restorff: el único bloque naranja es la emergencia.
+                      Material(
+                        color: AppColors.emergency,
+                        borderRadius: AppRadius.mdAll,
+                        child: InkWell(
+                          borderRadius: AppRadius.mdAll,
+                          onTap: _emergency,
+                          child: Padding(
+                            padding: AppSpacing.card,
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.emergency_outlined,
+                                  color: Colors.white,
+                                  size: 32,
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '¿Emergencia en carretera?',
+                                        style: text.titleMedium?.copyWith(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Asistencia 24/7 sin iniciar sesión',
+                                        style: text.bodyMedium?.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.sos, color: Colors.white),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 28),
+                    ],
+                    AppSpacing.gapLg,
                     _DemoUsersCard(
+                      asegurado: _asegurado,
                       onPick: (email) {
                         _email.text = email;
                         _password.text = MockRepository.demoPassword;
                       },
+                    ),
+                    AppSpacing.gapLg,
+                    Text(
+                      'Proyecto Integrador UIDE · Cumple la Ley Orgánica de '
+                      'Protección de Datos Personales (LOPDP, Ecuador).',
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.inkMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -155,29 +308,32 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class _DemoUsersCard extends StatelessWidget {
-  const _DemoUsersCard({required this.onPick});
+  const _DemoUsersCard({required this.asegurado, required this.onPick});
 
+  final bool asegurado;
   final ValueChanged<String> onPick;
 
   @override
   Widget build(BuildContext context) {
-    final users = MockRepository.instance.users;
+    final users = MockRepository.instance.users
+        .where((u) => (u.role == UserRole.asegurado) == asegurado)
+        .toList();
     return Card(
+      color: AppColors.surfaceMuted,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: Text(
                 'Usuarios de prueba (contraseña: ${MockRepository.demoPassword})',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
             for (final u in users)
               ListTile(
-                dense: true,
                 leading: const Icon(Icons.person_outline),
                 title: Text(u.email),
                 subtitle: Text(u.role.label),

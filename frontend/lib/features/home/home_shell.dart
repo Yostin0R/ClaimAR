@@ -5,6 +5,7 @@ import '../../shared/data/mock_repository.dart';
 import '../cases_list/cases_list_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../offline_sync/sync_screen.dart';
+import '../policies/policies_screen.dart';
 import '../review/review_inbox_screen.dart';
 import '../settings/profile_screen.dart';
 
@@ -38,15 +39,22 @@ class _HomeShellState extends State<HomeShell> {
         const ReviewInboxScreen(),
         Icons.rate_review_outlined,
         Icons.rate_review,
-        'Revisar',
+        'Reclamos',
         (r) => r.pendingReviews.length,
       ),
     _Tab(
       const CasesListScreen(),
       Icons.assignment_outlined,
       Icons.assignment,
-      _repo.isAsegurado ? 'Reclamos' : 'Casos',
+      _repo.isAsegurado ? 'Mis reclamos' : 'Casos',
     ),
+    if (_repo.isAsegurado)
+      const _Tab(
+        PoliciesScreen(),
+        Icons.verified_user_outlined,
+        Icons.verified_user,
+        'Pólizas',
+      ),
     _Tab(
       const NotificationsScreen(),
       Icons.notifications_outlined,
@@ -61,7 +69,12 @@ class _HomeShellState extends State<HomeShell> {
       'Sincronizar',
       (r) => r.pendingSync.length,
     ),
-    const _Tab(ProfileScreen(), Icons.person_outline, Icons.person, 'Perfil'),
+    _Tab(
+      const ProfileScreen(),
+      Icons.person_outline,
+      Icons.person,
+      _repo.currentUser?.role == UserRole.inspector ? 'Perito' : 'Perfil',
+    ),
   ];
 
   @override

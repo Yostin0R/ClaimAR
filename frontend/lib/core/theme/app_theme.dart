@@ -20,8 +20,12 @@ class AppTheme {
       onPrimary: Colors.white,
       primaryContainer: AppColors.primarySoft,
       onPrimaryContainer: AppColors.primaryDark,
-      secondary: AppColors.accent,
-      onSecondary: AppColors.ink,
+      secondary: AppColors.secondary,
+      onSecondary: Colors.white,
+      secondaryContainer: AppColors.secondarySoft,
+      onSecondaryContainer: AppColors.primary,
+      tertiary: AppColors.emergency,
+      onTertiary: Colors.white,
       error: AppColors.danger,
       onError: Colors.white,
       errorContainer: AppColors.dangerSoft,
@@ -41,14 +45,17 @@ class AppTheme {
     final baseTheme = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.surfaceMuted,
+      scaffoldBackgroundColor: AppColors.canvas,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
 
-    final text = AppTypography.textTheme(baseTheme.textTheme).apply(
-      bodyColor: AppColors.ink,
-      displayColor: AppColors.ink,
+    final applied = AppTypography.textTheme(baseTheme.textTheme)
+        .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
+    // Títulos de pantalla en marino institucional (Stitch: display/headline).
+    final text = applied.copyWith(
+      headlineSmall: applied.headlineSmall?.copyWith(color: AppColors.primary),
+      titleLarge: applied.titleLarge?.copyWith(color: AppColors.primary),
     );
 
     final buttonShape = RoundedRectangleBorder(
@@ -68,8 +75,8 @@ class AppTheme {
     return baseTheme.copyWith(
       textTheme: text,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surfaceMuted,
-        foregroundColor: AppColors.ink,
+        backgroundColor: AppColors.canvas,
+        foregroundColor: AppColors.primary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -126,7 +133,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: const BorderSide(color: AppColors.secondary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -153,7 +160,7 @@ class AppTheme {
         elevation: 0,
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.primarySoft,
+        indicatorColor: AppColors.secondarySoft,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
@@ -182,9 +189,7 @@ class AppTheme {
         minVerticalPadding: AppSpacing.sm,
         iconColor: AppColors.inkMuted,
         titleTextStyle: text.titleSmall,
-        subtitleTextStyle: text.bodySmall?.copyWith(
-          color: AppColors.inkMuted,
-        ),
+        subtitleTextStyle: text.bodySmall?.copyWith(color: AppColors.inkMuted),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),

@@ -58,9 +58,8 @@ class _AccidentMapState extends State<AccidentMap> {
       ClipboardData(text: formatCoords(widget.latitude, widget.longitude)),
     );
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Coordenadas copiadas')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Coordenadas copiadas')));
   }
 
   @override
@@ -108,7 +107,9 @@ class _AccidentMapState extends State<AccidentMap> {
                           radius: accuracy,
                           useRadiusInMeter: true,
                           color: AppColors.primary.withValues(alpha: 0.10),
-                          borderColor: AppColors.primary.withValues(alpha: 0.45),
+                          borderColor: AppColors.primary.withValues(
+                            alpha: 0.45,
+                          ),
                           borderStrokeWidth: 2,
                         ),
                       ],

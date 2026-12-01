@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../shared/widgets/stitch_widgets.dart';
 
 /// Reporte de severidad IA (Leve / Moderado / Grave / Pérdida total).
 class SeverityReportScreen extends StatefulWidget {
@@ -40,7 +43,7 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
       appBar: AppBar(
         title: Text(
           _repo.isAsegurado
-              ? 'Resultado preliminar'
+              ? 'Detalle de reclamo'
               : 'Reporte IA · ${_case.vehicle.plate}',
         ),
       ),
@@ -52,45 +55,108 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
 
   Widget _report(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final sev = _case.severityIa!;
+    final aseg = _repo.isAsegurado;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
+        // Encabezado: deja claro que es preliminar (la IA solo sugiere).
+        Container(
+          padding: AppSpacing.card,
+          decoration: const BoxDecoration(
+            color: AppColors.surfaceMuted,
+            borderRadius: AppRadius.lgAll,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.check_circle, color: AppColors.success),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Caso ${_case.caseNumber}',
+                      style: text.titleMedium,
+                    ),
+                  ),
+                  Pill(label: _case.status.label, color: _case.status.color),
+                ],
+              ),
+              AppSpacing.gapSm,
+              Text(
+                'Resultado preliminar por IA: estimación orientativa. La '
+                'resolución definitiva depende de la validación del perito '
+                'inspector.',
+                style: text.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+        const SectionTitle('Severidad global estimada'),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.card,
             child: Column(
               children: [
-                Text('Severidad general estimada', style: text.titleSmall),
-                const SizedBox(height: 12),
-                SeverityGauge(
-                  severity: _case.severityIa!,
-                  confidence: _case.severityConfidence!,
-                  size: 220,
+                Row(
+                  children: [
+                    ConfidenceRing(
+                      value: _case.severityConfidence!,
+                      color: sev.fill,
+                    ),
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'NIVEL ${sev.label.toUpperCase()}',
+                            style: text.titleMedium?.copyWith(
+                              color: sev.color,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          AppSpacing.gapXs,
+                          Text(
+                            '${_case.damages.length} componente(s) con daño · '
+                            '${_case.photos.length} fotos analizadas',
+                            style: text.bodySmall?.copyWith(
+                              color: AppColors.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${_case.caseNumber} · ${_case.photos.length} fotos analizadas',
-                  style: text.bodySmall,
+                AppSpacing.gapLg,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'DESGLOSE DE PIEZAS',
+                    style: text.labelSmall?.copyWith(color: AppColors.inkMuted),
+                  ),
                 ),
+                AppSpacing.gapSm,
+                for (final d in _case.damages) _DamageRow(damage: d),
               ],
             ),
           ),
         ),
-        const SectionTitle('Cobertura'),
-        CoverageCard(item: _case, preliminary: _repo.isAsegurado),
-        const SectionTitle('Daños detectados por parte'),
-        for (final d in _case.damages) _DamageTile(damage: d),
-        if (_case.fraudFlags.isNotEmpty && !_repo.isAsegurado) ...[
-          const SectionTitle('Alertas para el ajustador'),
+        const SectionTitle('Sugerencia de cobertura'),
+        CoverageCard(item: _case, preliminary: aseg),
+        if (_case.fraudFlags.isNotEmpty && !aseg) ...[
+          const SectionTitle('Alertas para el perito'),
           Card(
-            color: Colors.orange.shade50,
+            color: AppColors.dangerSoft,
             child: Column(
               children: [
                 for (final f in _case.fraudFlags)
                   ListTile(
                     leading: const Icon(
-                      Icons.warning_amber,
-                      color: Colors.deepOrange,
+                      Icons.gpp_maybe_outlined,
+                      color: AppColors.danger,
                     ),
                     title: Text(fraudFlagLabels[f] ?? f),
                     subtitle: const Text(
@@ -101,40 +167,52 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
             ),
           ),
         ],
-        const SizedBox(height: 12),
-        Card(
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
-          child: const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Reporte orientativo'),
-            subtitle: Text(
-              'La IA estima la severidad y sugiere la cobertura. Un inspector '
-              'confirma o corrige este análisis; la aprobación del reclamo y '
-              'el monto de indemnización los decide la aseguradora.',
+        const SectionTitle('Próximos pasos'),
+        const Card(
+          child: Padding(
+            padding: AppSpacing.card,
+            child: Column(
+              children: [
+                _NextStep(
+                  number: 1,
+                  title: 'Revisión técnica remota por el perito',
+                  body: 'Un perito confirma o corrige este análisis.',
+                ),
+                AppSpacing.gapMd,
+                _NextStep(
+                  number: 2,
+                  title: 'Resolución del reclamo',
+                  body:
+                      'Te avisamos por notificación. Si hace falta, se '
+                      'agenda una inspección presencial.',
+                ),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        AppSpacing.gapXl,
         FilledButton.icon(
-          onPressed: () =>
-              Navigator.pushNamed(context, Routes.ar, arguments: _case.id),
-          icon: const Icon(Icons.view_in_ar),
-          label: const Text('Ver daños en AR'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
           onPressed: () => Navigator.pushReplacementNamed(
             context,
             Routes.detalleCaso,
             arguments: _case.id,
           ),
-          icon: const Icon(Icons.dashboard_outlined),
+          icon: const Icon(Icons.timeline),
           label: Text(
-            _repo.isAsegurado ? 'Ver mi reclamo' : 'Ver informe del caso',
+            aseg ? 'Seguimiento del reclamo' : 'Ver informe del caso',
           ),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(AppTouch.min),
+          ),
+        ),
+        AppSpacing.gapSm,
+        OutlinedButton.icon(
+          onPressed: () =>
+              Navigator.pushNamed(context, Routes.ar, arguments: _case.id),
+          icon: const Icon(Icons.view_in_ar),
+          label: const Text('Ver daños en AR'),
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
+            minimumSize: const Size.fromHeight(AppTouch.min),
           ),
         ),
       ],
@@ -142,53 +220,84 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
   }
 }
 
-class _DamageTile extends StatelessWidget {
-  const _DamageTile({required this.damage});
+/// Fila del desglose de piezas: parte, confianza y severidad.
+class _DamageRow extends StatelessWidget {
+  const _DamageRow({required this.damage});
 
   final Damage damage;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    damage.part.label,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                SeverityBadge(severity: damage.severity),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(damage.description),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: damage.confidence,
-                    color: damage.severity.color,
-                    minHeight: 6,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Confianza ${percent(damage.confidence)}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ],
-        ),
+    final text = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
       ),
+      decoration: const BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: AppRadius.smAll,
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.car_repair, size: 18, color: AppColors.inkMuted),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(damage.part.label, style: text.bodyMedium)),
+          Text(
+            percent(damage.confidence),
+            style: text.labelLarge?.copyWith(color: damage.severity.color),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Pill(label: damage.severity.label, color: damage.severity.color),
+        ],
+      ),
+    );
+  }
+}
+
+class _NextStep extends StatelessWidget {
+  const _NextStep({
+    required this.number,
+    required this.title,
+    required this.body,
+  });
+
+  final int number;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final first = number == 1;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 16,
+          backgroundColor: first ? AppColors.primary : AppColors.surfaceMuted,
+          child: Text(
+            '$number',
+            style: text.labelLarge?.copyWith(
+              color: first ? Colors.white : AppColors.primary,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: text.titleSmall),
+              Text(
+                body,
+                style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -252,7 +361,7 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
                       : i == _stage
                       ? Icons.hourglass_top
                       : Icons.radio_button_unchecked,
-                  color: i < _stage ? Colors.green : null,
+                  color: i < _stage ? AppColors.success : null,
                 ),
                 title: Text(_stages[i]),
               ),
