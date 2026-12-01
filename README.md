@@ -159,6 +159,36 @@ ya refleja: **la IA sugiere, la decisión la toma una persona**; toda respuesta 
 `severityIa`/`coverageIa` trae `review` y el cliente debe mostrarla como preliminar mientras
 `review` sea `null`.
 
+## Entrega GPE S6: tema y diseño adaptable
+
+Cada integrante hace su propio commit con el mensaje
+`GPE S6: tema y diseño adaptable – Nombre Apellido` y responde en la defensa por sus pantallas.
+
+| Integrante | Pantallas que trabajó |
+|------------|-----------------------|
+| Yostin Ruiz | Mis reclamos (lista con detalle), Principal (asegurado: barra / riel), Avisos, Resultado preliminar IA |
+| Santiago Ríos | Login, Bandeja del perito, Mis pólizas |
+| Derky Sánchez | Sincronización, Principal (perito: barra / riel), Perfil (selector de tema) |
+
+### Capturas
+
+Se generan con `cd frontend && flutter test tool/capturas_test.dart` y quedan en `capturas/`.
+Variantes: tema claro y oscuro (360×780), horizontal (780×360), letra del sistema al máximo
+(2×) y tableta (1280×800).
+
+| Pantalla | Archivo | Claro | Oscuro | Horizontal | Letra máxima | Tableta |
+|----------|---------|---|---|---|---|---|
+| Principal (asegurado: barra / riel) | `home_shell.dart` | [ver](capturas/principal_asegurado/claro.png) | [ver](capturas/principal_asegurado/oscuro.png) | [ver](capturas/principal_asegurado/horizontal.png) | [ver](capturas/principal_asegurado/letra_maxima.png) | [ver](capturas/principal_asegurado/tableta.png) |
+| Principal (perito: barra / riel) | `home_shell.dart` | [ver](capturas/principal_perito/claro.png) | [ver](capturas/principal_perito/oscuro.png) | [ver](capturas/principal_perito/horizontal.png) | [ver](capturas/principal_perito/letra_maxima.png) | [ver](capturas/principal_perito/tableta.png) |
+| Login | `auth/login_screen.dart` | [ver](capturas/login/claro.png) | [ver](capturas/login/oscuro.png) | [ver](capturas/login/horizontal.png) | [ver](capturas/login/letra_maxima.png) | [ver](capturas/login/tableta.png) |
+| Mis reclamos (lista con detalle) | `cases_list/cases_list_screen.dart` | [ver](capturas/mis_reclamos/claro.png) | [ver](capturas/mis_reclamos/oscuro.png) | [ver](capturas/mis_reclamos/horizontal.png) | [ver](capturas/mis_reclamos/letra_maxima.png) | [ver](capturas/mis_reclamos/tableta.png) |
+| Mis pólizas | `policies/policies_screen.dart` | [ver](capturas/mis_polizas/claro.png) | [ver](capturas/mis_polizas/oscuro.png) | [ver](capturas/mis_polizas/horizontal.png) | [ver](capturas/mis_polizas/letra_maxima.png) | [ver](capturas/mis_polizas/tableta.png) |
+| Resultado preliminar IA | `severity/severity_report_screen.dart` | [ver](capturas/resultado_ia/claro.png) | [ver](capturas/resultado_ia/oscuro.png) | [ver](capturas/resultado_ia/horizontal.png) | [ver](capturas/resultado_ia/letra_maxima.png) | [ver](capturas/resultado_ia/tableta.png) |
+| Bandeja del perito | `review/review_inbox_screen.dart` | [ver](capturas/bandeja_perito/claro.png) | [ver](capturas/bandeja_perito/oscuro.png) | [ver](capturas/bandeja_perito/horizontal.png) | [ver](capturas/bandeja_perito/letra_maxima.png) | [ver](capturas/bandeja_perito/tableta.png) |
+| Avisos | `notifications/notifications_screen.dart` | [ver](capturas/avisos/claro.png) | [ver](capturas/avisos/oscuro.png) | [ver](capturas/avisos/horizontal.png) | [ver](capturas/avisos/letra_maxima.png) | [ver](capturas/avisos/tableta.png) |
+| Sincronización | `offline_sync/sync_screen.dart` | [ver](capturas/sincronizacion/claro.png) | [ver](capturas/sincronizacion/oscuro.png) | [ver](capturas/sincronizacion/horizontal.png) | [ver](capturas/sincronizacion/letra_maxima.png) | [ver](capturas/sincronizacion/tableta.png) |
+| Perfil (selector de tema) | `settings/profile_screen.dart` | [ver](capturas/perfil/claro.png) | [ver](capturas/perfil/oscuro.png) | [ver](capturas/perfil/horizontal.png) | [ver](capturas/perfil/letra_maxima.png) | [ver](capturas/perfil/tableta.png) |
+
 ## Tema claro/oscuro, diseño adaptable y contraste
 
 ### Tema

@@ -28,7 +28,9 @@ final ThemeData temaOscuro = construirTema(Brightness.dark);
 
 /// Construye el tema para un brillo. Claro y oscuro comparten tipografía,
 /// formas y alturas táctiles; solo cambian los roles de color.
-ThemeData construirTema(Brightness brillo) {
+/// [fuente] es opcional: en el teléfono se usa la fuente del sistema; las
+/// capturas de la entrega (tool/capturas_test.dart) pasan 'Roboto'.
+ThemeData construirTema(Brightness brillo, {String? fuente}) {
   final oscuro = brillo == Brightness.dark;
   final semilla = ColorScheme.fromSeed(
     seedColor: colorMarca,
@@ -110,8 +112,11 @@ ThemeData construirTema(Brightness brillo) {
     extensions: [oscuro ? ColoresEstado.oscuro : ColoresEstado.claro],
   );
 
-  final aplicado = AppTypography.textTheme(base.textTheme)
-      .apply(bodyColor: esquema.onSurface, displayColor: esquema.onSurface);
+  final aplicado = AppTypography.textTheme(base.textTheme).apply(
+    bodyColor: esquema.onSurface,
+    displayColor: esquema.onSurface,
+    fontFamily: fuente,
+  );
   // Títulos de pantalla en el color de marca (Stitch: display/headline).
   final texto = aplicado.copyWith(
     headlineSmall: aplicado.headlineSmall?.copyWith(color: esquema.primary),
@@ -455,6 +460,7 @@ class ColoresEstado extends ThemeExtension<ColoresEstado> {
 extension TemaContexto on BuildContext {
   ColorScheme get colores => Theme.of(this).colorScheme;
   TextTheme get textos => Theme.of(this).textTheme;
+
   /// Si un `MaterialApp` no trae la extensión (p. ej. en una prueba), se usa
   /// la del brillo actual en vez de fallar.
   ColoresEstado get estados {
