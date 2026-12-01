@@ -1,0 +1,274 @@
+# ClaimAR ML - DVC Parameters
+# Configuración versionada para pipeline reproductible
+
+# Rutas de datos
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  labeled_dir: "data/labeled"
+
+  prices_dataset: "prices_dataset.csv"
+  repair_orders: "repair_orders.csv"
+  vehiclemex: "vehiclemex_sample.csv"
+
+  costs_reference: "repair_costs_reference.csv"
+  times_reference: "repair_times_reference.csv"
+  part_mapping: "part_mapping.json"
+  fault_mapping: "fault_mapping.json"
+
+# Procesamiento precios
+prices:
+  encoding: "latin-1"
+  shop_columns: ["shop1", "shop2", "shop3"]
+  min_shops_for_avg: 1  # mínimo tiendas con precio válido
+
+  # Mapeo partes dataset -> ClaimAR (ver part_mapping.json)
+  claimar_parts:
+    - paragolpes_delantero
+    - paragolpes_trasero
+    - capo
+    - puerta_delantera_izq
+    - puerta_delantera_der
+    - puerta_trasera_izq
+    - puerta_trasera_der
+    - faro_delantero_izq
+    - faro_delantero_der
+
+  # Operaciones (NEW-2 confirmado: 4 fijas)
+  operations:
+    - repuesto
+    - mano_obra
+    - pintura
+    - alineacion
+
+  # Ratios operación (basados en Mitchell/Audatex + repair_orders.csv)
+  operation_ratios_cost:
+    repuesto: 1.0
+    mano_obra: 0.7
+    pintura: 0.4
+    alineacion: 0.0  # fijo $75
+
+  operation_ratios_time:
+    repuesto: 0.0
+    mano_obra: 1.0
+    pintura: 0.3
+    alineacion: 0.5
+
+  # Partes que requieren pintura/alineación
+  painted_parts:
+    - paragolpes_delantero
+    - paragolpes_trasero
+    - capo
+    - puerta_delantera_izq
+    - puerta_delantera_der
+    - puerta_trasera_izq
+    - puerta_trasera_der
+
+  alignment_parts:
+    - paragolpes_delantero
+    - paragolpes_trasero
+    - puerta_delantera_izq
+    - puerta_delantera_der
+    - puerta_trasera_izq
+    - puerta_trasera_der
+
+  alignment_fixed_cost: 75.0
+  alignment_fixed_hours: 0.5
+
+# Procesamiento repair_orders
+repair_orders:
+  encoding: "utf-8"
+  min_samples_per_group: 5
+
+  # Bins edad vehículo
+  age_bins:
+    - [0, 3, "0-3_nuevo"]
+    - [4, 7, "4-7_seminuevo"]
+    - [8, 12, "8-12_usado"]
+    - [13, 99, "13+_antiguo"]
+
+  # Mapeo fault_type -> categoría ClaimAR
+  fault_mapping:
+    钣金喷漆:
+      category: "carroceria_pintura"
+      severity: "moderado"
+      paint: true
+      alignment: true
+    刹车系统:
+      category: "frenos"
+      severity: "leve"
+      paint: false
+      alignment: false
+    电路系统:
+      category: "electrico"
+      severity: "leve"
+      paint: false
+      alignment: false
+    空调系统:
+      category: "aire_acondicionado"
+      severity: "leve"
+      paint: false
+      alignment: false
+    变速箱:
+      category: "transmision"
+      severity: "grave"
+      paint: false
+      alignment: false
+    发动机:
+      category: "motor"
+      severity: "grave"
+      paint: false
+      alignment: false
+    悬挂转向:
+      category: "suspension_direccion"
+      severity: "moderado"
+      paint: false
+      alignment: true
+    保养常规:
+      category: "mantenimiento"
+      severity: "leve"
+      paint: false
+      alignment: false
+
+# Factores Rules Engine Stage 1
+rules_engine:
+  # Severidad -> factor costo
+  severity_factors_cost:
+    leve: 0.3
+    moderado: 0.6
+    grave: 1.0
+    perdida_total: 1.5
+
+  # Severidad -> factor tiempo
+  severity_factors_time:
+    leve: 0.4
+    moderado: 0.7
+    grave: 1.0
+    perdida_total: 1.3
+
+  # Factores vehículo (marca/modelo/año)
+  vehicle_factors:
+    toyota:
+      corolla: 1.0
+      camry: 1.15
+      rav4: 1.1
+      hilux: 1.05
+      default: 1.0
+    honda:
+      civic: 1.0
+      accord: 1.1
+      crv: 1.05
+      default: 1.0
+    nissan:
+      sentra: 0.95
+      verso: 0.9
+      x-trail: 1.0
+      default: 0.95
+    chevrolet:
+      spark: 0.85
+      aveo: 0.85
+      cruze: 0.95
+      default: 0.9
+    hyundai:
+      elantra: 0.95
+      accent: 0.9
+      tucson: 1.0
+      default: 0.95
+    kia:
+      rio: 0.9
+      cerato: 0.95
+      sportage: 1.0
+      default: 0.95
+    ford:
+      fiesta: 0.9
+      focus: 1.0
+      ecosport: 1.0
+      default: 0.95
+    volkswagen:
+      gol: 0.9
+      polo: 0.95
+      tiguan: 1.1
+      default: 1.0
+    default:
+      default: 1.0
+
+  # Factores año
+  year_factors:
+    "2024-2025": 1.0
+    "2020-2023": 1.0
+    "2015-2019": 1.05
+    "2010-2014": 1.15
+    "0-2009": 1.3
+
+  # Factores región (mano de obra)
+  region_factors:
+    quito: 1.0
+    guayaquil: 1.05
+    cuenca: 0.95
+    machala: 0.9
+    default: 1.0
+
+  # Factores técnico
+  technician_factors:
+    inicial: 1.3
+    junior: 1.15
+    medio: 1.0
+    senior: 0.9
+    experto: 0.85
+    default: 1.0
+
+  # Costos/horas fijos alineación
+  alignment_fixed_cost: 75.0
+  alignment_fixed_hours: 0.5
+
+# Entrenamiento modelos (Stage 2 + Baseline)
+training:
+  # Baseline models
+  yolo:
+    model: "yolov8n-seg"
+    epochs: 50
+    imgsz: 640
+    batch: 16
+    device: "auto"  # cuda/cpu
+
+  classifier:
+    model: "efficientnet_b0"
+    epochs: 30
+    batch: 32
+    lr: 0.001
+    img_size: 224
+
+  # Stage 2 XGBoost (residual)
+  xgboost:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    early_stopping_rounds: 50
+
+  # Validación
+  validation:
+    test_size: 0.2
+    cv_folds: 5
+    random_state: 42
+    stratify: true
+
+  # Métricas objetivo (CLAIMAR_PROJECT_SPEC.md §5.2)
+  targets:
+    parts_accuracy: 0.90
+    severity_f1: 0.85
+    anomaly_precision: 0.80
+    anomaly_recall: 0.70
+    mobile_latency_ms: 500
+    server_latency_ms: 200
+
+# Experimentos
+mlflow:
+  experiment_name: "claimar-ml"
+  tracking_uri: "file:./mlruns"
+  tags:
+    project: "claimar"
+    team: "derky-sanchez"
+    phase: "sprint-1"
