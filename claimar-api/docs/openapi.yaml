@@ -1,0 +1,1357 @@
+openapi: 3.0.3
+
+info:
+  title: ClaimAR API
+  version: 1.0.0
+  description: |
+    API REST de **ClaimAR**. El asegurado reporta el siniestro (formulario + 7 fotos
+    guiadas con GPS y hora), una IA estima severidad y cobertura, y un inspector de la
+    aseguradora **confirma o rectifica** ese análisis antes de que el reclamo avance.
+
+    Regla de negocio transversal: **la IA sugiere; la decisión siempre la toma una persona
+    de la aseguradora**. Por eso toda respuesta con `coverageIa` o `severityIa` incluye el
+    estado de revisión (`review`) y el cliente debe mostrarlo como *preliminar* mientras
+    `review` sea `null`.
+
+    Convenciones:
+    - Fechas en ISO 8601 UTC (`2026-11-30T18:05:00Z`).
+    - Identificadores de caso, usuario y póliza en UUID v4; `caseNumber` es el número legible.
+    - Paginación por `page`/`pageSize`; el máximo de `pageSize` es 100.
+    - Errores con el sobre `Error` y código estable en `code`.
+    - Operaciones de escritura aceptan `Idempotency-Key` para reintentos offline.
+  contact:
+    name: Equipo ClaimAR
+    email: dev@claimar.example
+    url: https://github.com/claimar
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Desarrollo local (FastAPI + Uvicorn)
+  - url: https://api.claimar.example/api/v1
+    description: Producción
+
+tags:
+  - name: Sistema
+    description: Salud y metadatos del servicio.
+  - name: Auth
+    description: Sesión con JWT (access + refresh).
+  - name: Pólizas
+    description: Pólizas y vehículos del asegurado.
+  - name: Casos
+    description: Reclamos de siniestro y su ciclo de vida.
+  - name: Revisión
+    description: Bandeja y decisión del inspector sobre el análisis de la IA.
+  - name: IA
+    description: Clasificación de fotos y sugerencia de cobertura.
+  - name: AR
+    description: Modelos 3D de partes del vehículo.
+  - name: Sync
+    description: Sincronización batch de operaciones hechas sin conexión.
+  - name: Reportes
+    description: Exportaciones para supervisión.
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Estado del servicio
+      description: No requiere autenticación. Lo usa el panel y el CI.
+      operationId: getHealth
+      security: []
+      responses:
+        '200':
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Servicio degradado (base de datos o modelo de IA no disponibles)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Inicia sesión con email y contraseña
+      description: Devuelve el par de tokens JWT y el perfil del usuario.
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Renueva el access token
+      description: |
+        El refresh token va en el cuerpo (no en la cabecera) para que un access token
+        vencido no impida renovarlo. El refresh token anterior queda revocado.
+      operationId: refreshToken
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Par de tokens renovado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /polizas/mias:
+    get:
+      tags: [Pólizas]
+      summary: Pólizas y vehículos del asegurado autenticado
+      description: |
+        Solo para rol `asegurado`. Alimenta la elección de póliza del formulario de
+        autoinspección y el catálogo de coberturas que la IA usa como referencia.
+      operationId: listMyPolicies
+      responses:
+        '200':
+          description: Pólizas vigentes del asegurado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Policy'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /casos:
+    get:
+      tags: [Casos]
+      summary: Lista casos paginados
+      description: |
+        El `inspector` solo ve los casos que tiene asignados; `ajustador`, `supervisor` y
+        `admin` ven todos. El asegurado ve únicamente los suyos.
+      operationId: listCasos
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          description: Filtra por estado del caso.
+          schema:
+            $ref: '#/components/schemas/CaseStatus'
+        - name: accidentType
+          in: query
+          description: Filtra por tipo de siniestro.
+          schema:
+            $ref: '#/components/schemas/AccidentType'
+        - name: origin
+          in: query
+          description: Filtra por origen del caso.
+          schema:
+            $ref: '#/components/schemas/CaseOrigin'
+        - name: desde
+          in: query
+          description: Fecha de siniestro mínima (inclusive).
+          schema:
+            type: string
+            format: date-time
+        - name: hasta
+          in: query
+          description: Fecha de siniestro máxima (inclusive).
+          schema:
+            type: string
+            format: date-time
+        - name: q
+          in: query
+          description: Búsqueda por `caseNumber`, placa o nombre del asegurado.
+          schema:
+            type: string
+            maxLength: 80
+      responses:
+        '200':
+          description: Página de casos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedCasos'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags: [Casos]
+      summary: Crea un caso con sus fotos
+      description: |
+        `multipart/form-data`: los campos del reclamo y las fotos en la misma petición.
+
+        Validaciones del servidor (rechaza con `422` y `details[].field`):
+        - Deben llegar las **7 fotos obligatorias** (`PhotoAngle.requiredAngles`); la de
+          `contexto` es opcional.
+        - `photoAngles[i]` corresponde a `photos[i]`, en el mismo orden.
+        - Cada foto debe tener GPS con precisión ≤ 50 m y hora dentro de ±2 h del
+          `accidentDateTime` (HU-03).
+        - La póliza debe pertenecer al usuario y el `accidentType` debe estar cubierto;
+          si no, el caso se crea igual pero `coverageIa` sale `probablemente_no_cubierto`.
+
+        Con `Idempotency-Key`, un reintento con la misma clave devuelve el caso ya creado
+        (`200`) en lugar de duplicarlo.
+      operationId: createCaso
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CasoCreate'
+            encoding:
+              photos:
+                contentType: image/jpeg, image/png
+              photoAngles:
+                contentType: text/plain
+      responses:
+        '201':
+          description: Caso creado en estado `pendiente_revision`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Caso'
+        '200':
+          description: Reintento idempotente de una creación ya aplicada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Caso'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /casos/{caseId}:
+    get:
+      tags: [Casos]
+      summary: Detalle completo del caso
+      operationId: getCaso
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Caso con fotos, daños y revisión
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Caso'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [Casos]
+      summary: Actualiza estado o notas del caso
+      description: |
+        Solo `ajustador`, `supervisor` y `admin`. Las transiciones permitidas son:
+        `asignado → en_progreso → pendiente_revision → visita_programada → revisado → cerrado`;
+        cualquier estado puede pasar a `cancelado`. Una transición inválida responde `409`.
+        Cada cambio queda en la auditoría del caso (HU-07).
+      operationId: patchCaso
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CasoPatch'
+      responses:
+        '200':
+          description: Caso actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Caso'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /casos/{caseId}/revision:
+    post:
+      tags: [Revisión]
+      summary: Confirma o rectifica el análisis de la IA
+      description: |
+        Decisión del inspector sobre un caso `pendiente_revision`.
+
+        - `confirmed: true` conserva `severityIa`/`coverageIa` y deja `status` en `revisado`.
+        - `confirmed: false` exige `severity` y `coverage` propios y los guarda en `review`.
+        - `requiresVisit: true` deja `status` en `visita_programada`.
+        - Una sola revisión por caso: un segundo intento responde `409`.
+        - Dispara notificación al asegurado con el resultado (HU-00b).
+      operationId: reviewCaso
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+      responses:
+        '200':
+          description: Caso revisado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Caso'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /revisiones/pendientes:
+    get:
+      tags: [Revisión]
+      summary: Bandeja de reclamos por revisar
+      description: |
+        Casos en `pendiente_revision` ordenados por prioridad (severidad IA descendente y
+        antigüedad ascendente). Alimenta la pestaña "Revisar" del inspector.
+      operationId: listPendingReviews
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de casos pendientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedCasos'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /casos/{caseId}/informe-web:
+    get:
+      tags: [Casos]
+      summary: Datos del informe web para el ajustador
+      description: |
+        Enlace público sin login (HU-06) protegido por un token de un solo uso con
+        caducidad. El token viaja como query para poder compartirse por WhatsApp o
+        Telegram. Un token vencido o desconocido responde `404` sin filtrar si el caso
+        existe.
+      operationId: getWebReport
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+        - name: token
+          in: query
+          required: true
+          description: Token del informe generado por `/casos/{caseId}/compartir`.
+          schema:
+            type: string
+            minLength: 32
+      responses:
+        '200':
+          description: Informe listo para el dashboard web
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebReport'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /casos/{caseId}/compartir:
+    post:
+      tags: [Casos]
+      summary: Genera token y enlaces para compartir el informe
+      description: |
+        Devuelve los enlaces `wa.me` y `t.me` ya armados, más la URL del informe web.
+        El token caduca a los 7 días y se puede revocar generando uno nuevo (HU-09).
+      operationId: shareCaso
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Enlaces generados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareLinks'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /ia/clasificar:
+    post:
+      tags: [IA]
+      summary: Clasifica las fotos de un caso
+      description: |
+        Servicio interno (lo invoca la API al crear el caso, no la app). Es idempotente
+        por `caseId`: si el caso ya tiene análisis, devuelve el existente sin reejecutar
+        el modelo. El resultado es siempre **sugerencia**: `coverageReason` explica el
+        cruce entre el tipo de siniestro y las coberturas/exclusiones de la póliza.
+      operationId: classifyCase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassifyRequest'
+      responses:
+        '200':
+          description: Análisis generado o reutilizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassifyResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /modelos/partes/{code}:
+    get:
+      tags: [AR]
+      summary: Descarga el modelo 3D (.glb) de una parte del vehículo
+      description: |
+        Entrega el binario `model/gltf-binary` que la vista AR superpone al vehículo.
+        Accesible sin autenticación en la demo pública; en producción exige JWT.
+      operationId: downloadPartModel
+      security:
+        - bearerAuth: []
+        - {}
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: Código de la parte con extensión, p. ej. `paragolpes_delantero.glb`.
+          schema:
+            type: string
+            pattern: '^[a-z0-9_]+\.glb$'
+            example: paragolpes_delantero.glb
+      responses:
+        '200':
+          description: Modelo 3D binario
+          content:
+            model/gltf-binary:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /sync/batch:
+    post:
+      tags: [Sync]
+      summary: Sincroniza operaciones hechas sin conexión
+      description: |
+        La app guarda en SQLite las operaciones pendientes y las envía en un solo lote al
+        recuperar señal (HU-04). El servidor las aplica en orden y responde una por una:
+        `applied`, `conflict` (el servidor ya tenía una versión distinta) o `rejected`
+        (validación fallida). Cada operación lleva su `clientId`; reenviar un lote ya
+        aplicado no duplica nada. `command_delay` no aplica aquí: el orden lo da el array.
+      operationId: syncBatch
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncBatchRequest'
+      responses:
+        '200':
+          description: Resultado por operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncBatchResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /reportes/casos:
+    get:
+      tags: [Reportes]
+      summary: Exporta casos a Excel o PDF
+      description: |
+        Solo `supervisor` y `admin`. Devuelve el archivo como binario con
+        `Content-Disposition`. Para rangos mayores a un año el servidor responde `422` y
+        pide acotar el periodo.
+      operationId: exportCasos
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: formato
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [excel, pdf]
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/CaseStatus'
+      responses:
+        '200':
+          description: Archivo generado
+          headers:
+            Content-Disposition:
+              description: Nombre sugerido del archivo.
+              schema:
+                type: string
+                example: attachment; filename="claimar-casos-2026-01.xlsx"
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token de 15 minutos emitido por `/auth/login`.
+
+  parameters:
+    CaseId:
+      name: caseId
+      in: path
+      required: true
+      description: Identificador UUID del caso.
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      description: Número de página, desde 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      description: Elementos por página (máximo 100).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Clave única del cliente para reintentos seguros (UUID v4). El servidor guarda el
+        resultado 24 h y lo devuelve tal cual ante la misma clave.
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Unauthorized:
+      description: Token ausente, vencido o inválido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: token_invalid
+            message: El token de acceso venció o no es válido.
+    Forbidden:
+      description: El rol del usuario no permite esta operación.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: role_forbidden
+            message: Tu rol no puede realizar esta acción.
+    NotFound:
+      description: El recurso no existe o no es visible para el usuario.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: not_found
+            message: No se encontró el recurso solicitado.
+    Conflict:
+      description: La operación choca con el estado actual del recurso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: invalid_transition
+            message: El caso ya fue revisado.
+    ValidationFailed:
+      description: Uno o más campos no cumplen las reglas.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: validation_failed
+            message: Revisa los campos marcados.
+            details:
+              - field: photos
+                message: Faltan fotos obligatorias (frontal, trasera, laterales, detalles, VIN/placa).
+
+  schemas:
+    Health:
+      type: object
+      required: [status, version, time]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+          example: ok
+        version:
+          type: string
+          example: 1.0.0
+        time:
+          type: string
+          format: date-time
+          example: '2026-11-30T18:05:00Z'
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: maria@claimar.example
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: 'Secreta123'
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          minLength: 32
+
+    Session:
+      type: object
+      required: [accessToken, refreshToken, tokenType, expiresIn, user]
+      properties:
+        accessToken:
+          type: string
+          description: JWT de acceso.
+        refreshToken:
+          type: string
+          description: JWT de renovación (30 días, rotativo).
+        tokenType:
+          type: string
+          enum: [Bearer]
+          example: Bearer
+        expiresIn:
+          type: integer
+          description: Segundos de vida del access token.
+          example: 900
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      required: [id, email, fullName, role, phone]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+          example: María Fernanda López
+        role:
+          $ref: '#/components/schemas/UserRole'
+        phone:
+          type: string
+          example: '+593 99 123 4567'
+
+    UserRole:
+      type: string
+      description: |
+        - `asegurado`: reporta el siniestro y ve el resultado preliminar.
+        - `inspector`: captura en campo y revisa autoinspecciones.
+        - `ajustador`: gestiona el ciclo del caso desde el panel web.
+        - `supervisor`: supervisa al equipo y exporta reportes.
+        - `admin`: administración completa.
+      enum: [asegurado, inspector, ajustador, supervisor, admin]
+
+    CaseStatus:
+      type: string
+      description: |
+        - `asignado`: creado y asignado, aún sin trabajo en campo.
+        - `en_progreso`: inspección en curso.
+        - `pendiente_revision`: esperando la decisión del inspector (autoinspección).
+        - `visita_programada`: el inspector decidió ir al lugar.
+        - `revisado`: análisis confirmado o rectificado.
+        - `cerrado`: caso finalizado.
+        - `cancelado`: anulado.
+      enum:
+        [asignado, en_progreso, pendiente_revision, visita_programada, revisado, cerrado, cancelado]
+
+    CaseOrigin:
+      type: string
+      description: |
+        - `autoinspeccion`: el asegurado reportó desde su teléfono (Fase 1).
+        - `campo`: el inspector inspeccionó en el lugar (Fase 2).
+      enum: [autoinspeccion, campo]
+
+    AccidentType:
+      type: string
+      enum:
+        [choque, colision_objeto, vuelco, atropello, caida_objetos, incendio, robo, fenomeno_natural]
+
+    Severity:
+      type: string
+      description: Severidad en 4 clases; `perdida_total` es la más alta.
+      enum: [leve, moderado, grave, perdida_total]
+
+    CoverageSuggestion:
+      type: string
+      description: Sugerencia orientativa de la IA; la decide una persona.
+      enum: [probablemente_cubierto, probablemente_no_cubierto, requiere_revision]
+
+    PhotoAngle:
+      type: string
+      description: Ángulos guiados de captura (7 obligatorios + `contexto` opcional).
+      enum:
+        [frontal, trasera, lateral_izq, lateral_der, detalle_1, detalle_2, vin_placa, contexto]
+
+    VehiclePart:
+      type: string
+      enum:
+        - paragolpes_delantero
+        - paragolpes_trasero
+        - capo
+        - puerta_delantera_izq
+        - puerta_delantera_der
+        - puerta_trasera_izq
+        - puerta_trasera_der
+        - faro_delantero_izq
+        - faro_delantero_der
+
+    FraudFlag:
+      type: string
+      description: Alerta de posible fraude. Nunca es una acusación ni una decisión.
+      enum: [foto_repetida, gps_sospechoso, danio_previo]
+
+    Vehicle:
+      type: object
+      required: [plate, brand, model, year, color, policyNumber]
+      properties:
+        plate:
+          type: string
+          example: PBC-1234
+        brand:
+          type: string
+          example: Toyota
+        model:
+          type: string
+          example: Corolla
+        year:
+          type: integer
+          minimum: 1980
+          maximum: 2100
+          example: 2021
+        color:
+          type: string
+          example: Blanco
+        policyNumber:
+          type: string
+          example: POL-2026-000123
+        vin:
+          type: string
+          description: Opcional; se lee de la foto `vin_placa` cuando está disponible.
+          example: 8AJBA3CD1M1234567
+        ownerName:
+          type: string
+          description: Nombre del asegurado, anonimizado para terceros.
+          example: Asegurado (anonimizado)
+
+    Policy:
+      type: object
+      required: [number, holderId, plan, vehicle, coveredTypes]
+      properties:
+        number:
+          type: string
+          example: POL-2026-000123
+        holderId:
+          type: string
+          format: uuid
+        plan:
+          type: string
+          example: Premium
+        vehicle:
+          $ref: '#/components/schemas/Vehicle'
+        coveredTypes:
+          type: array
+          description: Tipos de siniestro que la póliza cubre.
+          items:
+            $ref: '#/components/schemas/AccidentType'
+        exclusions:
+          type: array
+          description: Exclusiones textuales que la IA cita en `coverageReason`.
+          items:
+            type: string
+          example: [Uso comercial del vehículo, Conductor sin licencia vigente]
+
+    CasePhoto:
+      type: object
+      required: [angle, timestamp, latitude, longitude]
+      properties:
+        angle:
+          $ref: '#/components/schemas/PhotoAngle'
+        timestamp:
+          type: string
+          format: date-time
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+          example: -0.180653
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+          example: -78.467838
+        accuracy:
+          type: number
+          format: float
+          description: Precisión GPS en metros.
+          example: 8
+        fromGallery:
+          type: boolean
+          description: true si la foto no se tomó en vivo (se marca como riesgo).
+          example: false
+        synced:
+          type: boolean
+          description: true si el binario ya está en el servidor.
+          example: true
+        url:
+          type: string
+          format: uri
+          description: URL firmada de descarga, presente solo cuando `synced` es true.
+
+    Damage:
+      type: object
+      required: [part, severity, confidence]
+      properties:
+        part:
+          $ref: '#/components/schemas/VehiclePart'
+        severity:
+          $ref: '#/components/schemas/Severity'
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          example: 0.87
+        description:
+          type: string
+          example: Abolladura con deformación en el borde inferior.
+
+    InspectorReview:
+      type: object
+      required: [inspectorName, confirmed, severity, coverage, requiresVisit, date]
+      properties:
+        inspectorName:
+          type: string
+          example: Ing. Jorge Paredes
+        confirmed:
+          type: boolean
+          description: true si confirmó el análisis de la IA; false si lo rectificó.
+        severity:
+          $ref: '#/components/schemas/Severity'
+        coverage:
+          $ref: '#/components/schemas/CoverageSuggestion'
+        notes:
+          type: string
+          maxLength: 1000
+          example: Se confirma el daño; se solicita cotización de repuesto.
+        requiresVisit:
+          type: boolean
+        date:
+          type: string
+          format: date-time
+
+    Caso:
+      type: object
+      required:
+        - id
+        - caseNumber
+        - origin
+        - vehicle
+        - status
+        - accidentType
+        - latitude
+        - longitude
+        - address
+        - accidentDateTime
+        - description
+        - damages
+        - photos
+        - fraudFlags
+        - synced
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        caseNumber:
+          type: string
+          example: CAS-2026-0042
+        origin:
+          $ref: '#/components/schemas/CaseOrigin'
+        reportedById:
+          type: string
+          format: uuid
+          nullable: true
+        reportedByName:
+          type: string
+          nullable: true
+          example: María Fernanda López
+        inspectorName:
+          type: string
+          example: Ing. Jorge Paredes
+        vehicle:
+          $ref: '#/components/schemas/Vehicle'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        accidentType:
+          $ref: '#/components/schemas/AccidentType'
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        address:
+          type: string
+          example: Av. Amazonas y Naciones Unidas, Quito
+        accidentDateTime:
+          type: string
+          format: date-time
+        description:
+          type: string
+          minLength: 20
+          maxLength: 2000
+        severityIa:
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Severity'
+        severityConfidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          nullable: true
+        coverageIa:
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/CoverageSuggestion'
+        coverageReason:
+          type: string
+          nullable: true
+          description: Explicación de la sugerencia en lenguaje del asegurado.
+        review:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/InspectorReview'
+        damages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Damage'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CasePhoto'
+        fraudFlags:
+          type: array
+          items:
+            $ref: '#/components/schemas/FraudFlag'
+        synced:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CasoCreate:
+      type: object
+      required:
+        - polizaNumber
+        - accidentType
+        - latitude
+        - longitude
+        - address
+        - accidentDateTime
+        - description
+        - photos
+        - photoAngles
+      properties:
+        polizaNumber:
+          type: string
+          example: POL-2026-000123
+        accidentType:
+          $ref: '#/components/schemas/AccidentType'
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        address:
+          type: string
+          maxLength: 300
+        accidentDateTime:
+          type: string
+          format: date-time
+        description:
+          type: string
+          minLength: 20
+          maxLength: 2000
+        photos:
+          type: array
+          minItems: 7
+          maxItems: 8
+          description: Archivos JPEG/PNG, uno por ángulo.
+          items:
+            type: string
+            format: binary
+        photoAngles:
+          type: array
+          minItems: 7
+          maxItems: 8
+          description: Ángulo de cada archivo, en el mismo orden que `photos`.
+          items:
+            $ref: '#/components/schemas/PhotoAngle'
+
+    CasoPatch:
+      type: object
+      minProperties: 1
+      properties:
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        notes:
+          type: string
+          maxLength: 2000
+        inspectorName:
+          type: string
+
+    RevisionRequest:
+      type: object
+      required: [confirmed, requiresVisit]
+      properties:
+        confirmed:
+          type: boolean
+        severity:
+          description: Obligatorio cuando `confirmed` es false.
+          allOf:
+            - $ref: '#/components/schemas/Severity'
+        coverage:
+          description: Obligatorio cuando `confirmed` es false.
+          allOf:
+            - $ref: '#/components/schemas/CoverageSuggestion'
+        notes:
+          type: string
+          maxLength: 1000
+        requiresVisit:
+          type: boolean
+          description: true deja el caso en `visita_programada`.
+
+    PagedCasos:
+      type: object
+      required: [items, total, page, pageSize, hasNext]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Caso'
+        total:
+          type: integer
+          example: 137
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 20
+        hasNext:
+          type: boolean
+          example: true
+
+    WebReport:
+      type: object
+      required: [caseNumber, vehicle, status, photos, expiresAt, disclaimer]
+      properties:
+        caseNumber:
+          type: string
+        vehicle:
+          $ref: '#/components/schemas/Vehicle'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        severity:
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Severity'
+        coverage:
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/CoverageSuggestion'
+        damages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Damage'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CasePhoto'
+        sharedBy:
+          type: string
+          example: Ing. Jorge Paredes
+        expiresAt:
+          type: string
+          format: date-time
+        disclaimer:
+          type: string
+          example: Informe generado por ClaimAR. La sugerencia de la IA no constituye una decisión de cobertura.
+
+    ShareLinks:
+      type: object
+      required: [token, webUrl, whatsappUrl, telegramUrl, expiresAt]
+      properties:
+        token:
+          type: string
+        webUrl:
+          type: string
+          format: uri
+          example: https://app.claimar.example/informe/CAS-2026-0042?token=abc123
+        whatsappUrl:
+          type: string
+          format: uri
+          example: https://wa.me/?text=Informe%20ClaimAR%20CAS-2026-0042
+        telegramUrl:
+          type: string
+          format: uri
+          example: https://t.me/share/url?url=https%3A%2F%2Fapp.claimar.example
+        expiresAt:
+          type: string
+          format: date-time
+
+    ClassifyRequest:
+      type: object
+      required: [caseId]
+      properties:
+        caseId:
+          type: string
+          format: uuid
+        photoKeys:
+          type: array
+          description: Claves de almacenamiento de las fotos; si se omite se usan todas las del caso.
+          items:
+            type: string
+
+    ClassifyResult:
+      type: object
+      required: [caseId, severity, confidence, coverage, damages, fraudFlags, modelVersion]
+      properties:
+        caseId:
+          type: string
+          format: uuid
+        severity:
+          $ref: '#/components/schemas/Severity'
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        coverage:
+          $ref: '#/components/schemas/CoverageSuggestion'
+        coverageReason:
+          type: string
+        damages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Damage'
+        fraudFlags:
+          type: array
+          items:
+            $ref: '#/components/schemas/FraudFlag'
+        modelVersion:
+          type: string
+          example: damage-clf-1.3.0
+
+    SyncOperation:
+      type: object
+      required: [clientId, type, payload, createdAt]
+      properties:
+        clientId:
+          type: string
+          format: uuid
+          description: Id generado en el teléfono; hace la operación idempotente.
+        type:
+          type: string
+          enum: [create_case, update_case, upload_photo]
+        payload:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+
+    SyncBatchRequest:
+      type: object
+      required: [operations]
+      properties:
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 200
+          description: En orden de ejecución; el servidor respeta ese orden.
+          items:
+            $ref: '#/components/schemas/SyncOperation'
+
+    SyncOperationResult:
+      type: object
+      required: [clientId, status]
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [applied, conflict, rejected]
+        serverId:
+          type: string
+          format: uuid
+          nullable: true
+        error:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Error'
+
+    SyncBatchResult:
+      type: object
+      required: [results, serverTime]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncOperationResult'
+        serverTime:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Código estable para el cliente.
+          example: validation_failed
+        message:
+          type: string
+          description: Mensaje para el usuario, en español.
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+                example: photos
+              message:
+                type: string
