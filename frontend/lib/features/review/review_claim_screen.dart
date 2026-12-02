@@ -68,6 +68,7 @@ class _ReviewClaimScreenState extends State<ReviewClaimScreen> {
   @override
   Widget build(BuildContext context) {
     final c = _case;
+    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
@@ -161,10 +162,10 @@ class _ReviewClaimScreenState extends State<ReviewClaimScreen> {
                       padding: const EdgeInsets.only(top: 6),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.warning_amber,
                             size: 18,
-                            color: Colors.deepOrange,
+                            color: scheme.secondary,
                           ),
                           const SizedBox(width: 6),
                           Expanded(child: Text(fraudFlagLabels[f] ?? f)),

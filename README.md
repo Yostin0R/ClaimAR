@@ -130,6 +130,43 @@ flutter run                                        # o: flutter run -d chrome
 Usuarios de prueba (contraseña `demo123`): `inspector@claimar.app`, `ajustador@claimar.app`,
 `supervisor@claimar.app`, `admin@claimar.app`.
 
+### Tema, modo oscuro y diseño adaptable
+
+El tema de marca usa el azul de ClaimAR como semilla. `temaClaro` y `temaOscuro`
+se generan con la misma función y `ThemeMode.system` sigue el ajuste del
+dispositivo. La aplicación conserva una sola instancia de las pestañas al
+cambiar entre `NavigationBar` (menos de 600 dp) y `NavigationRail` (600 dp o
+más). La lista de casos pasa a lista y detalle con `LayoutBuilder` a partir de
+840 dp; ambos umbrales miden el espacio disponible, no el tipo de dispositivo.
+Las rutas de la aplicación quedan protegidas por `SafeArea`.
+
+El contraste de texto principal (`onSurface` sobre `surface`) y secundario
+(`onSurfaceVariant` sobre `surface`) se calculó con la luminancia relativa
+WCAG 2.1 y se comprueba en `frontend/test/tema_app_test.dart`. Los resultados
+superan AA (4.5:1):
+
+| Tema | Texto principal | Texto secundario |
+|------|-----------------|------------------|
+| Claro | 16.30:1 | 8.87:1 |
+| Oscuro | 14.41:1 | 10.91:1 |
+
+La tabla de autoría queda para completar con los integrantes del grupo; las
+asignaciones individuales no se infieren de los cambios locales:
+
+| Pantalla / área | Trabajo incluido | Integrante |
+|-----------------|------------------|------------|
+| Inicio y navegación | Barra/riel adaptable y estado de pestañas preservado | Por asignar |
+| Lista de casos | Vista de lista y detalle adaptable | Por asignar |
+| Login, registro y revisión | Colores semánticos, tipografía del tema y SafeArea | Por asignar |
+| Informe, severidad, AR y mapa | Colores semánticos adaptados a claro/oscuro | Por asignar |
+| Sincronización, avisos y perfil | Colores semánticos adaptados a claro/oscuro | Por asignar |
+| Cámara guiada y captura 3D | Interfaz adaptada al esquema del tema | Por asignar |
+
+Antes de entregar, cada integrante debe anotar su nombre y adjuntar las cuatro
+capturas que solicita la actividad (claro, oscuro, horizontal y letra al
+máximo); añadir también la captura de tableta si la obtiene. La comprobación
+automatizada de contraste no sustituye la revisión visual final en el emulador.
+
 ## Documentación de la API (Swagger / OpenAPI)
 
 El contrato está en [`claimar-api/docs/openapi.yaml`](claimar-api/docs/openapi.yaml)

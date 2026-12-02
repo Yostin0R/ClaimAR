@@ -257,6 +257,8 @@ class _SeverityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     if (!item.hasAnalysis) {
       return Card(
         child: ListTile(
@@ -304,7 +306,7 @@ class _SeverityCard extends StatelessWidget {
                             Icon(
                               Icons.circle,
                               size: 10,
-                              color: d.severity.color,
+                              color: d.severity.colorFor(scheme),
                             ),
                             const SizedBox(width: 6),
                             Expanded(
@@ -312,7 +314,7 @@ class _SeverityCard extends StatelessWidget {
                                 d.part.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
+                                style: text.bodySmall,
                               ),
                             ),
                           ],
@@ -323,27 +325,23 @@ class _SeverityCard extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 6),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.warning_amber,
                               size: 16,
-                              color: Colors.deepOrange,
+                              color: scheme.secondary,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '${item.fraudFlags.length} alerta(s)',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.deepOrange,
+                              style: text.bodySmall?.copyWith(
+                                color: scheme.secondary,
                               ),
                             ),
                           ],
                         ),
                       ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Ver reporte completo ›',
-                      style: TextStyle(fontSize: 12),
-                    ),
+                    Text('Ver reporte completo ›', style: text.bodySmall),
                   ],
                 ),
               ),
@@ -361,10 +359,11 @@ class _Gallery extends StatelessWidget {
   final ClaimCase item;
 
   void _open(BuildContext context, PhotoAngle angle, CasePhoto photo) {
+    final scheme = Theme.of(context).colorScheme;
     showDialog<void>(
       context: context,
       builder: (context) => Dialog.fullscreen(
-        backgroundColor: Colors.black,
+        backgroundColor: scheme.inverseSurface,
         child: Stack(
           children: [
             Center(
@@ -380,7 +379,7 @@ class _Gallery extends StatelessWidget {
               top: 32,
               left: 8,
               child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white),
+                icon: Icon(Icons.close, color: scheme.onInverseSurface),
                 onPressed: () => Navigator.pop(context),
               ),
             ),
@@ -394,7 +393,8 @@ class _Gallery extends StatelessWidget {
                 'GPS ${formatCoords(photo.latitude, photo.longitude)} '
                 '(±${photo.accuracy.round()} m)\n'
                 'Origen: ${photo.fromGallery ? 'galería (revisar metadatos)' : 'cámara'}',
-                style: const TextStyle(color: Colors.white),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onInverseSurface),
               ),
             ),
           ],
@@ -408,22 +408,24 @@ class _Gallery extends StatelessWidget {
     final angles = PhotoAngle.values.where(
       (a) => a.required || item.photoFor(a) != null,
     );
-    return GridView.count(
-      crossAxisCount: 4,
+    return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      children: [
-        for (final a in angles)
-          PhotoThumb(
-            angle: a,
-            photo: item.photoFor(a),
-            onTap: item.photoFor(a) == null
-                ? null
-                : () => _open(context, a, item.photoFor(a)!),
-          ),
-      ],
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 110,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+      ),
+      itemCount: angles.length,
+      itemBuilder: (context, index) {
+        final angle = angles.elementAt(index);
+        final photo = item.photoFor(angle);
+        return PhotoThumb(
+          angle: angle,
+          photo: photo,
+          onTap: photo == null ? null : () => _open(context, angle, photo),
+        );
+      },
     );
   }
 }
@@ -441,24 +443,21 @@ class _ShareButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final scheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: onWhatsApp,
-            icon: const Icon(Icons.chat, color: Color(0xFF25D366)),
-            label: const Text('WhatsApp'),
-          ),
+        OutlinedButton.icon(
+          onPressed: onWhatsApp,
+          icon: Icon(Icons.chat, color: scheme.tertiary),
+          label: const Text('WhatsApp'),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: onTelegram,
-            icon: const Icon(Icons.send, color: Color(0xFF229ED9)),
-            label: const Text('Telegram'),
-          ),
+        OutlinedButton.icon(
+          onPressed: onTelegram,
+          icon: Icon(Icons.send, color: scheme.primary),
+          label: const Text('Telegram'),
         ),
-        const SizedBox(width: 8),
         IconButton.outlined(
           tooltip: 'Copiar enlace',
           onPressed: onCopy,
@@ -477,6 +476,7 @@ class _ShareSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     void done(String app) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -499,22 +499,23 @@ class _ShareSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFDCF8C6),
+                color: scheme.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 message,
-                style: const TextStyle(color: Colors.black87),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onPrimaryContainer),
               ),
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.chat, color: Color(0xFF25D366)),
+              leading: Icon(Icons.chat, color: scheme.tertiary),
               title: const Text('Enviar por WhatsApp'),
               onTap: () => done('WhatsApp'),
             ),
             ListTile(
-              leading: const Icon(Icons.send, color: Color(0xFF229ED9)),
+              leading: Icon(Icons.send, color: scheme.primary),
               title: const Text('Enviar por Telegram'),
               onTap: () => done('Telegram'),
             ),

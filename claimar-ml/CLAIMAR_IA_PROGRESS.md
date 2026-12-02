@@ -72,7 +72,7 @@
 | **P0** | Desplegar CVAT/LabelStudio (Docker local o cloud) | Derky | Repo listo | 2 h | Sem 1 |
 | **P0** | **Procesar `prices_dataset.csv` → `repair_costs_reference.csv` v0.1** | Derky | NEW-2 | 4 h | Sem 1 |
 | **P0** | **Procesar `repair_orders.csv` + MechanicDB → `repair_times_reference.csv` v0.1** | Derky | NEW-2 | 6 h | Sem 1 |
-| **P0** | **Mapeo partes ClaimAR (8 genéricas) ↔ partes datasets (boot, hood, door, fender, bumper, headlight, light)** | Derky | Datasets listos | 4 h | Sem 1 |
+| **P0** | **Mapeo detector: 9 partes ClaimAR ↔ clases disponibles en Car Parts Segmentation v2** | Derky | Dataset revisado | ✅ Inicial documentado en `configs/vehicle_part_mapping.yaml`; falta validación visual de orientación |
 | **P0** | **Mapeo fault_type (9 tipos) ↔ partes ClaimAR + severidad (leve/moderado/grave)** | Derky | repair_orders.csv | 4 h | Sem 1 |
 | **P1** | Generar `policies_synthetic.json` v0.1 (50 pólizas) | Derky | Q12 | 4 h | Sem 2 |
 | **P1** | Etiquetar 500-1000 imgs VehicleMex (partes + severidad) | Derky + ayudantes | CVAT listo | 16-24 h | Sem 3-4 |
@@ -150,7 +150,7 @@
 | **Integración App-API falla** | Media | Alto | 🟢 Bajo control | Contrato OpenAPI definido temprano; mock server (Prism) desde Semana 1 |
 | **AR falla en teléfonos sin ARCore** | Media | Medio | 🟢 Planificado | Fallback: editor táctil máscaras sobre foto (ya en spec) |
 | **Tiempo insuficiente (Sem 16)** | Alta | Alto | 🟢 Priorización | **MVP estricto**: 1) Registro 7 ángulos+GPS+offline 2) IA 4 clases 3) Sync+Panel 4) PDF. AR/Fraude avanzado = post-semestre |
-| **Mapeo partes ClaimAR ↔ datasets incompleto** | Media | Medio | ⚠️ Abierto | Sprint 1: mapeo explícito 8 partes genéricas ↔ ~20 partes datasets + fault_type 9 tipos ↔ partes + severidad |
+| **Mapeo partes ClaimAR ↔ datasets incompleto** | Media | Medio | 🟡 Parcial | Detector: mapeo inicial de 9 clases ClaimAR a `Car Parts Segmentation v2` en `configs/vehicle_part_mapping.yaml`. Pendiente: validar orientación izquierda/derecha y mapear costos/`fault_type` con fuentes de reparación. |
 
 ---
 

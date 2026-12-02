@@ -168,6 +168,7 @@ class _CarScanScreenState extends State<CarScanScreen>
   WebViewController? _web;
   bool _painted = false;
   bool _capturing = false;
+  Color get _scanColor => Theme.of(context).colorScheme.tertiary;
   Uint8List? _shot;
 
   @override
@@ -220,6 +221,7 @@ class _CarScanScreenState extends State<CarScanScreen>
 
   /// Aplana la transparencia del render sobre el fondo del visor.
   Future<Uint8List?> _darken(Uint8List png) async {
+    final background = Theme.of(context).colorScheme.surfaceContainerHighest;
     ui.Image? source;
     ui.Image? out;
     try {
@@ -228,10 +230,7 @@ class _CarScanScreenState extends State<CarScanScreen>
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
       final size = Size(source.width.toDouble(), source.height.toDouble());
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()..color = const Color(0xFF0E1518),
-      );
+      canvas.drawRect(Offset.zero & size, Paint()..color = background);
       canvas.drawImage(source, Offset.zero, Paint());
       out = await recorder.endRecording().toImage(source.width, source.height);
       final bytes = await out.toByteData(format: ui.ImageByteFormat.png);
@@ -268,16 +267,17 @@ class _CarScanScreenState extends State<CarScanScreen>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final a = widget.args.angle;
 
     if (_shot != null) return _preview(text);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0E1518),
+      backgroundColor: scheme.surfaceContainerHighest,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        backgroundColor: scheme.surface.withValues(alpha: 0),
+        foregroundColor: scheme.onSurface,
         title: const Text('Guía de captura'),
         actions: [
           Padding(
@@ -285,7 +285,9 @@ class _CarScanScreenState extends State<CarScanScreen>
             child: Center(
               child: Text(
                 a.required ? 'Obligatoria' : 'Opcional',
-                style: text.labelMedium?.copyWith(color: Colors.white70),
+                style: text.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
@@ -310,7 +312,7 @@ class _CarScanScreenState extends State<CarScanScreen>
                       child: ModelViewer(
                         src: 'assets/models/carro.glb',
                         alt: 'Vehículo a inspeccionar, marcado en verde',
-                        backgroundColor: const Color(0xFF0E1518),
+                        backgroundColor: scheme.surfaceContainerHighest,
                         cameraOrbit: _target.cameraOrbit,
                         cameraControls: true,
                         disableTap: true,
@@ -335,6 +337,7 @@ class _CarScanScreenState extends State<CarScanScreen>
                               zone: zone,
                               sweep: _scan.value,
                               pulse: _pulse.value,
+                              scheme: scheme,
                             ),
                           ),
                         ),
@@ -346,7 +349,7 @@ class _CarScanScreenState extends State<CarScanScreen>
                           animation: _flash,
                           builder: (context, _) => Opacity(
                             opacity: (1 - _flash.value) * 0.85,
-                            child: const ColoredBox(color: Colors.white),
+                            child: ColoredBox(color: scheme.surface),
                           ),
                         ),
                       ),
@@ -393,8 +396,8 @@ class _CarScanScreenState extends State<CarScanScreen>
               AppSpacing.xl,
               AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
             ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF131E23),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHigh,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(AppRadius.lg),
               ),
@@ -408,7 +411,9 @@ class _CarScanScreenState extends State<CarScanScreen>
                     Expanded(
                       child: Text(
                         a.label,
-                        style: text.titleLarge?.copyWith(color: Colors.white),
+                        style: text.titleLarge?.copyWith(
+                          color: scheme.onSurface,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -419,13 +424,15 @@ class _CarScanScreenState extends State<CarScanScreen>
                         }
                       },
                       tooltip: 'Reescanear',
-                      icon: const Icon(Icons.refresh, color: Colors.white),
+                      icon: Icon(Icons.refresh, color: scheme.onSurface),
                     ),
                   ],
                 ),
                 Text(
                   _target.hint,
-                  style: text.bodyMedium?.copyWith(color: Colors.white70),
+                  style: text.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
@@ -440,7 +447,7 @@ class _CarScanScreenState extends State<CarScanScreen>
                                 : 'Toca el obturador: la foto se toma de esta '
                                       'vista en verde.',
                             style: text.bodySmall?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.6),
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
@@ -448,7 +455,7 @@ class _CarScanScreenState extends State<CarScanScreen>
                             onPressed: _openCamera,
                             style: TextButton.styleFrom(
                               padding: EdgeInsets.zero,
-                              foregroundColor: _scanGreen,
+                              foregroundColor: _scanColor,
                               minimumSize: const Size(0, AppTouch.min),
                               alignment: Alignment.centerLeft,
                             ),
@@ -471,12 +478,13 @@ class _CarScanScreenState extends State<CarScanScreen>
   }
 
   Widget _preview(TextTheme text) {
+    final scheme = Theme.of(context).colorScheme;
     final image = _shot!;
     return Scaffold(
-      backgroundColor: const Color(0xFF0E1518),
+      backgroundColor: scheme.surfaceContainerHighest,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        backgroundColor: scheme.surface.withValues(alpha: 0),
+        foregroundColor: scheme.onSurface,
         title: const Text('Confirmar foto'),
       ),
       body: Column(
@@ -504,8 +512,8 @@ class _CarScanScreenState extends State<CarScanScreen>
               AppSpacing.xl,
               AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
             ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF131E23),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHigh,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(AppRadius.lg),
               ),
@@ -516,12 +524,14 @@ class _CarScanScreenState extends State<CarScanScreen>
               children: [
                 Text(
                   '${widget.args.angle.label} · foto del vehículo en verde',
-                  style: text.titleMedium?.copyWith(color: Colors.white),
+                  style: text.titleMedium?.copyWith(color: scheme.onSurface),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Revísala antes de usarla. Si el encuadre no sirve, repite.',
-                  style: text.bodySmall?.copyWith(color: Colors.white70),
+                  style: text.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
@@ -533,8 +543,8 @@ class _CarScanScreenState extends State<CarScanScreen>
                           setState(() => _shot = null);
                         },
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white38),
+                          foregroundColor: scheme.onSurface,
+                          side: BorderSide(color: scheme.outlineVariant),
                         ),
                         icon: const Icon(Icons.replay),
                         label: const Text('Repetir'),
@@ -545,8 +555,8 @@ class _CarScanScreenState extends State<CarScanScreen>
                       child: FilledButton.icon(
                         onPressed: _useShot,
                         style: FilledButton.styleFrom(
-                          backgroundColor: _scanGreen,
-                          foregroundColor: const Color(0xFF0E1518),
+                          backgroundColor: _scanColor,
+                          foregroundColor: scheme.onTertiary,
                         ),
                         icon: const Icon(Icons.check),
                         label: const Text('Usar foto'),
@@ -564,13 +574,14 @@ class _CarScanScreenState extends State<CarScanScreen>
 
   Widget _shutter() {
     final ready = _web != null && !_capturing;
+    final scheme = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       label: 'Tomar foto del vehículo',
       child: Tooltip(
         message: 'Tomar foto',
         child: Material(
-          color: Colors.transparent,
+          color: scheme.surface.withValues(alpha: 0),
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -581,26 +592,28 @@ class _CarScanScreenState extends State<CarScanScreen>
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
+                border: Border.all(color: scheme.onSurface, width: 3),
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: ready ? _scanGreen : Colors.white24,
+                  color: ready
+                      ? _scanColor
+                      : scheme.onSurface.withValues(alpha: 0.24),
                 ),
                 child: Center(
                   child: _capturing
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 24,
                           height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            color: Color(0xFF0E1518),
+                            color: scheme.onTertiary,
                           ),
                         )
-                      : const Icon(
+                      : Icon(
                           Icons.photo_camera,
-                          color: Color(0xFF0E1518),
+                          color: scheme.onTertiary,
                           size: 30,
                         ),
                 ),
@@ -619,9 +632,12 @@ class _CarScanScreenState extends State<CarScanScreen>
   }) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
-      color: strong ? _scanGreen : Colors.black.withValues(alpha: 0.55),
+      color: strong
+          ? _scanColor
+          : Theme.of(context).colorScheme.inverseSurface
+                .withValues(alpha: 0.88),
       borderRadius: AppRadius.pillAll,
-      border: Border.all(color: _scanGreen.withValues(alpha: strong ? 1 : 0.6)),
+      border: Border.all(color: _scanColor.withValues(alpha: strong ? 1 : 0.6)),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -629,7 +645,7 @@ class _CarScanScreenState extends State<CarScanScreen>
         Icon(
           icon,
           size: 15,
-          color: strong ? const Color(0xFF0E1518) : _scanGreen,
+          color: strong ? Theme.of(context).colorScheme.onTertiary : _scanColor,
         ),
         const SizedBox(width: 6),
         Flexible(
@@ -637,9 +653,10 @@ class _CarScanScreenState extends State<CarScanScreen>
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: strong ? const Color(0xFF0E1518) : _scanGreen,
-              fontSize: 12,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: strong
+                  ? Theme.of(context).colorScheme.onTertiary
+                  : _scanColor,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -648,10 +665,6 @@ class _CarScanScreenState extends State<CarScanScreen>
     ),
   );
 }
-
-/// Verde de escaneo. Excepción permitida al tema (vista de cámara/AR): el
-/// verde debe leerse sobre el render 3D, que no controlamos.
-const _scanGreen = Color(0xFF4ADE80);
 
 /// Pinta el único material del GLB de verde mate y quita la textura.
 /// Devuelve `true` cuando la escena ya existía; si no, se reintenta.
@@ -676,11 +689,17 @@ const _greenJs = '''
 const _shotJs = "document.querySelector('model-viewer').toDataURL('image/png')";
 
 class _ScanPainter extends CustomPainter {
-  _ScanPainter({required this.zone, required this.sweep, required this.pulse});
+  _ScanPainter({
+    required this.zone,
+    required this.sweep,
+    required this.pulse,
+    required this.scheme,
+  });
 
   final Rect zone;
   final double sweep;
   final double pulse;
+  final ColorScheme scheme;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -689,7 +708,7 @@ class _ScanPainter extends CustomPainter {
     // Relleno tenue: la zona se lee sin tapar el daño.
     canvas.drawRRect(
       rr,
-      Paint()..color = _scanGreen.withValues(alpha: 0.10 + 0.10 * pulse),
+      Paint()..color = scheme.tertiary.withValues(alpha: 0.10 + 0.10 * pulse),
     );
 
     // Borde blanco + esquinas tipo visor sobre el auto ya verde.
@@ -698,13 +717,13 @@ class _ScanPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = Colors.white.withValues(alpha: 0.45),
+        ..color = scheme.onSurface.withValues(alpha: 0.45),
     );
     final corner = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round
-      ..color = Colors.white;
+      ..color = scheme.onSurface;
     const c = 18.0;
     for (final (p, dx, dy) in [
       (zone.topLeft, 1.0, 1.0),
@@ -714,7 +733,7 @@ class _ScanPainter extends CustomPainter {
     ]) {
       canvas.drawLine(p, p + Offset(c * dx, 0), corner);
       canvas.drawLine(p, p + Offset(0, c * dy), corner);
-      canvas.drawCircle(p, 2.2, Paint()..color = Colors.white);
+      canvas.drawCircle(p, 2.2, Paint()..color = scheme.onSurface);
     }
 
     // Línea de barrido mientras se "escanea".
@@ -727,8 +746,8 @@ class _ScanPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              _scanGreen.withValues(alpha: 0),
-              _scanGreen.withValues(alpha: 0.18),
+              scheme.tertiary.withValues(alpha: 0),
+              scheme.tertiary.withValues(alpha: 0.18),
             ],
           ).createShader(Rect.fromLTRB(zone.left, y - 24, zone.right, y)),
       );
@@ -736,7 +755,7 @@ class _ScanPainter extends CustomPainter {
         Offset(zone.left, y),
         Offset(zone.right, y),
         Paint()
-          ..color = _scanGreen
+          ..color = scheme.tertiary
           ..strokeWidth = 2
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       );
@@ -745,5 +764,8 @@ class _ScanPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScanPainter old) =>
-      old.sweep != sweep || old.pulse != pulse || old.zone != zone;
+      old.sweep != sweep ||
+      old.pulse != pulse ||
+      old.zone != zone ||
+      old.scheme != scheme;
 }

@@ -43,6 +43,7 @@ class _SyncScreenState extends State<SyncScreen> {
       body: ListenableBuilder(
         listenable: _repo,
         builder: (context, _) {
+          final scheme = Theme.of(context).colorScheme;
           final pending = _repo.pendingSync;
           final offline = _repo.offlineMode;
           final photos = pending.fold<int>(
@@ -53,7 +54,9 @@ class _SyncScreenState extends State<SyncScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Card(
-                color: offline ? Colors.orange.shade50 : Colors.green.shade50,
+                color: offline
+                    ? scheme.secondaryContainer
+                    : scheme.tertiaryContainer,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -61,7 +64,7 @@ class _SyncScreenState extends State<SyncScreen> {
                       Icon(
                         offline ? Icons.cloud_off : Icons.cloud_done,
                         size: 40,
-                        color: offline ? Colors.orange : Colors.green,
+                        color: offline ? scheme.secondary : scheme.tertiary,
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -71,13 +74,22 @@ class _SyncScreenState extends State<SyncScreen> {
                             Text(
                               offline ? 'Sin conexión' : 'Conectado',
                               style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(color: Colors.black87),
+                                  ?.copyWith(
+                                    color: offline
+                                        ? scheme.onSecondaryContainer
+                                        : scheme.onTertiaryContainer,
+                                  ),
                             ),
                             Text(
                               _repo.lastSync == null
                                   ? 'Nunca sincronizado'
                                   : 'Última sincronización: ${timeAgo(_repo.lastSync!)}',
-                              style: const TextStyle(color: Colors.black54),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: offline
+                                        ? scheme.onSecondaryContainer
+                                        : scheme.onTertiaryContainer,
+                                  ),
                             ),
                           ],
                         ),
@@ -132,9 +144,9 @@ class _SyncScreenState extends State<SyncScreen> {
                 ),
               for (final c in pending)
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.cloud_upload_outlined,
-                    color: Colors.orange,
+                    color: scheme.secondary,
                   ),
                   title: Text('${c.caseNumber} · ${c.vehicle.plate}'),
                   subtitle: Text(

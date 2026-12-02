@@ -14,6 +14,7 @@ class ReviewInboxScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = MockRepository.instance;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Por revisar')),
       body: ListenableBuilder(
@@ -21,13 +22,13 @@ class ReviewInboxScreen extends StatelessWidget {
         builder: (context, _) {
           final items = repo.pendingReviews;
           if (items.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.task_alt, size: 56, color: Colors.green),
-                  SizedBox(height: 8),
-                  Text('No hay reclamos pendientes de revisión'),
+                  Icon(Icons.task_alt, size: 56, color: scheme.tertiary),
+                  const SizedBox(height: 8),
+                  const Text('No hay reclamos pendientes de revisión'),
                 ],
               ),
             );
@@ -59,6 +60,7 @@ class _ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -104,17 +106,16 @@ class _ReviewCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.warning_amber,
                           size: 16,
-                          color: Colors.deepOrange,
+                          color: scheme.secondary,
                         ),
                         const SizedBox(width: 2),
                         Text(
                           '${item.fraudFlags.length} alerta(s)',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.deepOrange,
+                          style: text.labelSmall?.copyWith(
+                            color: scheme.secondary,
                           ),
                         ),
                       ],

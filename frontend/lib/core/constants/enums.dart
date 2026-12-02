@@ -14,17 +14,24 @@ enum UserRole {
 
 /// Estados del caso (tabla `cases.status`).
 enum CaseStatus {
-  asignado('Asignado', Color(0xFF546E7A)),
-  enProgreso('En progreso', Color(0xFF1565C0)),
-  pendienteRevision('Pendiente de revisión', Color(0xFFEF6C00)),
-  visitaProgramada('Visita programada', Color(0xFF6A1B9A)),
-  revisado('Revisado', Color(0xFF2E7D32)),
-  cerrado('Cerrado', Color(0xFF424242)),
-  cancelado('Cancelado', Color(0xFFC62828));
+  asignado('Asignado'),
+  enProgreso('En progreso'),
+  pendienteRevision('Pendiente de revisión'),
+  visitaProgramada('Visita programada'),
+  revisado('Revisado'),
+  cerrado('Cerrado'),
+  cancelado('Cancelado');
 
-  const CaseStatus(this.label, this.color);
+  const CaseStatus(this.label);
   final String label;
-  final Color color;
+
+  Color colorFor(ColorScheme scheme) => switch (this) {
+    asignado || cerrado => scheme.onSurfaceVariant,
+    enProgreso => scheme.primary,
+    pendienteRevision => scheme.secondary,
+    visitaProgramada || revisado => scheme.tertiary,
+    cancelado => scheme.error,
+  };
 }
 
 /// Tipos de siniestro vehicular cubiertos (§2.1).
@@ -45,15 +52,20 @@ enum AccidentType {
 
 /// Severidad clasificada por la IA (4 clases).
 enum Severity {
-  leve('Leve', Color(0xFF2E7D32), 1),
-  moderado('Moderado', Color(0xFFF9A825), 2),
-  grave('Grave', Color(0xFFEF6C00), 3),
-  perdidaTotal('Pérdida total', Color(0xFFC62828), 4);
+  leve('Leve', 1),
+  moderado('Moderado', 2),
+  grave('Grave', 3),
+  perdidaTotal('Pérdida total', 4);
 
-  const Severity(this.label, this.color, this.level);
+  const Severity(this.label, this.level);
   final String label;
-  final Color color;
   final int level;
+
+  Color colorFor(ColorScheme scheme) => switch (this) {
+    leve => scheme.tertiary,
+    moderado => scheme.secondary,
+    grave || perdidaTotal => scheme.error,
+  };
 }
 
 /// Ángulos fotográficos guiados: 7 obligatorios + 1 opcional (§4.3).
@@ -140,22 +152,19 @@ enum CaseOrigin {
 
 /// Sugerencia de cobertura de la IA. Es orientativa: decide el inspector.
 enum CoverageSuggestion {
-  probablementeCubierto(
-    'Probablemente cubierto',
-    Color(0xFF2E7D32),
-    Icons.verified_user,
-  ),
-  probablementeNoCubierto(
-    'Probablemente no cubierto',
-    Color(0xFFC62828),
-    Icons.gpp_bad,
-  ),
-  requiereRevision('Requiere revisión', Color(0xFFEF6C00), Icons.policy);
+  probablementeCubierto('Probablemente cubierto', Icons.verified_user),
+  probablementeNoCubierto('Probablemente no cubierto', Icons.gpp_bad),
+  requiereRevision('Requiere revisión', Icons.policy);
 
-  const CoverageSuggestion(this.label, this.color, this.icon);
+  const CoverageSuggestion(this.label, this.icon);
   final String label;
-  final Color color;
   final IconData icon;
+
+  Color colorFor(ColorScheme scheme) => switch (this) {
+    probablementeCubierto => scheme.tertiary,
+    probablementeNoCubierto => scheme.error,
+    requiereRevision => scheme.secondary,
+  };
 }
 
 /// Alertas de posible fraude (solo alertas, nunca decisiones).

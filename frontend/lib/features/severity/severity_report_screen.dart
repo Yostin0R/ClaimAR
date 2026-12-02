@@ -51,6 +51,7 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
   }
 
   Widget _report(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -83,15 +84,12 @@ class _SeverityReportScreenState extends State<SeverityReportScreen> {
         if (_case.fraudFlags.isNotEmpty && !_repo.isAsegurado) ...[
           const SectionTitle('Alertas para el ajustador'),
           Card(
-            color: Colors.orange.shade50,
+            color: scheme.secondaryContainer,
             child: Column(
               children: [
                 for (final f in _case.fraudFlags)
                   ListTile(
-                    leading: const Icon(
-                      Icons.warning_amber,
-                      color: Colors.deepOrange,
-                    ),
+                    leading: Icon(Icons.warning_amber, color: scheme.secondary),
                     title: Text(fraudFlagLabels[f] ?? f),
                     subtitle: const Text(
                       'Solo es una alerta, no una conclusión.',
@@ -160,7 +158,8 @@ class _DamageTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     damage.part.label,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 SeverityBadge(severity: damage.severity),
@@ -174,7 +173,9 @@ class _DamageTile extends StatelessWidget {
                 Expanded(
                   child: LinearProgressIndicator(
                     value: damage.confidence,
-                    color: damage.severity.color,
+                    color: damage.severity.colorFor(
+                      Theme.of(context).colorScheme,
+                    ),
                     minHeight: 6,
                     borderRadius: BorderRadius.circular(6),
                   ),
@@ -226,6 +227,7 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -252,7 +254,7 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
                       : i == _stage
                       ? Icons.hourglass_top
                       : Icons.radio_button_unchecked,
-                  color: i < _stage ? Colors.green : null,
+                  color: i < _stage ? scheme.tertiary : null,
                 ),
                 title: Text(_stages[i]),
               ),

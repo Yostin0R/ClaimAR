@@ -41,25 +41,31 @@ class _ArViewScreenState extends State<ArViewScreen>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: const Color(0xFF1C262B),
+      backgroundColor: scheme.surfaceContainerHighest,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        backgroundColor: scheme.surfaceContainerHighest,
+        foregroundColor: scheme.onSurface,
         title: Text('AR · ${_case.vehicle.plate}'),
       ),
       body: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Icon(Icons.view_in_ar, color: Colors.white70, size: 18),
-                SizedBox(width: 6),
+                Icon(
+                  Icons.view_in_ar,
+                  color: scheme.onSurfaceVariant,
+                  size: 18,
+                ),
+                const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Vista simulada. Toca una parte para ver el daño.',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
               ],
@@ -89,6 +95,7 @@ class _ArViewScreenState extends State<ArViewScreen>
                         severityOf: (p) => _damageFor(p)?.severity,
                         selected: _selected,
                         pulse: _pulse.value,
+                        scheme: scheme,
                       ),
                     ),
                   ),
@@ -96,36 +103,41 @@ class _ArViewScreenState extends State<ArViewScreen>
               },
             ),
           ),
-          _legend(),
+          _legend(context),
           _infoPanel(context),
         ],
       ),
     );
   }
 
-  Widget _legend() => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Wrap(
-      spacing: 12,
-      alignment: WrapAlignment.center,
-      children: [
-        for (final s in Severity.values)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.square, size: 12, color: s.color),
-              const SizedBox(width: 4),
-              Text(
-                s.label,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ],
-          ),
-      ],
-    ),
-  );
+  Widget _legend(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Wrap(
+        spacing: 12,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final s in Severity.values)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.square, size: 12, color: s.colorFor(scheme)),
+                const SizedBox(width: 4),
+                Text(
+                  s.label,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _infoPanel(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final p = _selected;
     final d = p == null ? null : _damageFor(p);
     return AnimatedContainer(
@@ -157,8 +169,8 @@ class _ArViewScreenState extends State<ArViewScreen>
                   Text(
                     'Severidad: ${d.severity.label} · '
                     'confianza ${percent(d.confidence)}',
-                    style: TextStyle(
-                      color: d.severity.color,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: d.severity.colorFor(scheme),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -236,12 +248,14 @@ class _CarPainter extends CustomPainter {
     required this.severityOf,
     required this.selected,
     required this.pulse,
+    required this.scheme,
   });
 
   final Map<VehiclePart, Rect> rects;
   final Severity? Function(VehiclePart) severityOf;
   final VehiclePart? selected;
   final double pulse;
+  final ColorScheme scheme;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -252,7 +266,7 @@ class _CarPainter extends CustomPainter {
     // Carrocería
     canvas.drawRRect(
       RRect.fromRectAndRadius(body, const Radius.circular(28)),
-      Paint()..color = const Color(0xFF90A4AE),
+      Paint()..color = scheme.surfaceContainerHigh,
     );
     // Techo / parabrisas
     final roof = Rect.fromLTRB(
@@ -263,7 +277,7 @@ class _CarPainter extends CustomPainter {
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(roof, const Radius.circular(12)),
-      Paint()..color = const Color(0xFF546E7A),
+      Paint()..color = scheme.surfaceContainerHighest,
     );
 
     rects.forEach((part, r) {
@@ -272,7 +286,10 @@ class _CarPainter extends CustomPainter {
       if (sev != null) {
         canvas.drawRRect(
           rr,
-          Paint()..color = sev.color.withValues(alpha: 0.45 + 0.4 * pulse),
+          Paint()
+            ..color = sev
+                .colorFor(scheme)
+                .withValues(alpha: 0.45 + 0.4 * pulse),
         );
       }
       canvas.drawRRect(
@@ -280,12 +297,12 @@ class _CarPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = part == selected ? 3 : 1
-          ..color = part == selected ? Colors.white : Colors.white54,
+          ..color = part == selected ? scheme.onSurface : scheme.outlineVariant,
       );
     });
   }
 
   @override
   bool shouldRepaint(_CarPainter old) =>
-      old.pulse != pulse || old.selected != selected;
+      old.pulse != pulse || old.selected != selected || old.scheme != scheme;
 }

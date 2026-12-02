@@ -41,6 +41,7 @@ class _CasesListScreenState extends State<CasesListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('BUILD CasesListScreen');
     final isInspector = _repo.currentUser?.role == UserRole.inspector;
     final isAsegurado = _repo.isAsegurado;
     return Scaffold(
@@ -164,6 +165,7 @@ class _CasesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('BUILD CasesList');
     return RefreshIndicator(
       onRefresh: () => Future<void>.delayed(const Duration(milliseconds: 900)),
       child: items.isEmpty
@@ -201,6 +203,7 @@ class _CaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('BUILD CaseCard ${item.id}');
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Card(
@@ -299,6 +302,7 @@ class _CaseDetailPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('BUILD CaseDetailPanel ${item.id}');
     final text = Theme.of(context).textTheme;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),

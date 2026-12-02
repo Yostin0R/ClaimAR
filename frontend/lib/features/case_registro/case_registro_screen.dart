@@ -403,6 +403,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   }
 
   Widget _accidentStep() {
+    final scheme = Theme.of(context).colorScheme;
     return Form(
       key: _accidentForm,
       child: Column(
@@ -464,7 +465,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
               padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
-                  const Icon(Icons.gps_fixed, size: 16, color: Colors.green),
+                  Icon(Icons.gps_fixed, size: 16, color: scheme.tertiary),
                   const SizedBox(width: 6),
                   Text('Precisión ±${_accuracy!.round()} m'),
                   const Spacer(),
@@ -497,6 +498,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   }
 
   Widget _photosStep() {
+    final scheme = Theme.of(context).colorScheme;
     final total = PhotoAngle.requiredAngles.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -514,11 +516,11 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(
               backgroundColor: _photos.containsKey(a)
-                  ? Colors.green.withValues(alpha: 0.15)
+                  ? scheme.tertiaryContainer
                   : null,
               child: Icon(
                 _photos.containsKey(a) ? Icons.check : a.icon,
-                color: _photos.containsKey(a) ? Colors.green : null,
+                color: _photos.containsKey(a) ? scheme.tertiary : null,
               ),
             ),
             title: Text(a.required ? a.label : '${a.label} (opcional)'),

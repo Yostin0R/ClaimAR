@@ -16,7 +16,9 @@ class SeverityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = severity;
-    final color = s?.color ?? Colors.grey;
+    final scheme = Theme.of(context).colorScheme;
+    final color = s?.colorFor(scheme) ?? scheme.onSurfaceVariant;
+    final labelStyle = Theme.of(context).textTheme.labelSmall;
     final text = s == null
         ? 'Sin análisis'
         : confidence == null
@@ -34,12 +36,13 @@ class SeverityBadge extends StatelessWidget {
         children: [
           Icon(Icons.auto_awesome, size: 13, color: color),
           const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              text,
+              style: labelStyle?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -56,24 +59,24 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = status.colorFor(scheme);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 8,
           height: 8,
-          decoration: BoxDecoration(
-            color: status.color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(
-          status.label,
-          style: TextStyle(
-            color: status.color,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(
+            status.label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: color, fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -89,12 +92,13 @@ class SyncIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: synced ? 'Sincronizado' : 'Pendiente de sincronizar',
       child: Icon(
         synced ? Icons.cloud_done : Icons.cloud_upload_outlined,
         size: 18,
-        color: synced ? Colors.green : Colors.orange,
+        color: synced ? scheme.tertiary : scheme.secondary,
       ),
     );
   }
@@ -115,6 +119,7 @@ class SeverityGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final target = (severity.level - 0.5) / Severity.values.length;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: target),
@@ -124,7 +129,9 @@ class SeverityGauge extends StatelessWidget {
         width: size,
         height: size * 0.68,
         child: CustomPaint(
-          painter: _GaugePainter(value),
+          painter: _GaugePainter(value, [
+            for (final item in Severity.values) item.colorFor(scheme),
+          ], scheme.onSurface),
           child: Align(
             alignment: Alignment.bottomCenter,
             child: Column(
@@ -132,10 +139,9 @@ class SeverityGauge extends StatelessWidget {
               children: [
                 Text(
                   severity.label.toUpperCase(),
-                  style: TextStyle(
-                    color: severity.color,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: severity.colorFor(scheme),
                     fontWeight: FontWeight.w800,
-                    fontSize: size * 0.1,
                   ),
                 ),
                 Text(
@@ -152,9 +158,11 @@ class SeverityGauge extends StatelessWidget {
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter(this.value);
+  _GaugePainter(this.value, this.colors, this.needleColor);
 
   final double value;
+  final List<Color> colors;
+  final Color needleColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -169,7 +177,7 @@ class _GaugePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..strokeCap = StrokeCap.butt
-        ..color = Severity.values[i].color;
+        ..color = colors[i];
       final start = pi + i * pi / segments + gap / 2;
       canvas.drawArc(rect, start, pi / segments - gap, false, paint);
     }
@@ -177,15 +185,18 @@ class _GaugePainter extends CustomPainter {
     final needleLen = radius - stroke;
     final tip = center + Offset(cos(angle), sin(angle)) * needleLen;
     final needle = Paint()
-      ..color = Colors.black87
+      ..color = needleColor
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, tip, needle);
-    canvas.drawCircle(center, 6, Paint()..color = Colors.black87);
+    canvas.drawCircle(center, 6, Paint()..color = needleColor);
   }
 
   @override
-  bool shouldRepaint(_GaugePainter old) => old.value != value;
+  bool shouldRepaint(_GaugePainter old) =>
+      old.value != value ||
+      old.needleColor != needleColor ||
+      old.colors != colors;
 }
 
 /// Miniatura simulada de una foto (sin cámara real todavía).
@@ -220,16 +231,14 @@ class PhotoThumb extends StatelessWidget {
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 2),
-                      color: Colors.black.withValues(alpha: 0.55),
+                      color: scheme.inverseSurface.withValues(alpha: 0.8),
                       child: Text(
                         angle.label,
                         maxLines: 1,
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 9,
-                          color: Colors.white,
-                        ),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: scheme.onInverseSurface),
                       ),
                     ),
                   ),
@@ -254,7 +263,7 @@ class PhotoThumb extends StatelessWidget {
                 children: [
                   Icon(
                     taken ? Icons.photo_camera : Icons.add_a_photo_outlined,
-                    color: taken ? Colors.white : scheme.onSurfaceVariant,
+                    color: taken ? scheme.onPrimary : scheme.onSurfaceVariant,
                     size: 22,
                   ),
                   const SizedBox(height: 4),
@@ -263,9 +272,8 @@ class PhotoThumb extends StatelessWidget {
                     maxLines: 2,
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: taken ? Colors.white : scheme.onSurfaceVariant,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: taken ? scheme.onPrimary : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -310,7 +318,8 @@ class CoverageBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = coverage.color;
+    final scheme = Theme.of(context).colorScheme;
+    final color = coverage.colorFor(scheme);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -323,12 +332,13 @@ class CoverageBadge extends StatelessWidget {
         children: [
           Icon(coverage.icon, size: 13, color: color),
           const SizedBox(width: 4),
-          Text(
-            coverage.label,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              coverage.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -351,6 +361,7 @@ class CoverageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cov = item.coverageIa;
     final review = item.review;
+    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     if (cov == null) {
       return const Card(
@@ -369,7 +380,7 @@ class CoverageCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(cov.icon, color: cov.color, size: 32),
+                Icon(cov.icon, color: cov.colorFor(scheme), size: 32),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -379,7 +390,7 @@ class CoverageCard extends StatelessWidget {
                       Text(
                         cov.label,
                         style: text.titleMedium?.copyWith(
-                          color: cov.color,
+                          color: cov.colorFor(scheme),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -418,15 +429,17 @@ class CoverageCard extends StatelessWidget {
                       Icon(
                         review.confirmed ? Icons.check_circle : Icons.edit_note,
                         color: review.confirmed
-                            ? Colors.green
-                            : Colors.deepPurple,
+                            ? scheme.tertiary
+                            : scheme.secondary,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           '${review.inspectorName} '
                           '${review.confirmed ? 'confirmó' : 'rectificó'} el análisis',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: text.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],

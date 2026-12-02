@@ -32,10 +32,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: scheme.primaryContainer,
               child: Text(
                 user?.initials ?? '?',
-                style: TextStyle(
-                  fontSize: 28,
-                  color: scheme.onPrimaryContainer,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(color: scheme.onPrimaryContainer),
               ),
             ),
           ),
@@ -92,7 +90,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           ListTile(
             leading: Icon(Icons.logout, color: scheme.error),
-            title: Text('Cerrar sesión', style: TextStyle(color: scheme.error)),
+            title: Text(
+              'Cerrar sesión',
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(color: scheme.error),
+            ),
             onTap: () {
               repo.logout();
               Navigator.pushNamedAndRemoveUntil(

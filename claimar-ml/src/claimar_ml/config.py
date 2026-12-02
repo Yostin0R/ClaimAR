@@ -180,7 +180,7 @@ if __name__ == "__main__":
     cfg = get_config()
     print("=== CONFIG LOAD TEST ===")
     print(f"ClaimAR parts: {cfg.claimar_parts()}")
-    print(f"Operations: {cfg.operations()")
+    print(f"Operations: {cfg.operations()}")
     print(f"Severity factors cost: {cfg.severity_factors_cost()}")
     print(f"Painted parts: {cfg.painted_parts()}")
     print(f"Alignment fixed cost: {cfg.alignment_fixed_cost()}")

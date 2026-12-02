@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/constants/enums.dart';
-import 'core/theme/app_theme.dart';
 import 'features/ar_movil/ar_view_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/camera/car_scan_screen.dart';
@@ -13,6 +12,7 @@ import 'features/home/home_shell.dart';
 import 'features/review/review_claim_screen.dart';
 import 'features/severity/severity_report_screen.dart';
 import 'shared/models/models.dart';
+import 'tema/tema_app.dart';
 
 /// Rutas de la app (navegación con Navigator y rutas con nombre).
 class Routes {
@@ -35,7 +35,11 @@ class ClaimArApp extends StatelessWidget {
     return MaterialApp(
       title: 'ClaimAR',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: temaClaro,
+      darkTheme: temaOscuro,
+      themeMode: ThemeMode.system,
+      builder: (context, child) =>
+          SafeArea(child: child ?? const SizedBox.shrink()),
       locale: const Locale('es', 'EC'),
       supportedLocales: const [Locale('es', 'EC'), Locale('es')],
       localizationsDelegates: const [

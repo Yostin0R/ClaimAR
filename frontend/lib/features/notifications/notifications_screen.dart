@@ -11,6 +11,7 @@ class NotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = MockRepository.instance;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notificaciones'),
@@ -37,7 +38,7 @@ class NotificationsScreen extends StatelessWidget {
                 leading: CircleAvatar(child: Icon(n.kind.icon)),
                 title: Text(
                   n.title,
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: n.read ? FontWeight.normal : FontWeight.w700,
                   ),
                 ),
@@ -51,9 +52,13 @@ class NotificationsScreen extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     if (!n.read)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 4),
-                        child: Icon(Icons.circle, size: 10, color: Colors.blue),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Icon(
+                          Icons.circle,
+                          size: 10,
+                          color: scheme.primary,
+                        ),
                       ),
                   ],
                 ),

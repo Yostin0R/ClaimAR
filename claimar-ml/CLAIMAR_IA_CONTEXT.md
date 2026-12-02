@@ -96,7 +96,7 @@ Foto Vehículo (7 ángulos)
         ▼
 ┌───────────────────────┐
 │  DETECTOR PARTES      │  ← YOLOv8 / Detectron2 fine-tuned
-│  (Bounding boxes +    │     Clases: 8 partes + "vehiculo_completo"
+│  (Bounding boxes +    │     Clases: 9 partes del catálogo ClaimAR
 │   segmentación)       │
 └───────────┬───────────┘
             │
@@ -155,7 +155,7 @@ Foto Vehículo (7 ángulos)
 
 ---
 
-## 4. Catálogo de Partes Vehículo (8 Genéricos - MVP)
+## 4. Catálogo de Partes Vehículo (9 Genéricos - MVP)
 
 | Code | Nombre | Categoría | Modelo 3D |
 |------|--------|-----------|-----------|
@@ -206,7 +206,7 @@ Foto Vehículo (7 ángulos)
 - `accident_type` (8 categorías)
 - `vehicle_class` (auto, moto, camión ligero, bus, tractocamión)
 - `vehicle_brand`, `vehicle_model`, `vehicle_year`
-- `parts_damaged[]` (array de 8 partes posibles con severidad cada una)
+- `parts_damaged[]` (array de 9 partes posibles con severidad cada una)
 - `severidad_global` (leve/moderado/grave/perdida_total)
 - `confianza_ia` (0.0 - 1.0)
 - `fraud_flags[]` (foto_repetida, gps_sospechoso, danio_previo)
@@ -261,7 +261,7 @@ GET  /modelos/partes/{code}.glb  # Descarga modelo 3D parte
 
 | Dataset | Archivo / Fuente | Tamaño | Contenido Clave | Mapeo ClaimAR Pendiente |
 |---------|------------------|--------|-----------------|------------------------|
-| **Parts Prices** | `prices_dataset.csv` (local) | 632 rows | 5 modelos × 7 años × 3 talleres × ~20 partes | Partes dataset (boot, hood, door, fender, bumper, headlight, light) → 8 partes ClaimAR |
+| **Parts Prices** | `prices_dataset.csv` (local) | 632 rows | 5 modelos × 7 años × 3 talleres × ~20 partes | Partes dataset (boot, hood, door, fender, bumper, headlight, light) → 9 partes ClaimAR |
 | **Repair Orders** | `repair_orders.csv` (local, 18.6MB) | ~1000+ rows | process_hours, fault_type (9), fault_level (3), car_brand/model/age, technician_level, labor_fee, parts_fee, total_fee, parts_wait_hours, is_rework, satisfaction | fault_type → partes ClaimAR + severidad; process_hours → tiempo por reparación |
 | **MechanicDB** | HuggingFace `Ichlibitiche/mechanicdb-obd2-repair-sample` | 90 DTCs, 326 fixes, 449 parts | OBD-II codes → repair procedures (difficulty, parts_cost_range, labor_hours, steps), replacement_parts con URLs | DTC/fault_type → partes + operaciones + costos/tiempos referencia |
 

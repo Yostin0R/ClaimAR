@@ -168,11 +168,11 @@ class _DemoUsersCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Text(
                 'Usuarios de prueba (contraseña: ${MockRepository.demoPassword})',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
             for (final u in users)

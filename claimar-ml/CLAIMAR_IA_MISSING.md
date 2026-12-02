@@ -10,7 +10,7 @@
 | Decisión | Valor | Estado |
 |----------|-------|--------|
 | **Variable objetivo** | **D: Completa** — Severidad + Costo Estimado + Tiempo Estimado + Sugerencia Cobertura | ✅ Confirmada |
-| **Granularidad** | **Por Parte + Operación** — Desglose: repuesto, mano de obra, pintura, alineación por cada una de las 8 partes | ✅ Confirmada |
+| **Granularidad** | **Por Parte + Operación** — Desglose: repuesto, mano de obra, pintura, alineación por cada una de las 9 partes | ✅ Confirmada |
 | **Enfoque modelado** | **Híbrido Rules + ML (Two-Stage Ligero)** — Rules base determinista + XGBoost residual | ✅ **CONFIRMADO** |
 | **Datos costos/tiempos** | **3 datasets reales disponibles** — `prices_dataset.csv`, `repair_orders.csv`, MechanicDB | ✅ **DESCUBIERTOS** |
 | **Almacenamiento datasets** | Disponible, escalable | ✅ Confirmado |
@@ -28,7 +28,7 @@
 
 | Dataset | Descripción | Uso en Pipeline | Estado | Acción Requerida |
 |---------|-------------|-----------------|--------|------------------|
-| **Daños etiquetados por parte + severidad** | Imágenes con bounding boxes/segmentación de las 8 partes + etiqueta severidad (leve/moderado/grave/total) por parte | **Detector Partes (YOLO)** + **Clasificador Severidad** | ❌ No existe | 1. Etiquetar subset VehicleMex (7,712 imgs) con CVAT/LabelStudio<br>2. Complementar con Kaggle Car Damage + COCO adaptado<br>3. Generar renders Blender controlados (ver §2.3) |
+| **Daños etiquetados por parte + severidad** | Máscaras de las 9 partes y etiquetas de daño/severidad por parte | **Detector Partes (YOLO)** + **Clasificador Severidad** | 🟡 Parcial: dataset de partes localizado; no contiene daño/severidad | 1. Entrenar baseline de partes con `Car Parts Segmentation v2` y el mapeo `configs/vehicle_part_mapping.yaml`<br>2. Conseguir/etiquetar datos separados de daño y severidad<br>3. Mantener el clasificador de severidad como etapa distinta |
 | **Costos de reparación por parte + operación** | Tabla: `parte × operación (repuesto/mano_obra/pintura/alineación) → costo USD` | **Regressor Costos** (target: `estimated_repair_cost`) | 🟡 **Parcialmente cubierto** | **✅ DISPONIBLE:** `prices_dataset.csv` (precios repuestos 5 modelos × 7 años × 3 talleres × ~20 partes)<br>**✅ DISPONIBLE:** `repair_orders.csv` (parts_fee, labor_fee, total_fee por orden real)<br>**✅ DISPONIBLE:** MechanicDB (replacement_parts con costos USD, cost_metadata.json)<br>**Pendiente:** Mapear partes ClaimAR (8 genéricas) ↔ partes datasets + completar operaciones (pintura, alineación) |
 | **Tiempos de reparación por parte + operación** | Tabla: `parte × operación → horas/hombre` | **Regressor Tiempos** (target: `estimated_repair_time`) | 🟡 **Parcialmente cubierto** | **✅ DISPONIBLE:** `repair_orders.csv` (process_hours por orden real, fault_type, fault_level)<br>**✅ DISPONIBLE:** MechanicDB (diagnostic_fixes con labor_hours, difficulty_level)<br>**Pendiente:** Desagregar process_hours por parte/operación + mapear fault_type → partes ClaimAR |
 | **Pólizas + Coberturas + Exclusiones** | JSON por póliza: `covered_types[]`, `exclusions[]`, `plan` (todo_riesgo/basico), `deducible`, `limite_cobertura` | **Sugerencia Cobertura** (reglas + modelo texto) | ❌ No existe | 1. Generar datos sintéticos realistas basados en pólizas ecuatorianas típicas<br>2. 50-100 pólizas variadas para entrenar/validar |
@@ -107,7 +107,7 @@
 ## 5. Análisis: Enfoque Recomendado para Modelado Costos/Tiempos (NEW-1)
 
 ### Contexto (Actualizado 30 Nov 2026)
-- **Granularidad:** Parte × 4 Operaciones (repuesto, mano_obra, pintura, alineación) = 32 targets por caso
+- **Granularidad:** 9 partes × 4 Operaciones (repuesto, mano_obra, pintura, alineación) = 36 targets por caso
 - **Datos reales:** **✅ DISPONIBLES** — `prices_dataset.csv` (precios repuestos), `repair_orders.csv` (costos/tiempos reales), MechanicDB (procedimientos estandarizados)
 - **Datos sintéticos:** Generables con reglas + ruido para complementar gaps
 - **Restricción:** Semana 8-10 para modelo funcional
@@ -195,8 +195,8 @@
 | Brecha | Métrica Cierre | Target Semana 10 |
 |--------|----------------|------------------|
 | Daños etiquetados | Imágenes con labels parte+severidad | ≥ 5,000 (train) + 1,000 (val) + 500 (test) |
-| Costos referencia | Cobertura 8 partes × 4 ops × 10 marcas | ≥ 320 entradas base |
-| Tiempos referencia | Cobertura 8 partes × 4 ops | ≥ 32 entradas base |
+| Costos referencia | Cobertura 9 partes × 4 ops × 10 marcas | ≥ 360 entradas base |
+| Tiempos referencia | Cobertura 9 partes × 4 ops | ≥ 36 entradas base |
 | Pólizas sintéticas | Pólizas variadas con coberturas/exclusiones | ≥ 50 pólizas |
 | Modelo costos (Stage 1) | MAE vs datos sintéticos test | < 15% error relativo |
 | Modelo costos (Stage 2) | MAE residual vs test | < 10% error residual |

@@ -373,7 +373,7 @@ CREATE INDEX idx_damages_case ON damages(case_id);
 CREATE INDEX idx_audit_case ON audit_logs(case_id);
 ```
 
-### 4.2 Catálogo de Partes Vehículo (8 Genéricos)
+### 4.2 Catálogo de Partes Vehículo (9 Genéricos)
 
 | Code | Nombre | Categoría | Modelo 3D |
 |------|--------|-----------|-----------|
@@ -414,7 +414,7 @@ Foto Vehículo (7 ángulos)
         ▼
 ┌───────────────────────┐
 │  DETECTOR PARTES      │  ← YOLOv8 / Detectron2 fine-tuned
-│  (Bounding boxes +    │     Clases: 8 partes + "vehiculo_completo"
+│  (Bounding boxes +    │     Clases: 9 partes del catálogo ClaimAR
 │   segmentación)       │
 └───────────┬───────────┘
             │

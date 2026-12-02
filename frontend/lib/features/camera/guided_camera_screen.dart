@@ -86,33 +86,41 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
   @override
   Widget build(BuildContext context) {
     final a = widget.angle;
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: scheme.surface,
       body: Stack(
         fit: StackFit.expand,
         children: [
           // "Vista previa" simulada
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFF37474F),
-                  Color(0xFF263238),
-                  Color(0xFF455A64),
+                  scheme.surfaceContainerHigh,
+                  scheme.surface,
+                  scheme.surfaceContainerHighest,
                 ],
               ),
             ),
           ),
-          CustomPaint(painter: _SilhouettePainter(_ready)),
+          CustomPaint(
+            painter: _SilhouettePainter(
+              _ready,
+              scheme.tertiary,
+              scheme.onSurface,
+            ),
+          ),
           SafeArea(
             child: Column(
               children: [
                 Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white),
+                      icon: Icon(Icons.close, color: scheme.onSurface),
                       onPressed: () => Navigator.pop(context),
                     ),
                     Expanded(
@@ -120,17 +128,15 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
                         children: [
                           Text(
                             a.label,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
+                            style: text.titleMedium?.copyWith(
+                              color: scheme.onSurface,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
                             a.description,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
+                            style: text.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -139,7 +145,7 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
                     IconButton(
                       icon: Icon(
                         _flashOn ? Icons.flash_on : Icons.flash_off,
-                        color: Colors.white,
+                        color: scheme.onSurface,
                       ),
                       onPressed: () => setState(() => _flashOn = !_flashOn),
                     ),
@@ -159,7 +165,7 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
                   _ready
                       ? 'Encuadra el vehículo dentro de la silueta'
                       : 'Validando sensores…',
-                  style: const TextStyle(color: Colors.white),
+                  style: text.bodyMedium?.copyWith(color: scheme.onSurface),
                 ),
                 const SizedBox(height: 20),
                 Padding(
@@ -180,13 +186,18 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
                           height: 78,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 4),
+                            border: Border.all(
+                              color: scheme.onSurface,
+                              width: 4,
+                            ),
                           ),
                           padding: const EdgeInsets.all(5),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: _ready ? Colors.white : Colors.white24,
+                              color: _ready
+                                  ? scheme.onSurface
+                                  : scheme.onSurface.withValues(alpha: 0.24),
                             ),
                           ),
                         ),
@@ -202,7 +213,7 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
             child: AnimatedOpacity(
               opacity: _flash ? 1 : 0,
               duration: const Duration(milliseconds: 120),
-              child: const ColoredBox(color: Colors.white),
+              child: ColoredBox(color: scheme.surface),
             ),
           ),
         ],
@@ -210,36 +221,42 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen> {
     );
   }
 
-  Widget _check(String label, bool ok) => Chip(
-    visualDensity: VisualDensity.compact,
-    backgroundColor: Colors.black54,
-    side: BorderSide.none,
-    avatar: ok
-        ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 18)
-        : const SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.white,
+  Widget _check(String label, bool ok) {
+    final scheme = Theme.of(context).colorScheme;
+    return Chip(
+      visualDensity: VisualDensity.compact,
+      backgroundColor: scheme.inverseSurface,
+      side: BorderSide.none,
+      avatar: ok
+          ? Icon(Icons.check_circle, color: scheme.tertiary, size: 18)
+          : SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: scheme.onInverseSurface,
+              ),
             ),
-          ),
-    label: Text(
-      label,
-      style: const TextStyle(color: Colors.white, fontSize: 12),
-    ),
-  );
+      label: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: scheme.onInverseSurface),
+      ),
+    );
+  }
 }
 
 /// Silueta lateral de un auto como guía de encuadre.
 class _SilhouettePainter extends CustomPainter {
-  _SilhouettePainter(this.ready);
+  _SilhouettePainter(this.ready, this.readyColor, this.defaultColor);
 
   final bool ready;
+  final Color readyColor;
+  final Color defaultColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final color = ready ? Colors.greenAccent : Colors.white70;
+    final color = ready ? readyColor : defaultColor;
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

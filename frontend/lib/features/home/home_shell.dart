@@ -31,6 +31,7 @@ class _Tab {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   final _repo = MockRepository.instance;
+  final _pagesKey = GlobalKey();
 
   late final List<_Tab> _tabs = [
     if (_repo.currentUser?.role == UserRole.inspector)
@@ -66,26 +67,58 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    // MediaQuery mide el ancho disponible; 600 dp separa navegación compacta
+    // de navegación lateral sin inferir el tipo de dispositivo.
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    final pages = IndexedStack(
+      key: _pagesKey,
+      index: _index,
+      children: [for (final t in _tabs) t.page],
+    );
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [for (final t in _tabs) t.page],
-      ),
-      bottomNavigationBar: ListenableBuilder(
-        listenable: _repo,
-        builder: (context, _) => NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            for (final t in _tabs)
-              NavigationDestination(
-                icon: _badged(t, Icon(t.icon)),
-                selectedIcon: Icon(t.selectedIcon),
-                label: t.label,
+      body: SafeArea(
+        child: compact
+            ? pages
+            : Row(
+                children: [
+                  ListenableBuilder(
+                    listenable: _repo,
+                    builder: (context, _) => NavigationRail(
+                      selectedIndex: _index,
+                      onDestinationSelected: (i) => setState(() => _index = i),
+                      labelType: NavigationRailLabelType.all,
+                      destinations: [
+                        for (final t in _tabs)
+                          NavigationRailDestination(
+                            icon: _badged(t, Icon(t.icon)),
+                            selectedIcon: Icon(t.selectedIcon),
+                            label: Text(t.label),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(child: pages),
+                ],
               ),
-          ],
-        ),
       ),
+      bottomNavigationBar: compact
+          ? ListenableBuilder(
+              listenable: _repo,
+              builder: (context, _) => NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: (i) => setState(() => _index = i),
+                destinations: [
+                  for (final t in _tabs)
+                    NavigationDestination(
+                      icon: _badged(t, Icon(t.icon)),
+                      selectedIcon: Icon(t.selectedIcon),
+                      label: t.label,
+                    ),
+                ],
+              ),
+            )
+          : null,
     );
   }
 
