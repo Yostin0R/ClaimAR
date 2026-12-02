@@ -397,9 +397,10 @@ class _Gallery extends StatelessWidget {
               child: Text(
                 '${angle.label}\n'
                 '${formatDateTime(photo.timestamp)} · '
-                'GPS ${formatCoords(photo.latitude, photo.longitude)} '
-                '(±${photo.accuracy.round()} m)\n'
-                'Origen: ${photo.fromGallery ? 'galería (revisar metadatos)' : 'cámara'}',
+                '${formatCoords(photo.latitude, photo.longitude)} · '
+                '${photo.resumenUbicacion}\n'
+                'Origen: ${photo.fromGallery ? 'galería (revisar metadatos)' : 'cámara'}'
+                '${photo.avisosCalidad.isEmpty ? '' : '\nAviso de calidad: ${photo.avisosCalidad.join(', ')}'}',
                 style: const TextStyle(color: ColoresVisor.texto),
               ),
             ),

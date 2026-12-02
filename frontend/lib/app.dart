@@ -78,7 +78,13 @@ Route<dynamic> generarRuta(RouteSettings settings) {
         builder: (_) => CarScanScreen(args: args),
       );
     case Routes.camara:
-      if (args is! PhotoAngle) {
+      // Acepta CapturaArgs (registro) o solo el ángulo (guía 3D).
+      final captura = switch (args) {
+        CapturaArgs a => a,
+        PhotoAngle a => CapturaArgs(angulo: a),
+        _ => null,
+      };
+      if (captura == null) {
         return MaterialPageRoute<CasePhoto>(
           settings: settings,
           fullscreenDialog: true,
@@ -90,7 +96,7 @@ Route<dynamic> generarRuta(RouteSettings settings) {
       return MaterialPageRoute<CasePhoto>(
         settings: settings,
         fullscreenDialog: true,
-        builder: (_) => GuidedCameraScreen(angle: args),
+        builder: (_) => GuidedCameraScreen(args: captura),
       );
   }
   return MaterialPageRoute(

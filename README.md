@@ -116,6 +116,27 @@ Para los casos que sí requieren visita (o los que la aseguradora asigna directa
 
 Especificación técnica completa: [`CLAIMAR_PROJECT_SPEC.md`](CLAIMAR_PROJECT_SPEC.md).
 
+## Captura real guiada de fotos
+
+- **Cámara real** con vista previa en vivo (paquete `camera`): usa la cámara trasera del teléfono
+  en Android y la de la laptop en web (`flutter run -d chrome`).
+- **Guía por paso:** sobre la cámara se dibuja una silueta según la foto pedida (costado, frente o
+  parte trasera, daño de cerca, placa o vista panorámica), con una instrucción corta y la lista de
+  fotos obligatorias que se va marcando. Desde la cámara también se puede abrir la guía 3D.
+- **Control de calidad** antes de aceptar la foto (`features/camera/calidad_foto.dart`): mide
+  la luz (si está muy oscura o muy clara) y la nitidez (varianza del laplaciano, para detectar si
+  está borrosa). Si no pasa, se pide repetirla. La persona puede usarla igual, y el perito verá
+  el aviso.
+- **Datos de respaldo:** con cada foto se guardan la hora, la posición GPS del teléfono (paquete
+  `geolocator`) y el paso al que corresponde. Si no hay GPS, se usa la ubicación del reporte y se
+  indica en la foto.
+- **Cola sin conexión:** las fotos quedan en cola hasta tener señal. La pantalla
+  **Sincronización** muestra cada foto pendiente, y al volver la conexión se suben solas.
+  Por ahora la subida es simulada (aún no hay backend) y la cola vive en memoria.
+
+Permisos de Android: `CAMERA`, `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` (en
+`android/app/src/main/AndroidManifest.xml`).
+
 ## Cómo ejecutar el frontend
 
 Requisitos: Flutter 3.47 o superior y un emulador Android (o Chrome para una vista rápida).

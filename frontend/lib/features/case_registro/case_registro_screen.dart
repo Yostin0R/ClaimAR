@@ -7,7 +7,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/data/mock_repository.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/accident_map.dart';
-import '../camera/car_scan_screen.dart';
+import '../camera/guided_camera_screen.dart';
 
 /// Registro de siniestro: asistente de 4 pasos
 /// (vehículo → siniestro + GPS → 7 ángulos guiados → revisión).
@@ -108,13 +108,14 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
   }
 
   Future<void> _capture(PhotoAngle angle) async {
+    // Cámara real guiada. La guía 3D sigue disponible desde la cámara.
     final photo = await Navigator.of(context).pushNamed<CasePhoto>(
-      Routes.guiaCarro,
-      arguments: CarScanArgs(
-        angle: angle,
-        latitude: _lat ?? -3.99313,
-        longitude: _lng ?? -79.20422,
-        accuracy: _accuracy ?? 8,
+      Routes.camara,
+      arguments: CapturaArgs(
+        angulo: angle,
+        tomadas: _photos.keys.toSet(),
+        latitudRespaldo: _lat,
+        longitudRespaldo: _lng,
       ),
     );
     if (photo != null) setState(() => _photos[angle] = photo);
@@ -529,7 +530,8 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
               _photos[a] == null
                   ? a.description
                   : '${_photos[a]!.fromGallery ? 'Galería' : 'Cámara'} · '
-                        '${formatTime(_photos[a]!.timestamp)} · GPS ±${_photos[a]!.accuracy.round()} m',
+                        '${formatTime(_photos[a]!.timestamp)} · ${_photos[a]!.resumenUbicacion}'
+                        '${_photos[a]!.avisosCalidad.isEmpty ? '' : ' · ⚠ ${_photos[a]!.avisosCalidad.join(', ')}'}',
             ),
             trailing: IconButton(
               icon: Icon(

@@ -117,6 +117,8 @@ class CasePhoto {
     this.fromGallery = false,
     this.synced = false,
     this.image,
+    this.gpsDelTelefono = false,
+    this.avisosCalidad = const [],
   });
 
   final PhotoAngle angle;
@@ -127,8 +129,21 @@ class CasePhoto {
   final bool fromGallery;
   bool synced;
 
-  /// PNG de la captura. Nulo en las fotos de demo y en las de galería.
+  /// JPEG o PNG de la captura. Nulo en las fotos de demo.
   final Uint8List? image;
+
+  /// true si latitud/longitud vienen del GPS del teléfono al tomar la foto;
+  /// false si se usó la ubicación declarada del siniestro (sin señal).
+  final bool gpsDelTelefono;
+
+  /// Problemas de calidad que la persona decidió aceptar ("usar igual").
+  /// El perito los ve como aviso.
+  final List<String> avisosCalidad;
+
+  /// Texto corto del origen de la ubicación (las fotos de demo traen GPS).
+  String get resumenUbicacion => gpsDelTelefono || image == null
+      ? 'GPS ±${accuracy.round()} m'
+      : 'Ubicación del reporte (sin GPS)';
 }
 
 class ClaimCase {

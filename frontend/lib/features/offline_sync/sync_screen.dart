@@ -14,10 +14,8 @@ class SyncScreen extends StatefulWidget {
 
 class _SyncScreenState extends State<SyncScreen> {
   final _repo = MockRepository.instance;
-  bool _syncing = false;
 
   Future<void> _sync() async {
-    setState(() => _syncing = true);
     try {
       final n = await _repo.syncAll();
       if (!mounted) return;
@@ -32,8 +30,6 @@ class _SyncScreenState extends State<SyncScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(e.message)));
-    } finally {
-      if (mounted) setState(() => _syncing = false);
     }
   }
 
@@ -47,6 +43,8 @@ class _SyncScreenState extends State<SyncScreen> {
           builder: (context, _) {
             final pending = _repo.pendingSync;
             final offline = _repo.offlineMode;
+            final syncing = _repo.sincronizando;
+            final cola = _repo.colaFotos;
             final photos = pending.fold<int>(
               0,
               (s, c) => s + c.photos.where((p) => !p.synced).length,
@@ -99,7 +97,8 @@ class _SyncScreenState extends State<SyncScreen> {
                 SwitchListTile(
                   title: const Text('Simular modo sin conexión'),
                   subtitle: const Text(
-                    'Los casos se guardan en el equipo igualmente',
+                    'Las fotos se guardan en el equipo y se suben solas al '
+                    'volver la conexión',
                   ),
                   value: offline,
                   onChanged: _repo.setOfflineMode,
@@ -121,8 +120,8 @@ class _SyncScreenState extends State<SyncScreen> {
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  onPressed: _syncing ? null : _sync,
-                  icon: _syncing
+                  onPressed: syncing ? null : _sync,
+                  icon: syncing
                       ? const SizedBox(
                           width: 18,
                           height: 18,
@@ -130,27 +129,64 @@ class _SyncScreenState extends State<SyncScreen> {
                         )
                       : const Icon(Icons.sync),
                   label: Text(
-                    _syncing ? 'Sincronizando…' : 'Sincronizar ahora',
+                    syncing ? 'Subiendo fotos…' : 'Sincronizar ahora',
                   ),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (pending.isNotEmpty)
-                  Text(
-                    'Cola de envío',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                for (final c in pending)
-                  ListTile(
-                    leading: Icon(
-                      Icons.cloud_upload_outlined,
-                      color: context.estados.aviso,
+                if (syncing) ...[
+                  const SizedBox(height: 12),
+                  const LinearProgressIndicator(),
+                ],
+                if (cola.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
+                    child: Text(
+                      'Fotos en cola (${cola.length})',
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    title: Text('${c.caseNumber} · ${c.vehicle.plate}'),
+                  ),
+                for (final (i, (caso, foto)) in cola.indexed)
+                  ListTile(
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: foto.image != null
+                            ? Image.memory(foto.image!, fit: BoxFit.cover)
+                            : ColoredBox(
+                                color: context.colores.surfaceContainerHigh,
+                                child: Icon(
+                                  foto.angle.icon,
+                                  color: context.colores.onSurfaceVariant,
+                                ),
+                              ),
+                      ),
+                    ),
+                    title: Text('${caso.caseNumber} · ${foto.angle.label}'),
                     subtitle: Text(
-                      '${c.photos.where((p) => !p.synced).length} fotos · ${c.status.label}',
+                      '${formatTime(foto.timestamp)} · ${foto.resumenUbicacion}',
+                    ),
+                    trailing: syncing && i == 0
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            offline
+                                ? Icons.cloud_off
+                                : Icons.cloud_upload_outlined,
+                            color: context.estados.aviso,
+                          ),
+                  ),
+                if (cola.isEmpty && pending.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'No hay nada pendiente: todo está en el servidor.',
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
               ],

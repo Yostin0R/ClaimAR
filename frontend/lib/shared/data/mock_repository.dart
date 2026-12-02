@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -174,6 +175,8 @@ class MockRepository extends ChangeNotifier {
     );
     cases.insert(0, c);
     notifyListeners();
+    // Con señal, las fotos empiezan a subir solas; sin señal quedan en cola.
+    unawaited(sincronizarSiHayConexion());
     return c;
   }
 
@@ -317,43 +320,85 @@ class MockRepository extends ChangeNotifier {
 
   List<ClaimCase> get pendingSync => cases.where((c) => !c.synced).toList();
 
+  /// Cola de subida: fotos guardadas en el equipo que aún no llegan al
+  /// servidor, en orden de captura.
+  List<(ClaimCase, CasePhoto)> get colaFotos => [
+    for (final c in cases)
+      for (final p in c.photos)
+        if (!p.synced) (c, p),
+  ];
+
+  /// true mientras se suben fotos (la pantalla Sincronización muestra el
+  /// avance foto por foto).
+  bool sincronizando = false;
+
+  /// Al recuperar la conexión se sube sola la cola pendiente.
   void setOfflineMode(bool value) {
+    final volvio = offlineMode && !value;
     offlineMode = value;
     notifyListeners();
+    if (volvio) unawaited(sincronizarSiHayConexion());
   }
 
-  /// Devuelve la cantidad de casos sincronizados. Lanza error sin conexión.
+  /// Intenta subir lo pendiente sin molestar si no hay señal. Se llama al
+  /// guardar un caso y al volver la conexión.
+  Future<void> sincronizarSiHayConexion() async {
+    if (offlineMode || sincronizando || pendingSync.isEmpty) return;
+    try {
+      await syncAll();
+    } on StateError {
+      // Se perdió la señal a mitad de camino: lo pendiente sigue en cola.
+    }
+  }
+
+  /// Sube la cola foto por foto y luego marca los casos. Devuelve la
+  /// cantidad de casos sincronizados. Lanza [StateError] sin conexión; lo
+  /// que ya se subió queda marcado y el resto espera en la cola.
   Future<int> syncAll() async {
     if (offlineMode) {
       throw StateError(
         'Sin conexión. Los datos siguen guardados en el equipo.',
       );
     }
-    final pending = pendingSync;
-    await Future<void>.delayed(
-      Duration(milliseconds: 800 + 400 * pending.length),
-    );
-    for (final c in pending) {
-      c.synced = true;
-      for (final p in c.photos) {
-        p.synced = true;
-      }
-    }
-    lastSync = DateTime.now();
-    if (pending.isNotEmpty) {
-      notifications.insert(
-        0,
-        AppNotification(
-          id: 'n${DateTime.now().microsecondsSinceEpoch}',
-          title: 'Sincronización completada',
-          body: '${pending.length} caso(s) enviados al servidor.',
-          date: DateTime.now(),
-          kind: NotificationKind.syncCompleta,
-        ),
-      );
-    }
+    if (sincronizando) return 0;
+    sincronizando = true;
     notifyListeners();
-    return pending.length;
+    try {
+      // Subida simulada: aún no hay backend. Cada foto tarda un poco y se
+      // detiene si se pierde la conexión.
+      for (final (_, foto) in colaFotos) {
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        if (offlineMode) {
+          throw StateError(
+            'Se perdió la conexión. Lo que falta se subirá al volver.',
+          );
+        }
+        foto.synced = true;
+        notifyListeners();
+      }
+      final pending = pendingSync;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      for (final c in pending) {
+        c.synced = true;
+      }
+      lastSync = DateTime.now();
+      if (pending.isNotEmpty) {
+        notifications.insert(
+          0,
+          AppNotification(
+            id: 'n${DateTime.now().microsecondsSinceEpoch}',
+            title: 'Sincronización completada',
+            body: '${pending.length} caso(s) enviados al servidor.',
+            date: DateTime.now(),
+            kind: NotificationKind.syncCompleta,
+          ),
+        );
+      }
+      return pending.length;
+    } finally {
+      sincronizando = false;
+      notifyListeners();
+    }
   }
 
   // --------------------------------------------------------- Notificaciones

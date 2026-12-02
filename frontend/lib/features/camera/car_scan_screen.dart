@@ -12,6 +12,7 @@ import '../../app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/models/models.dart';
+import 'guided_camera_screen.dart';
 
 /// Argumentos de la guía: ángulo pedido y ubicación del siniestro, para que la
 /// foto quede sellada con las coordenadas reales del caso.
@@ -258,8 +259,14 @@ class _CarScanScreenState extends State<CarScanScreen>
   }
 
   Future<void> _openCamera() async {
-    final photo = await Navigator.of(context)
-        .pushNamed<CasePhoto>(Routes.camara, arguments: widget.args.angle);
+    final photo = await Navigator.of(context).pushNamed<CasePhoto>(
+      Routes.camara,
+      arguments: CapturaArgs(
+        angulo: widget.args.angle,
+        latitudRespaldo: widget.args.latitude,
+        longitudRespaldo: widget.args.longitude,
+      ),
+    );
     if (!mounted || photo == null) return;
     Navigator.of(context).pop(photo);
   }
