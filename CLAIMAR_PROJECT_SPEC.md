@@ -8,6 +8,36 @@
 
 ---
 
+## 🔗 Navegación Rápida (Bidireccional)
+
+| Documento | Enlace Local | Descripción |
+|-----------|--------------|-------------|
+| 📊 **Diagrama Interactivo (HTML)** | **[claimar-diagrama.html](./claimar-diagrama.html)** | Arquitectura visual, flujos, preguntas ❓ clickeables, zoom/pan, export SVG/PNG |
+| 📋 **Esta Especificación (MD)** | `CLAIMAR_PROJECT_SPEC.md` (este archivo) | Requerimientos completos, modelo datos, IA, AR, cronograma, **15 checklists de decisiones** |
+
+> **💡 Cómo usar offline (sin GitHub):**
+> 1. Abre `claimar-diagrama.html` en tu navegador (**doble click** → se abre en Chrome/Edge/Firefox)
+> 2. Click en nodos **amarillos ❓** → ver pregunta detallada
+> 3. Botón **"📋 Ver Especificación Completa (MD)"** en el HTML → abre este documento
+> 4. Enlaces en este MD → abren el HTML
+> 5. **Ambos archivos en la misma carpeta** → rutas relativas funcionan con `file://`
+
+---
+
+### ⚡ Acceso Directo (Terminal)
+```bash
+# Linux
+xdg-open claimar-diagrama.html
+
+# macOS
+open claimar-diagrama.html
+
+# Windows
+start claimar-diagrama.html
+```
+
+---
+
 ## 📋 Índice
 
 1. [Resumen Ejecutivo](#1-resumen-ejecutivo)
@@ -16,7 +46,7 @@
 4. [Modelo de Datos](#4-modelo-de-datos)
 5. [Inteligencia Artificial](#5-inteligencia-artificial)
 6. [Realidad Aumentada](#6-realidad-aumentada)
-7. [App Móvil (Asegurado + Inspector)](#7-app-móvil-asegurado--inspector)
+7. [App Móvil (Inspector)](#7-app-móvil-inspector)
 8. [Web Dashboard (Informe Público)](#8-web-dashboard-informe-público)
 9. [Panel Ajustador/Supervisor](#9-panel-ajustadorsupervisor)
 10. [Compartir: WhatsApp / Telegram](#10-compartir-whatsapp--telegram)
@@ -31,24 +61,10 @@
 
 ## 1. Resumen Ejecutivo
 
-**ClaimAR** es una aplicación móvil para agilizar los reclamos de siniestros **vehiculares** (autos, motos, camiones ligeros). El enfoque principal es la **autoinspección del asegurado**: el propio asegurado llena el formulario y toma las fotos guiadas antes de que llegue el inspector; la **IA** estima la severidad y **sugiere** si el siniestro parece estar cubierto por su póliza; y el **inspector** revisa el reclamo, **confirma o rectifica** a la IA y va al lugar solo cuando es necesario.
-
-**Fases del producto:**
-
-| Fase | Enfoque | Actores |
-|------|---------|---------|
-| **Fase 1 (principal)** | Autoinspección del asegurado → análisis IA (severidad + sugerencia de cobertura) → revisión del inspector (confirma / rectifica / programa visita) | Asegurado, IA, Inspector |
-| **Fase 2** | Inspección en campo: el inspector registra o completa el caso en el lugar (cámara guiada, AR, informe, compartir, offline) | Inspector, Ajustador |
-
-> La IA **nunca aprueba ni rechaza** un reclamo: entrega una sugerencia explicada y la decisión es siempre del inspector/ajustador.
-
-Reemplaza el flujo actual (el asegurado espera, el inspector hace todo con WhatsApp + papel + transcripción manual) por:
+**ClaimAR** es una aplicación móvil para inspectores de siniestros **vehiculares** (autos, motos, camiones ligeros) que reemplaza el flujo actual (WhatsApp + papel + transcripción manual) por:
 
 | Antes | Ahora (ClaimAR) |
 |-------|-----------------|
-| El asegurado espera al inspector | El **asegurado reporta** al momento: formulario + fotos + GPS |
-| El inspector siempre se desplaza | El inspector **revisa remotamente** y visita solo si hace falta |
-| Nadie sabe si aplica la póliza hasta la inspección | La IA **sugiere cobertura** con su motivo, el inspector valida |
 | Fotos por WhatsApp sin metadatos | **7 ángulos guiados** con GPS + EXIF + timestamp verificado |
 | Formulario papel + transcripción | **Formulario digital** offline-first (SQLite) |
 | Ajustador revisa material disperso | **Informe visual** (fotos, mapa, severidad IA, AR partes) |
@@ -76,12 +92,9 @@ Reemplaza el flujo actual (el asegurado espera, el inspector hace todo con Whats
 
 | Módulo | Descripción | Estado |
 |--------|-------------|--------|
-| **Auth** | Login JWT, roles (Asegurado, Inspector, Ajustador, Supervisor, Admin) | 📋 Pendiente |
-| **Autoinspección Asegurado** *(Fase 1)* | El asegurado elige póliza/vehículo, llena el formulario y toma los 7 ángulos guiados + GPS; sigue el estado de su reclamo | 🟡 Pantallas (mock) |
-| **Sugerencia de Cobertura IA** *(Fase 1)* | Probablemente cubierto / Probablemente no cubierto / Requiere revisión + motivo (tipo de siniestro vs coberturas y exclusiones de la póliza, coherencia relato–fotos, alertas) | 🟡 Pantallas (mock) |
-| **Revisión del Inspector** *(Fase 1)* | Bandeja de reclamos por prioridad; confirmar o rectificar severidad y cobertura; programar visita presencial si hace falta | 🟡 Pantallas (mock) |
+| **Auth** | Login JWT, roles (Inspector, Ajustador, Supervisor, Admin) | 📋 Pendiente |
 | **Lista Casos** | Casos asignados al inspector + notificaciones push | 📋 Pendiente |
-| **Registro Siniestro** *(Fase 2, en campo)* | 7 ángulos fotográficos guiados + GPS + formulario | 📋 Pendiente |
+| **Registro Siniestro** | 7 ángulos fotográficos guiados + GPS + formulario | 📋 Pendiente |
 | **Cámara + Galería** | Captura nativa + picker galería + validación ángulos | 📋 Pendiente |
 | **Offline-First** | SQLite local + cola sync diferida + WorkManager | 📋 Pendiente |
 | **IA Severidad** | Clasificación 4 clases (Leve/Moderado/Grave/Total) + confianza | 📋 Pendiente |
@@ -95,7 +108,7 @@ Reemplaza el flujo actual (el asegurado espera, el inspector hace todo con Whats
 
 ### 2.3 Fuera de Alcance (Este Semestre)
 
-- ❌ Aprobar/rechazar reclamos automáticamente (la IA solo **sugiere** cobertura; decide el inspector/ajustador)
+- ❌ Aprobar/rechazar reclamos automáticamente
 - ❌ Calcular indemnización exacta ni costos de reparación
 - ❌ Integración con sistemas reales de aseguradoras
 - ❌ Detección de fraude con certeza absoluta (solo alertas)
@@ -234,7 +247,7 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(255),
-    role VARCHAR(50) NOT NULL CHECK (role IN ('asegurado','inspector','ajustador','supervisor','admin')),
+    role VARCHAR(50) NOT NULL CHECK (role IN ('inspector','ajustador','supervisor','admin')),
     phone VARCHAR(20),
     fcm_token VARCHAR(512),
     is_active BOOLEAN DEFAULT true,
@@ -257,38 +270,14 @@ CREATE TABLE vehicles (
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Pólizas (coberturas para la sugerencia IA)
-CREATE TABLE policies (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    policy_number VARCHAR(100) UNIQUE NOT NULL,
-    holder_id UUID REFERENCES users(id),        -- Asegurado
-    vehicle_id UUID REFERENCES vehicles(id),
-    plan VARCHAR(50),                           -- 'todo_riesgo', 'basico', ...
-    covered_types JSONB DEFAULT '[]',           -- ["choque","robo",...] (accident_type)
-    exclusions JSONB DEFAULT '[]',
-    valid_from DATE,
-    valid_to DATE
-);
-
 -- Casos / Siniestros
 CREATE TABLE cases (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     case_number VARCHAR(50) UNIQUE NOT NULL, -- Ej: SIN-2026-001234
     vehicle_id UUID REFERENCES vehicles(id),
-    policy_id UUID REFERENCES policies(id),
-    origin VARCHAR(20) DEFAULT 'autoinspeccion' CHECK (origin IN ('autoinspeccion','campo')),
-    reported_by UUID REFERENCES users(id),   -- Asegurado (Fase 1) o inspector (Fase 2)
     inspector_id UUID REFERENCES users(id),
     adjuster_id UUID REFERENCES users(id),
-    status VARCHAR(30) DEFAULT 'pendiente_revision' CHECK (status IN ('asignado','en_progreso','pendiente_revision','visita_programada','revisado','cerrado','cancelado')),
-    coverage_ia VARCHAR(30) CHECK (coverage_ia IN ('probablemente_cubierto','probablemente_no_cubierto','requiere_revision')),
-    coverage_reason TEXT,                    -- Explicación de la sugerencia IA
-    review_decision VARCHAR(20) CHECK (review_decision IN ('confirmado','rectificado')),
-    severity_inspector VARCHAR(20),          -- Severidad tras revisión del inspector
-    coverage_inspector VARCHAR(30),          -- Cobertura tras revisión del inspector
-    review_notes TEXT,
-    requires_visit BOOLEAN DEFAULT false,
-    reviewed_at TIMESTAMPTZ,
+    status VARCHAR(30) DEFAULT 'asignado' CHECK (status IN ('asignado','en_progreso','pendiente_revision','revisado','cerrado','cancelado')),
     accident_type VARCHAR(50) CHECK (accident_type IN ('choque','colision_objeto','vuelco','atropello','caida_objetos','incendio','robo','fenomeno_natural')),
     latitude DOUBLE PRECISION,
     longitude DOUBLE PRECISION,
@@ -373,7 +362,7 @@ CREATE INDEX idx_damages_case ON damages(case_id);
 CREATE INDEX idx_audit_case ON audit_logs(case_id);
 ```
 
-### 4.2 Catálogo de Partes Vehículo (9 Genéricos)
+### 4.2 Catálogo de Partes Vehículo (8 Genéricos)
 
 | Code | Nombre | Categoría | Modelo 3D |
 |------|--------|-----------|-----------|
@@ -414,7 +403,7 @@ Foto Vehículo (7 ángulos)
         ▼
 ┌───────────────────────┐
 │  DETECTOR PARTES      │  ← YOLOv8 / Detectron2 fine-tuned
-│  (Bounding boxes +    │     Clases: 9 partes del catálogo ClaimAR
+│  (Bounding boxes +    │     Clases: 8 partes + "vehiculo_completo"
 │   segmentación)       │
 └───────────┬───────────┘
             │
@@ -438,20 +427,8 @@ Foto Vehículo (7 ángulos)
 │  - Hash duplicados    │  ← Perceptual hash (pHash) + FAISS index
 │  - GPS vs parte       │  ← Geocoding inverso + validación lógica
 │  - Daños previos BD   │  ← Historial vehicle_id + partes
-└───────────┬───────────┘
-            │
-            ▼
-┌───────────────────────┐
-│  SUGERENCIA COBERTURA │  ← Reglas de póliza + modelo de texto (relato)
-│  (Fase 1)             │     Input: accident_type, covered_types, exclusions,
-│                       │            relato vs partes detectadas, alertas
-│                       │     Output: probablemente_cubierto |
-│                       │             probablemente_no_cubierto |
-│                       │             requiere_revision + motivo
 └───────────────────────┘
 ```
-
-**Regla de oro:** la sugerencia de cobertura es orientativa. Siempre queda en estado `pendiente_revision` hasta que el inspector la **confirma** o la **rectifica**; si hay alertas de fraude o baja confianza, la sugerencia es `requiere_revision`.
 
 ### 5.2 Métricas Objetivo (Semana 16)
 
@@ -574,7 +551,7 @@ ARSession → Detecta plano horizontal (suelo)
 
 ---
 
-## 7. App Móvil (Asegurado + Inspector) — Flutter Android
+## 7. App Móvil (Inspector) — Flutter Android
 
 ### 7.1 Estructura de Carpetas
 
@@ -610,11 +587,6 @@ lib/
 | Pantalla | Descripción | Widgets Clave |
 |----------|-------------|---------------|
 | **Login** | Email/password + biometric opcional | `Form`, `TextFormField`, `LocalAuth` |
-| **Mis Reclamos** *(Asegurado)* | Reclamos propios con estado, severidad y sugerencia de cobertura | `ListView.builder`, badges |
-| **Reportar Siniestro** *(Asegurado)* | Stepper: póliza/vehículo → siniestro + GPS + relato → 7 fotos → revisión | `Stepper`, `DropdownButtonFormField` |
-| **Resultado Preliminar** *(Asegurado)* | Severidad IA + sugerencia de cobertura marcadas como preliminares | `SeverityGauge`, `CoverageCard` |
-| **Bandeja de Revisión** *(Inspector)* | Reclamos de autoinspección pendientes, ordenados por severidad y alertas | `ListView`, filtros |
-| **Revisar Reclamo** *(Inspector)* | Confirmar o rectificar severidad y cobertura, nota, requiere visita | `SegmentedButton`, `Form` |
 | **Lista Casos** | Tarjetas: placa, tipo, fecha, estado, severidad IA badge | `ListView.builder`, `Dismissible` (sync), `Hero` |
 | **Registro Siniestro** | Stepper 7 pasos (cámara guiada) + GPS auto + formulario | `Stepper`, `CameraPreview`, `GoogleMap`, `Form` |
 | **Cámara Guiada** | Overlay silueta vehículo + ángulo actual + validación EXIF | `CustomPainter`, `CameraController`, `Exif` |
@@ -1123,15 +1095,6 @@ jobs:
 | Informe técnico (50+ páginas) + Defensa | Todos |
 
 **Criterios éxito (demo vivo):**
-
-*Fase 1 — autoinspección:*
-1. ✅ Asegurado inicia sesión y reporta el siniestro (póliza, GPS, relato, 7 fotos)
-2. ✅ IA muestra resultado preliminar: severidad + sugerencia de cobertura con motivo
-3. ✅ Inspector recibe el reclamo en su bandeja y confirma o rectifica a la IA
-4. ✅ Si hace falta, programa visita presencial (pasa a Fase 2)
-5. ✅ Asegurado recibe notificación con el estado
-
-*Fase 2 — inspección en campo:*
 1. ✅ Inspector inicia sesión
 2. ✅ Recibe push "Caso asignado"
 3. ✅ Llega a ubicación → GPS automático
@@ -1157,7 +1120,6 @@ jobs:
 - [ ] **Solo enlace copiar/pegar** (sin botones WA/TG)
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q2: Modelos 3D para AR (Partes Vehículo)
@@ -1167,7 +1129,6 @@ jobs:
 - [ ] **Fotogrametría desde fotos inspector** (experimental, no viable MVP)
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q3: IA On-Device vs Server-Side
@@ -1177,7 +1138,6 @@ jobs:
 - [ ] **ML Kit solo** (clasificación imagen genérica) — No detecta partes específicas
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q4: Panel Ajustador/Supervisor Tecnología
@@ -1186,7 +1146,6 @@ jobs:
 - [ ] **Híbrido**: Flutter Web para informe público + React para panel interno
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q5: Autenticación Web Informe Público
@@ -1196,7 +1155,6 @@ jobs:
 - [ ] **Magic Link email** (envía enlace temporal al email del cliente)
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q6: Object Storage (Fotos + Modelos 3D)
@@ -1207,7 +1165,6 @@ jobs:
 - [ ] **Local filesystem + Nginx** (Solo dev, no producción)
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q7: Color Semilla Tema Material 3
@@ -1217,7 +1174,6 @@ jobs:
 - [ ] **Otro:** `#_________` (Código hex)
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q8: Canales Notificación (Más allá de Push)
@@ -1227,7 +1183,6 @@ jobs:
 - [ ] **Webhook personalizado** (para integrar con sistemas cliente)
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q9: Generación Informe PDF
@@ -1237,7 +1192,6 @@ jobs:
 - [ ] **LaTeX + Pandoc** — Calidad editorial, curva aprendizaje
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q10: Estrategia Sincronización Offline
@@ -1247,7 +1201,6 @@ jobs:
 - [ ] **Solo al abrir app** (Foreground sync) — Simple, puede retrasar
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q11: Librería AR Web
@@ -1257,7 +1210,6 @@ jobs:
 - [ ] **8th Wall (Pago)** — Robusto, multiplataforma, pero licencia costosa
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q12: Datasets Entrenamiento IA
@@ -1267,7 +1219,6 @@ jobs:
 - [ ] **Solo Fotos Reales** (Taller convenio) — Más realista, pero lento recolectar/etiquetar
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q13: Backend Language/Framework (Confirmación)
@@ -1277,7 +1228,6 @@ jobs:
 - [ ] **Dart DartFrog/Shelf** (Mismo lenguaje Flutter)
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q14: Base de Datos (Confirmación)
@@ -1287,7 +1237,6 @@ jobs:
 - [ ] **SQLite (solo dev) + Postgres (prod)**
 
 **Decisión:** _________________________________________________
-
 ---
 
 ### Q15: Hosting Producción
@@ -1297,7 +1246,6 @@ jobs:
 - [ ] **Kubernetes (GKE/EKS/DOKS)** — Overkill para MVP
 
 **Decisión:** _________________________________________________
-
 ---
 
 ## 📎 Anexos
@@ -1314,9 +1262,6 @@ jobs:
 
 | ID | Como... | Quiero... | Para... | Criterios Aceptación |
 |----|---------|-----------|---------|---------------------|
-| HU-00a | Asegurado | Reportar mi siniestro con formulario y 7 fotos guiadas | No esperar al inspector para iniciar el reclamo | Póliza elegida + tipo + GPS + relato + 7 ángulos válidos → reclamo en `pendiente_revision` |
-| HU-00b | Asegurado | Ver un resultado preliminar y el estado de mi reclamo | Saber qué esperar | Muestra severidad IA + sugerencia de cobertura marcada como preliminar → notificación al revisarse |
-| HU-00c | Inspector | Revisar reclamos de autoinspección y confirmar o rectificar a la IA | Resolver sin desplazarme cuando no hace falta | Bandeja ordenada por prioridad → confirmar / rectificar severidad y cobertura + nota → estado `revisado` o `visita_programada` |
 | HU-01 | Inspector | Iniciar sesión con email/password | Acceder a mis casos asignados | Login exitoso → token JWT guardado → redirige a lista casos |
 | HU-02 | Inspector | Recibir notificación push caso nuevo | Saber cuándo tengo trabajo | Push llega < 10s → abre app → caso en lista |
 | HU-03 | Inspector | Capturar 7 fotos guiadas con GPS | Registrar evidencia completa | 7 ángulos válidos + GPS < 50m accuracy + timestamp ±2h |
@@ -1335,10 +1280,7 @@ jobs:
 | `POST` | `/auth/login` | Login email/password → access+refresh | No | - |
 | `POST` | `/auth/refresh` | Refresh access token | Refresh | - |
 | `GET` | `/casos` | Lista casos (paginado, filtros) | JWT | Inspector (own), Ajustador/Supervisor (all) |
-| `POST` | `/casos` | Crear caso + fotos (multipart) | JWT | Asegurado (autoinspección), Inspector (campo) |
-| `GET` | `/polizas/mias` | Pólizas y vehículos del asegurado | JWT | Asegurado |
-| `GET` | `/revisiones/pendientes` | Bandeja de reclamos por revisar (prioridad) | JWT | Inspector |
-| `POST` | `/casos/{id}/revision` | Confirmar / rectificar IA + nota + requiere visita | JWT | Inspector |
+| `POST` | `/casos` | Crear caso + fotos (multipart) | JWT | Inspector |
 | `GET` | `/casos/{id}` | Detalle caso completo | JWT | Según rol |
 | `PATCH` | `/casos/{id}` | Actualizar caso (estado, notas) | JWT | Ajustador/Supervisor |
 | `GET` | `/casos/{id}/informe-web` | Datos para dashboard web (público) | Token URL | Público |
