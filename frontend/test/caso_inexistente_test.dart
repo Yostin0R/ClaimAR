@@ -1,8 +1,19 @@
 import 'package:claimar/app.dart';
+import 'package:claimar/core/constants/enums.dart';
+import 'package:claimar/shared/data/mock_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  setUp(() {
+    MockRepository.instance.currentUser = MockRepository.instance.users
+        .firstWhere((user) => user.role == UserRole.inspector);
+  });
+
+  tearDown(() {
+    MockRepository.instance.logout();
+  });
+
   testWidgets(
     'Abrir un caso con id inexistente (99999) muestra Caso no encontrado',
     (tester) async {
