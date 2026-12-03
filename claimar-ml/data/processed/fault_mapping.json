@@ -1,0 +1,69 @@
+{
+  "钣金喷漆": {
+    "category": "carroceria_pintura",
+    "severity": "moderado",
+    "paint": true,
+    "alignment": true,
+    "affected_parts": [
+      "paragolpes_delantero",
+      "paragolpes_trasero",
+      "capo",
+      "puerta_delantera_izq",
+      "puerta_delantera_der",
+      "puerta_trasera_izq",
+      "puerta_trasera_der"
+    ]
+  },
+  "刹车系统": {
+    "category": "frenos",
+    "severity": "leve",
+    "paint": false,
+    "alignment": false,
+    "affected_parts": []
+  },
+  "电路系统": {
+    "category": "electrico",
+    "severity": "leve",
+    "paint": false,
+    "alignment": false,
+    "affected_parts": [
+      "faro_delantero_izq",
+      "faro_delantero_der"
+    ]
+  },
+  "空调系统": {
+    "category": "aire_acondicionado",
+    "severity": "leve",
+    "paint": false,
+    "alignment": false,
+    "affected_parts": []
+  },
+  "变速箱": {
+    "category": "transmision",
+    "severity": "grave",
+    "paint": false,
+    "alignment": false,
+    "affected_parts": []
+  },
+  "发动机": {
+    "category": "motor",
+    "severity": "grave",
+    "paint": false,
+    "alignment": false,
+    "affected_parts": []
+  },
+  "悬挂转向": {
+    "category": "suspension_direccion",
+    "severity": "moderado",
+    "paint": false,
+    "alignment": true,
+    "affected_parts": []
+  },
+  "保养常规": {
+    "category": "mantenimiento",
+    "severity": "leve",
+    "paint": false,
+    "alignment": false,
+    "affected_parts": []
+  }
+}

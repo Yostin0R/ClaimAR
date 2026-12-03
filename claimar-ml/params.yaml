@@ -94,41 +94,49 @@ repair_orders:
       severity: "moderado"
       paint: true
       alignment: true
+      affected_parts: ["paragolpes_delantero", "paragolpes_trasero", "capo", "puerta_delantera_izq", "puerta_delantera_der", "puerta_trasera_izq", "puerta_trasera_der"]
     刹车系统:
       category: "frenos"
       severity: "leve"
       paint: false
       alignment: false
+      affected_parts: []
     电路系统:
       category: "electrico"
       severity: "leve"
       paint: false
       alignment: false
+      affected_parts: ["faro_delantero_izq", "faro_delantero_der"]
     空调系统:
       category: "aire_acondicionado"
       severity: "leve"
       paint: false
       alignment: false
+      affected_parts: []
     变速箱:
       category: "transmision"
       severity: "grave"
       paint: false
       alignment: false
+      affected_parts: []
     发动机:
       category: "motor"
       severity: "grave"
       paint: false
       alignment: false
+      affected_parts: []
     悬挂转向:
       category: "suspension_direccion"
       severity: "moderado"
       paint: false
       alignment: true
+      affected_parts: []
     保养常规:
       category: "mantenimiento"
       severity: "leve"
       paint: false
       alignment: false
+      affected_parts: []
 
 # Factores Rules Engine Stage 1
 rules_engine:
@@ -228,7 +236,7 @@ training:
     model: "yolov8n-seg"
     epochs: 50
     imgsz: 640
-    batch: 16
+    batch: 8
     device: "auto"  # cuda/cpu
 
   classifier:
@@ -272,3 +280,10 @@ mlflow:
     project: "claimar"
     team: "derky-sanchez"
     phase: "sprint-1"
+
+# Configuración API (Parts Detection Service)
+api:
+  model_path: "models/yolov8n_seg_best.pt"
+  max_upload_size_mb: 10
+  detection_confidence: 0.25
+  detection_image_size: 640

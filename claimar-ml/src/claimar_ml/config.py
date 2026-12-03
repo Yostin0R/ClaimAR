@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 import yaml
 import functools
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import SecretStr
 
 
 class Config:
@@ -186,3 +189,66 @@ if __name__ == "__main__":
     print(f"Alignment fixed cost: {cfg.alignment_fixed_cost()}")
     print(f"Fault mapping keys: {list(cfg.fault_mapping().keys())}")
     print(f"Targets: {cfg.targets()}")
+
+
+# --- Settings para API (Pydantic Settings) ---
+
+class Settings(BaseSettings):
+    """Configuración del servicio de API (se puede sobrescribir con variables de entorno)."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="CLAIMAR_",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # Ruta al modelo (archivo .pt)
+    model_path: str = Field(
+        default="models/yolov8n_seg_best.pt",
+        description="Ruta al checkpoint YOLOv8-seg entrenado.",
+    )
+
+    service_token: SecretStr | None = Field(
+        default=None,
+        min_length=32,
+        description="Token bearer interno requerido para invocar el servicio.",
+    )
+
+    # Límites de carga
+    max_upload_size_mb: int = Field(
+        default=10,
+        ge=1,
+        le=100,
+        description="Tamaño máximo de archivo subido en MB.",
+    )
+    max_image_pixels: int = Field(
+        default=40_000_000,
+        ge=1,
+        description="Cantidad máxima de píxeles aceptada por imagen.",
+    )
+
+    # Parámetros de inferencia
+    detection_confidence: float = Field(
+        default=0.25,
+        ge=0.0,
+        le=1.0,
+        description="Umbral de confianza para detección.",
+    )
+    detection_image_size: int = Field(
+        default=640,
+        ge=320,
+        le=1280,
+        description="Tamaño de imagen para inferencia (imgsz).",
+    )
+
+
+# Instancia global de settings
+_settings: Settings | None = None
+
+
+def get_settings() -> Settings:
+    """Obtiene la instancia singleton de Settings."""
+    global _settings
+    if _settings is None:
+        _settings = Settings()
+    return _settings

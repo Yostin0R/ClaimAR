@@ -15,11 +15,12 @@
 | **Análisis Datasets Costos/Tiempos NUEVOS** | ✅ Completo | 100% | — |
 | **Documento Contexto (`CLAIMAR_IA_CONTEXT.md`)** | ✅ Completo | 100% | — |
 | **Análisis Brechas (`CLAIMAR_IA_MISSING.md`)** | ✅ Completo | 100% | — |
-| **Decisiones Críticas (Q2, Q3, Q12, NEW-1 a NEW-4)** | ⏳ Pendiente | 0% | **Sem 5** |
+| **Decisiones Críticas (Q2, Q3, Q12, NEW-1 a NEW-4)** | ✅ Completado | 100% | — |
 | **Setup Infraestructura ML (GPU, MLflow, DVC)** | ⏳ Pendiente | 0% | **Sem 5** |
 | **Generación Datos Sintéticos Base** | 🟡 Parcial (datos reales disponibles) | 40% | **Sem 6-7** |
 | **Etiquetado Datos Reales (VehicleMex subset)** | ⏳ Pendiente | 0% | **Sem 6-7** |
-| **Entrenamiento Baseline Modelos** | ⏳ Pendiente | 0% | **Sem 8** |
+| **Entrenamiento Baseline Modelos** | 🟡 En progreso (Colab) | 60% | **Sem 1** (adelantado) |
+| **API IA Funcional (`/ia/detectar-partes`)** | ✅ Completado | 100% | — |
 | **API IA Funcional (`/ia/clasificar`, `/ia/estimar-costos-tiempos`)** | ⏳ Pendiente | 0% | **Sem 8-9** |
 | **Integración App + Panel + Pruebas** | ⏳ Pendiente | 0% | **Sem 14-15** |
 
@@ -38,6 +39,13 @@
 | 30 Nov 2026 | Documento contexto general | `CLAIMAR_IA_CONTEXT.md` (15 secciones) | Derky | Archivo creado |
 | 30 Nov 2026 | Documento brechas/faltantes | `CLAIMAR_IA_MISSING.md` (7 secciones + análisis modelado) | Derky | Archivo creado |
 | 30 Nov 2026 | Recomendación enfoque modelado | Híbrido Rules + ML (Two-Stage Ligero) documentado | Derky | `CLAIMAR_IA_MISSING.md` §5 |
+| 02 Dic 2026 | **Implementar servicio backend `/ia/detectar-partes`** | FastAPI endpoint + tests + OpenAPI contract | Derky | `claimar_ml/api.py`, `tests/test_api.py`, `claimar-api/docs/openapi.yaml` |
+
+**Estado de entrega del detector:** implementación FastAPI y contrato alineados
+localmente; 31 pruebas enfocadas pasan y Redocly valida el OpenAPI con dos
+advertencias preexistentes. No se registra como desplegado ni integrado con la
+API principal/Flutter. Siguen pendientes el versionado reproducible del
+checkpoint, fotos reales autorizadas y medición de latencia en hardware objetivo.
 
 ### 📊 Datasets Costos/Tiempos Descubiertos (30 Nov 2026)
 
@@ -53,6 +61,7 @@
 
 | Tarea | Responsable | Inicio | Avance | Bloqueadores | Próximo Paso |
 |-------|-------------|--------|--------|--------------|--------------|
+| **Entrenar YOLOv8n-seg baseline (Colab) — detector 9 partes ClaimAR** | Derky | 2 Dic | 60% | — | Completar evaluación test + revisión visual + exportar TFLite |
 | **Confirmar decisiones pendientes (Q2, Q3, Q12, NEW-1 a NEW-4)** | Derky (lead) + Equipo | 30 Nov | 0% | Reunión equipo | Programar reunión 15 min esta semana |
 | **Definir enfoque modelado costos/tiempos (NEW-1)** | Derky | 30 Nov | 80% (recomendación escrita) | Decisión equipo | Presentar recomendación en reunión |
 | **Setup entorno ML local / cloud** | Derky | — | 0% | GPU no confirmada | Verificar disponibilidad RTX / Colab / RunPod |
@@ -72,17 +81,25 @@
 | **P0** | Desplegar CVAT/LabelStudio (Docker local o cloud) | Derky | Repo listo | 2 h | Sem 1 |
 | **P0** | **Procesar `prices_dataset.csv` → `repair_costs_reference.csv` v0.1** | Derky | NEW-2 | 4 h | Sem 1 |
 | **P0** | **Procesar `repair_orders.csv` + MechanicDB → `repair_times_reference.csv` v0.1** | Derky | NEW-2 | 6 h | Sem 1 |
-| **P0** | **Mapeo detector: 9 partes ClaimAR ↔ clases disponibles en Car Parts Segmentation v2** | Derky | Dataset revisado | ✅ Inicial documentado en `configs/vehicle_part_mapping.yaml`; falta validación visual de orientación |
+| **P0** | **Mapeo partes ClaimAR (9 genéricas) ↔ partes Roboflow (18 clases) + VehicleMex** | Derky | Datasets listos | 4 h | Sem 1 |
 | **P0** | **Mapeo fault_type (9 tipos) ↔ partes ClaimAR + severidad (leve/moderado/grave)** | Derky | repair_orders.csv | 4 h | Sem 1 |
 | **P1** | Generar `policies_synthetic.json` v0.1 (50 pólizas) | Derky | Q12 | 4 h | Sem 2 |
+| **P1** | **Descargar + preparar Kaggle Car Damage Dataset** (YOLO-seg) | Derky | Q12 | 4 h | Sem 2 |
+| **P1** | **Generar Renders 3D Blender** (edge cases: iluminación, oclusiones, ángulos) | Derky | Q12, Modelos 3D | 8 h | Sem 2-3 |
 | **P1** | Etiquetar 500-1000 imgs VehicleMex (partes + severidad) | Derky + ayudantes | CVAT listo | 16-24 h | Sem 3-4 |
-| **P1** | Entrenar YOLOv8n-seg baseline (detector partes) | Derky | Labels listos | 8 h + GPU | Sem 4 |
+| **P1** | **Coordinar fotos reales taller convenio** (test set + domain adaptation) | Derky | Taller | 4 h + coordinación | Sem 3 |
+| **P1** | **✅ Entrenar YOLOv8n-seg baseline (detector 9 partes) — Roboflow Car Parts Seg** | Derky | Labels listos | 8 h + GPU | **Sem 1 (completado en Colab)** |
 | **P1** | Entrenar EfficientNet-B0 baseline (clasificador severidad) | Derky | Labels listos | 8 h + GPU | Sem 4 |
+| **P1** | **Fine-tune detector: Roboflow + Kaggle + Blender** (freeze=10) | Derky | Datasets listos | 8 h + GPU | Sem 4-5 |
+| **P1** | **Exportar TFLite + validar latencia móvil (<150ms)** | Derky | best.pt + mAP>0.80 | 2 h | Sem 2 |
+| **P1** | **Generar datos sintéticos fraude** (pHash, GPS, daños previos) | Derky | — | 8 h | Sem 3 |
+| **P2** | **Pre-training COCO vehicle backbone** | Derky | COCO descargado | 4 h + GPU | Sem 3 |
 
 ### 4.2 Sprint 2 (Semanas 6-10) — Modelo Funcional + API
 
 | Prioridad | Tarea | Responsable | Dependencia | Estimación | Sprint Target |
 |-----------|-------|-------------|-------------|------------|---------------|
+| **P0** | **✅ API `/ia/detectar-partes` (detector partes YOLOv8-seg)** | **Derky** | **Modelo partes entrenado** | **16 h** | **Sem 1 (completado)** |
 | **P0** | Implementar Stage 1 Rules Engine (costos/tiempos base) **con datos reales** | Derky | Tablas referencia (ya procesadas Sprint 1) | 12 h | Sem 6 |
 | **P0** | Generar dataset residuals **mezclado** (datos reales repair_orders + sintético) | Derky | Stage 1 listo | 6 h | Sem 7 |
 | **P0** | Entrenar Stage 2 XGBoost (residual costos + tiempos) | Derky | Dataset residuals | 8 h + GPU | Sem 8 |
@@ -120,7 +137,7 @@
 
 | Semana | Imgs Etiquetadas | Modelos Entrenados | APIs Funcionales | Casos Test E2E | Bugs Críticos | Notas |
 |--------|------------------|--------------------|------------------|----------------|---------------|-------|
-| 1 | 0 | 0 | 0 | 0 | — | Setup + Decisiones |
+| 1 | 0 | 1 (YOLOv8n-seg) | 1 (`/ia/detectar-partes`) | 0 | — | Setup + Decisiones + API partes |
 | 2 | 0 | 0 | 0 | 0 | — | Datos sintéticos v0.1 |
 | 3 | 200 | 0 | 0 | 0 | — | Etiquetado inicia |
 | 4 | 800 | 2 (YOLO, EffNet) | 0 | 0 | — | Baseline models |
@@ -150,7 +167,7 @@
 | **Integración App-API falla** | Media | Alto | 🟢 Bajo control | Contrato OpenAPI definido temprano; mock server (Prism) desde Semana 1 |
 | **AR falla en teléfonos sin ARCore** | Media | Medio | 🟢 Planificado | Fallback: editor táctil máscaras sobre foto (ya en spec) |
 | **Tiempo insuficiente (Sem 16)** | Alta | Alto | 🟢 Priorización | **MVP estricto**: 1) Registro 7 ángulos+GPS+offline 2) IA 4 clases 3) Sync+Panel 4) PDF. AR/Fraude avanzado = post-semestre |
-| **Mapeo partes ClaimAR ↔ datasets incompleto** | Media | Medio | 🟡 Parcial | Detector: mapeo inicial de 9 clases ClaimAR a `Car Parts Segmentation v2` en `configs/vehicle_part_mapping.yaml`. Pendiente: validar orientación izquierda/derecha y mapear costos/`fault_type` con fuentes de reparación. |
+| **Mapeo partes ClaimAR ↔ datasets incompleto** | Media | Medio | ⚠️ Abierto | Sprint 1: mapeo explícito 9 partes genéricas ↔ ~20 partes datasets + fault_type 9 tipos ↔ partes + severidad |
 
 ---
 

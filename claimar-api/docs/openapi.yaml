@@ -453,6 +453,73 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /ia/detectar-partes:
+    post:
+      tags: [IA]
+      summary: Detecta partes visibles del vehículo en una imagen
+      description: |
+        **Endpoint interno** (no expuesto públicamente sin autenticación entre servicios).
+        Detecta y segmenta las 9 partes del catálogo ClaimAR en una imagen JPEG o PNG.
+        No determina daños ni severidad; solo partes visibles con su geometría.
+
+        La respuesta incluye versión del modelo, dimensiones de la imagen y lista de
+        detecciones. Cada detección trae `partCode` (código ClaimAR), `confidence`
+        (0-1), `bbox` [x1,y1,x2,y2] en píxeles de la imagen original y `segmentation`
+        como polígono de puntos [x,y] (puede ser array vacío si no hay máscara).
+
+        Si no se detecta ninguna parte, devuelve lista vacía `[]` (no es error).
+      operationId: detectParts
+      security:
+        - serviceBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DetectPartsRequest'
+            encoding:
+              image:
+                contentType: image/jpeg, image/png
+      responses:
+        '200':
+          description: Detección exitosa (lista puede estar vacía)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetectPartsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          description: Archivo demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Formato no soportado (solo JPEG/PNG)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Imagen corrupta o inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Modelo no disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno de inferencia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /modelos/partes/{code}:
     get:
       tags: [AR]
@@ -579,6 +646,10 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: Access token de 15 minutos emitido por `/auth/login`.
+    serviceBearerAuth:
+      type: http
+      scheme: bearer
+      description: Token interno configurado mediante CLAIMAR_SERVICE_TOKEN.
 
   parameters:
     CaseId:
@@ -1270,6 +1341,85 @@ components:
         modelVersion:
           type: string
           example: damage-clf-1.3.0
+
+    DetectPartsRequest:
+      type: object
+      required: [image]
+      properties:
+        image:
+          type: string
+          format: binary
+          description: Imagen JPEG o PNG del vehículo (máx. 10 MB por defecto).
+
+    DetectPartsResponse:
+      type: object
+      required: [modelVersion, imageWidth, imageHeight, detections]
+      properties:
+        modelVersion:
+          type: string
+          description: Versión/checksum del modelo usado (ej. yolov8n_seg_best-a1b2c3d4).
+          example: yolov8n_seg_best-a1b2c3d4
+        imageWidth:
+          type: integer
+          minimum: 1
+          description: Ancho de la imagen original en píxeles.
+          example: 640
+        imageHeight:
+          type: integer
+          minimum: 1
+          description: Alto de la imagen original en píxeles.
+          example: 480
+        detections:
+          type: array
+          description: Lista de partes detectadas (vacía si no hay ninguna).
+          items:
+            $ref: '#/components/schemas/PartDetection'
+
+    PartDetection:
+      type: object
+      required: [partCode, confidence, bbox]
+      properties:
+        partCode:
+          type: string
+          description: Código de la parte según catálogo ClaimAR (snake_case).
+          enum:
+            - paragolpes_delantero
+            - paragolpes_trasero
+            - capo
+            - puerta_delantera_izq
+            - puerta_delantera_der
+            - puerta_trasera_izq
+            - puerta_trasera_der
+            - faro_delantero_izq
+            - faro_delantero_der
+          example: paragolpes_delantero
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Confianza de la detección.
+          example: 0.92
+        bbox:
+          type: array
+          minItems: 4
+          maxItems: 4
+          description: Caja delimitadora [x1, y1, x2, y2] en píxeles de la imagen original.
+          items:
+            type: number
+            format: float
+          example: [10.0, 20.0, 120.0, 160.0]
+        segmentation:
+          type: array
+          description: Polígono de segmentación como lista de puntos [x, y] en píxeles. Vacío si no hay máscara.
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items:
+              type: number
+              format: float
+          example: [[10.0, 20.0], [120.0, 20.0], [120.0, 160.0], [10.0, 160.0]]
 
     SyncOperation:
       type: object

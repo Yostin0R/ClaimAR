@@ -1,7 +1,7 @@
 # ClaimAR — Análisis de Brechas (Qué Falta para Entrenar el Modelo IA)
 
 > **Documento vivo** — Se actualiza conforme se consiguen datos, toman decisiones y avanzan los hitos
-> **Última actualización:** 30 Nov 2026 | **Versión:** 1.0
+> **Última actualización:** 02 Dic 2026 | **Versión:** 1.1
 
 ---
 
@@ -28,8 +28,8 @@
 
 | Dataset | Descripción | Uso en Pipeline | Estado | Acción Requerida |
 |---------|-------------|-----------------|--------|------------------|
-| **Daños etiquetados por parte + severidad** | Máscaras de las 9 partes y etiquetas de daño/severidad por parte | **Detector Partes (YOLO)** + **Clasificador Severidad** | 🟡 Parcial: dataset de partes localizado; no contiene daño/severidad | 1. Entrenar baseline de partes con `Car Parts Segmentation v2` y el mapeo `configs/vehicle_part_mapping.yaml`<br>2. Conseguir/etiquetar datos separados de daño y severidad<br>3. Mantener el clasificador de severidad como etapa distinta |
-| **Costos de reparación por parte + operación** | Tabla: `parte × operación (repuesto/mano_obra/pintura/alineación) → costo USD` | **Regressor Costos** (target: `estimated_repair_cost`) | 🟡 **Parcialmente cubierto** | **✅ DISPONIBLE:** `prices_dataset.csv` (precios repuestos 5 modelos × 7 años × 3 talleres × ~20 partes)<br>**✅ DISPONIBLE:** `repair_orders.csv` (parts_fee, labor_fee, total_fee por orden real)<br>**✅ DISPONIBLE:** MechanicDB (replacement_parts con costos USD, cost_metadata.json)<br>**Pendiente:** Mapear partes ClaimAR (8 genéricas) ↔ partes datasets + completar operaciones (pintura, alineación) |
+| **Daños etiquetados por parte + severidad** | Imágenes con bounding boxes/segmentación de las 9 partes + etiqueta severidad (leve/moderado/grave/total) por parte | **Detector Partes (YOLO)** + **Clasificador Severidad** | ❌ No existe | 1. Etiquetar subset VehicleMex (7,712 imgs) con CVAT/LabelStudio<br>2. Complementar con Kaggle Car Damage + COCO adaptado<br>3. Generar renders Blender controlados (ver §2.3) |
+| **Costos de reparación por parte + operación** | Tabla: `parte × operación (repuesto/mano_obra/pintura/alineación) → costo USD` | **Regressor Costos** (target: `estimated_repair_cost`) | 🟡 **Parcialmente cubierto** | **✅ DISPONIBLE:** `prices_dataset.csv` (precios repuestos 5 modelos × 7 años × 3 talleres × ~20 partes)<br>**✅ DISPONIBLE:** `repair_orders.csv` (parts_fee, labor_fee, total_fee por orden real)<br>**✅ DISPONIBLE:** MechanicDB (replacement_parts con costos USD, cost_metadata.json)<br>**Pendiente:** Mapear partes ClaimAR (9 genéricas) ↔ partes datasets + completar operaciones (pintura, alineación) |
 | **Tiempos de reparación por parte + operación** | Tabla: `parte × operación → horas/hombre` | **Regressor Tiempos** (target: `estimated_repair_time`) | 🟡 **Parcialmente cubierto** | **✅ DISPONIBLE:** `repair_orders.csv` (process_hours por orden real, fault_type, fault_level)<br>**✅ DISPONIBLE:** MechanicDB (diagnostic_fixes con labor_hours, difficulty_level)<br>**Pendiente:** Desagregar process_hours por parte/operación + mapear fault_type → partes ClaimAR |
 | **Pólizas + Coberturas + Exclusiones** | JSON por póliza: `covered_types[]`, `exclusions[]`, `plan` (todo_riesgo/basico), `deducible`, `limite_cobertura` | **Sugerencia Cobertura** (reglas + modelo texto) | ❌ No existe | 1. Generar datos sintéticos realistas basados en pólizas ecuatorianas típicas<br>2. 50-100 pólizas variadas para entrenar/validar |
 
@@ -46,7 +46,7 @@
 
 | Dataset | Descripción | Uso | Nota |
 |---------|-------------|-----|------|
-| Modelos 3D específicos marca/modelo/año | Cientos de `.glb` con partes nombradas | AR Web/Móvil realista | Q2 pendiente: MVP usa 8-10 genéricos |
+| Modelos 3D específicos marca/modelo/año | Cientos de `.glb` con partes nombradas | AR Web/Móvil realista | Q2 pendiente: MVP usa 9-10 genéricos |
 | Datos telemática / telemetría | Acelerómetro, GPS continuo, CAN bus | Reconstrucción accidente | Fuera de alcance |
 | Imágenes daño interno / motor / chasis | Partes no visibles en 7 ángulos | Severidad oculta | Solo si hay acceso a talleres especializados |
 
@@ -107,7 +107,7 @@
 ## 5. Análisis: Enfoque Recomendado para Modelado Costos/Tiempos (NEW-1)
 
 ### Contexto (Actualizado 30 Nov 2026)
-- **Granularidad:** 9 partes × 4 Operaciones (repuesto, mano_obra, pintura, alineación) = 36 targets por caso
+- **Granularidad:** Parte × 4 Operaciones (repuesto, mano_obra, pintura, alineación) = 36 targets por caso
 - **Datos reales:** **✅ DISPONIBLES** — `prices_dataset.csv` (precios repuestos), `repair_orders.csv` (costos/tiempos reales), MechanicDB (procedimientos estandarizados)
 - **Datos sintéticos:** Generables con reglas + ruido para complementar gaps
 - **Restricción:** Semana 8-10 para modelo funcional
@@ -205,5 +205,14 @@
 | Detector anomalías | Precision/Recall fraud_flags | > 0.70 / > 0.60 |
 
 ---
+
+### Estado de implementación del detector de partes
+
+`POST /ia/detectar-partes` ya tiene una implementación FastAPI interna en
+`claimar-ml`, contrato OpenAPI y 31 pruebas enfocadas aprobadas localmente.
+Esto cierra la brecha de implementación del endpoint, pero no las brechas de
+datos ni de validación operacional: el checkpoint sigue sin distribución
+reproducible, faltan fotos reales autorizadas y mediciones de latencia en el
+hardware objetivo. El detector no predice daño, severidad ni cobertura.
 
 **Nota:** Este documento se actualiza semanalmente en las reuniones de equipo. Cada brecha cerrada se mueve a `CLAIMAR_IA_PROGRESS.md`.

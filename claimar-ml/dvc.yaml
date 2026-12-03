@@ -80,7 +80,7 @@ stages:
       - reports/yolo_training_metrics.json
     params:
       - training.yolo
-    desc: "Entrena baseline YOLOv8n-seg para 9 partes del catálogo ClaimAR; el mapeo depende del dataset."
+    desc: "Entrena YOLOv8n-seg detector 8 partes vehículo + vehículo_completo"
 
   # ============================================================
   # STAGE 6: Entrenar Baseline EfficientNet-B0 (Clasificador Severidad)

@@ -138,7 +138,23 @@ class CostRulesEngine:
 
         # Factores vehículo
         self.VEHICLE_FACTORS = cfg.vehicle_factors()
-        self.YEAR_FACTORS = cfg.year_factors()
+        # Factores año - parsear claves string "2024-2025" -> (2024, 2025)
+        raw_year_factors = cfg.year_factors()
+        self.YEAR_FACTORS = {}
+        for k, v in raw_year_factors.items():
+            if isinstance(k, str) and '-' in k:
+                parts = k.split('-')
+                if len(parts) == 2:
+                    try:
+                        y_min = int(parts[0])
+                        y_max = int(parts[1])
+                        self.YEAR_FACTORS[(y_min, y_max)] = v
+                    except ValueError:
+                        self.YEAR_FACTORS[k] = v
+                else:
+                    self.YEAR_FACTORS[k] = v
+            else:
+                self.YEAR_FACTORS[k] = v
 
         # Factores región/técnico
         self.REGION_FACTORS = cfg.region_factors()

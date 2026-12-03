@@ -3,6 +3,7 @@
 > **Documento base para definir y entrenar el modelo de IA que estime costos y tiempos de siniestros vehiculares**
 > **Proyecto Integrador UIDE** — Equipo: Yostin Ruiz (App), Santiago Ríos (Backend), Derky Sánchez (IA/Datos)
 > **Periodo:** Oct 2026 – Feb 2027 | **Entrega final:** Semana 16
+> **Última actualización:** 02 Dic 2026
 
 ---
 
@@ -22,7 +23,61 @@ Inspector en campo → 7 fotos guiadas + GPS + AR → IA severidad → Sync offl
 
 ---
 
-## 2. Dataset Disponible: VehicleMex
+## 2. Datasets Disponibles
+
+### 2.1 VehicleMex — Clasificación de Tipo de Vehículo
+**Fuente:** `dataset_limpio_vehiclemex (2).csv` (2.1 MB, ~7,712 registros)  
+**Ubicación:** `/home/derky/Descargas/dataset_limpio_vehiclemex (2).csv`
+
+| Columna | Tipo | Descripción |
+|---------|------|-------------|
+| `image_path` | string | Ruta relativa a la imagen |
+| `sha256` | string | Hash SHA-256 (deduplicación) |
+| `vehicle_class` | string | AUTOBUS(B), CAMION UNITARIO (C), TRACTOCAMON ARTICULADO (T-S) |
+| `subclass` | string | Subclase detallada (B2, B3, B4, C2, C3, T2-S2, T2-S3, T3-S2, T3-S3, etc.) |
+| `class_id` | int | 0, 1, 2 |
+| `split` | string | train / validation / test |
+
+**Limitaciones:** NO tiene etiquetas de daño, partes, costos, tiempos, ángulos específicos, ni metadatos de siniestro.
+
+---
+
+### 2.2 Car Parts Segmentation v2 (Roboflow) — Detección de Partes
+**Fuente:** Roboflow Universe — `person-detector/car-parts-segmentation` v2  
+**Formato:** YOLOv8-seg (polígonos) exportado como ZIP con `data.yaml` + splits train/val/test  
+**~1,500 imágenes** con aumento de datos  
+
+**18 clases fuente → 9 clases ClaimAR (mapeo acordado):**
+
+| Roboflow (18) | ClaimAR (9) | Uso |
+|---------------|-------------|-----|
+| `front_bumper` | `paragolpes_delantero` | ✅ |
+| `rear_bumper` | `paragolpes_trasero` | ✅ |
+| `hood` | `capo` | ✅ |
+| `front_left_door` | `puerta_delantera_izq` | ✅ |
+| `front_right_door` | `puerta_delantera_der` | ✅ |
+| `back_left_door` | `puerta_trasera_izq` | ✅ |
+| `back_right_door` | `puerta_trasera_der` | ✅ |
+| `front_left_light` | `faro_delantero_izq` | ✅ |
+| `front_right_light` | `faro_delantero_der` | ✅ |
+| `front_glass`, `back_glass` | — | ❌ Ignorar |
+| `left_mirror`, `right_mirror` | — | ❌ Ignorar |
+| `tailgate`, `trunk` | — | ❌ Ignorar |
+| `wheel` | — | ❌ Ignorar |
+| `object` | — | ❌ Ignorar |
+
+> **Nota:** El catálogo API ClaimAR define 9 `VehiclePart` codes. Este dataset cubre esas 9; las 9 restantes no se mapean.
+
+---
+
+### 2.3 Datasets Costos/Tiempos Reales (Descubiertos 30 Nov 2026)
+| Dataset | Archivo | Tamaño | Contenido Clave |
+|---------|---------|--------|-----------------|
+| **Parts Prices** | `prices_dataset.csv` | ~632 rows | 5 modelos × 7 años × 3 talleres × ~20 partes (USD reales) |
+| **Repair Orders** | `repair_orders.csv` | 18.6 MB | Órdenes reales: process_hours, fault_type (9), fault_level (3), costos, tiempos |
+| **MechanicDB** | (HuggingFace/Kaggle) | 90 DTCs, 326 fixes | OBD-II codes → procedimientos estandarizados (difficulty, parts_cost, labor_hours) |
+
+Estos 3 datasets alimentan el **Rules Engine Stage 1** (costos/tiempos base por parte×operación).
 
 ### Fuente
 - **Archivo:** `dataset_limpio_vehiclemex (2).csv` (2.1 MB, ~7,712 registros)
@@ -95,10 +150,19 @@ Foto Vehículo (7 ángulos)
         │
         ▼
 ┌───────────────────────┐
-│  DETECTOR PARTES      │  ← YOLOv8 / Detectron2 fine-tuned
-│  (Bounding boxes +    │     Clases: 9 partes del catálogo ClaimAR
-│   segmentación)       │
+│  DETECTOR PARTES      │  ← YOLOv8n-seg fine-tuned (Roboflow Car Parts v2)
+│  (Bounding boxes +    │     Clases: 9 partes ClaimAR (mapeo 18→9)
+│   segmentación)       │     Entrenado en Colab GPU T4 (50 épocas)
 └───────────┬───────────┘
+
+> **Estado actual (2 Dic 2026):** ✅ Entrenamiento completado (mAP@0.5 seg=0.878) + ✅ Servicio HTTP interno `POST /ia/detectar-partes` implementado (FastAPI) + tests unitarios + contrato OpenAPI actualizado. Próximo: revisión visual + export TFLite + validación en fotos reales autorizadas.
+
+> **Alcance de la validación local:** la implementación requiere un bearer token
+> interno, valida JPEG/PNG y límites de carga, y tiene 31 pruebas enfocadas
+> aprobadas. Esto no acredita despliegue, distribución reproducible del
+> checkpoint ni integración con la API principal/Flutter. La detección sigue
+> limitada a partes visibles; no predice daño, severidad ni cobertura.
+
             │
             ▼
 ┌───────────────────────┐
@@ -168,6 +232,21 @@ Foto Vehículo (7 ángulos)
 | `puerta_trasera_der` | Puerta Trasera Derecha | carroceria | `door_rear_right.glb` |
 | `faro_delantero_izq` | Faro Delantero Izquierdo | iluminacion | `headlight_left.glb` |
 | `faro_delantero_der` | Faro Delantero Derecho | iluminacion | `headlight_right.glb` |
+
+---
+
+## Datasets Pendientes (Requisitos Futuros)
+
+| Dataset | Propósito | Estado | Acción Requerida |
+|---------|-----------|--------|------------------|
+| **Kaggle Car Damage Dataset** | Fine-tuning detector + variedad daños/ángulos | 📋 Pendiente | Descargar + convertir a YOLO-seg + merge con Roboflow |
+| **COCO (clases vehicle)** | Pre-training / Transfer learning backbone | 📋 Pendiente | Filtrar clases vehicle/car/truck + entrenar backbone |
+| **Renders 3D Blender controlados** | Validación edge cases (iluminación extrema, oclusiones, ángulos raros) | 📋 Pendiente | Generar en Blender (modelos 3D genéricos + HDRI) |
+| **Fotos reales (taller convenio)** | Test set real + domain adaptation (sim2real) | 📋 Pendiente | Coordinar acceso + etiquetar 200-500 imgs |
+| **VehicleMex (etiquetado partes + severidad)** | Dataset propio ClaimAR para fine-tune + validación real | 📋 Pendiente | Desplegar CVAT/LabelStudio + etiquetar 500-1000 imgs |
+| **Datos sintéticos fraude** | Entrenar detector anomalías (pHash, GPS, daños previos) | 📋 Pendiente | Generar scripts de augmentación + pHash |
+
+> **Estrategia:** Baseline Roboflow (✅ entrenando Colab) → Fine-tune Kaggle/Blender → Validar en fotos reales → Dataset propio VehicleMex → Iterar
 
 ---
 

@@ -362,7 +362,7 @@ CREATE INDEX idx_damages_case ON damages(case_id);
 CREATE INDEX idx_audit_case ON audit_logs(case_id);
 ```
 
-### 4.2 Catálogo de Partes Vehículo (8 Genéricos)
+### 4.2 Catálogo de Partes Vehículo (9 Genéricos)
 
 | Code | Nombre | Categoría | Modelo 3D |
 |------|--------|-----------|-----------|
@@ -403,7 +403,7 @@ Foto Vehículo (7 ángulos)
         ▼
 ┌───────────────────────┐
 │  DETECTOR PARTES      │  ← YOLOv8 / Detectron2 fine-tuned
-│  (Bounding boxes +    │     Clases: 8 partes + "vehiculo_completo"
+│  (Bounding boxes +    │     Clases: 9 partes + "vehiculo_completo"
 │   segmentación)       │
 └───────────┬───────────┘
             │
@@ -1122,22 +1122,22 @@ jobs:
 **Decisión:** _________________________________________________
 ---
 
-### Q2: Modelos 3D para AR (Partes Vehículo)
-- [ ] **Genéricos (8-12 modelos .glb/.usdz)** — *Viable semana 16, reutilizables*
+### Q2: Modelos 3D para AR (Partes Vehículo) ✅ **CONFIRMADA 30 Nov 2026**
+- [x] **Genéricos (8-12 modelos .glb/.usdz)** — *Viable semana 16, reutilizables* — **MVP**
 - [ ] **Específicos por marca/modelo/año** (cientos de modelos) — *Post-semestre*
-- [ ] **Híbrido**: Genéricos para MVP, específicos para versiones futuras
+- [x] **Híbrido/Escalable**: Genéricos para MVP, arquitectura preparada para específicos por marca/modelo/año
 - [ ] **Fotogrametría desde fotos inspector** (experimental, no viable MVP)
 
-**Decisión:** _________________________________________________
+**Decisión:** Escalable — empezar con 8-12 genéricos, arquitectura lista para específicos marca/modelo/año post-semestre
 ---
 
-### Q3: IA On-Device vs Server-Side
-- [ ] **Híbrido (Recomendado)**: Detector partes on-device (ML Kit/TFLite) + Clasificador severidad + Anomalías server-side (Python)
+### Q3: IA On-Device vs Server-Side ✅ **CONFIRMADA 30 Nov 2026**
+- [x] **Híbrido (Recomendado)**: Detector partes on-device (ML Kit/TFLite) + Clasificador severidad + Anomalías server-side (Python)
 - [ ] **Todo On-Device** (TFLite completo) — Offline total, pero modelo grande >50MB, menos precisión
 - [ ] **Todo Server-Side** (FastAPI + PyTorch) — Mejor precisión, requiere conexión siempre
 - [ ] **ML Kit solo** (clasificación imagen genérica) — No detecta partes específicas
 
-**Decisión:** _________________________________________________
+**Decisión:** Híbrido — Detector partes on-device (TFLite) + Clasificador/Anomalías/Cobertura server-side
 ---
 
 ### Q4: Panel Ajustador/Supervisor Tecnología
@@ -1212,40 +1212,71 @@ jobs:
 **Decisión:** _________________________________________________
 ---
 
-### Q12: Datasets Entrenamiento IA
-- [ ] **Mixto (Recomendado)**: Kaggle Car Damage + COCO adaptado (entrenar) + Renders 3D Blender controlados (validar edge cases)
+### Q12: Datasets Entrenamiento IA ✅ **CONFIRMADA 30 Nov 2026**
+- [x] **Mixto (Recomendado)**: Kaggle Car Damage + COCO adaptado (entrenar) + Renders 3D Blender controlados (validar edge cases)
 - [ ] **Solo Datasets Públicos** (Kaggle, COCO, Roboflow) — Gratis, real, pero ruido y gaps
 - [ ] **Solo Renders 3D** (Blender) — Control total daños/iluminación/ángulos, requiere artista 3D
 - [ ] **Solo Fotos Reales** (Taller convenio) — Más realista, pero lento recolectar/etiquetar
 
-**Decisión:** _________________________________________________
+**Decisión:** Mixto — Kaggle Car Damage + COCO adaptado + Renders Blender controlados
 ---
 
-### Q13: Backend Language/Framework (Confirmación)
-- [ ] **Python FastAPI** (Async, OpenAPI auto, IA nativo, SQLAlchemy 2.0) — *Definido*
+### Q13: Backend Language/Framework (Confirmación) ✅ **CONFIRMADA**
+- [x] **Python FastAPI** (Async, OpenAPI auto, IA nativo, SQLAlchemy 2.0) — *Definido*
 - [ ] **Node.js NestJS/Express** (TypeScript end-to-end con panel)
 - [ ] **Go Gin/Fiber** (Performance, single binary)
 - [ ] **Dart DartFrog/Shelf** (Mismo lenguaje Flutter)
 
-**Decisión:** _________________________________________________
+**Decisión:** Python FastAPI — Async, OpenAPI auto, IA nativo, SQLAlchemy 2.0
 ---
 
-### Q14: Base de Datos (Confirmación)
-- [ ] **PostgreSQL 16+** (Relacional, JSONB, PostGIS para GPS, maduro) — *Definido*
+### Q14: Base de Datos (Confirmación) ✅ **CONFIRMADA**
+- [x] **PostgreSQL 16+** (Relacional, JSONB, PostGIS para GPS, maduro) — *Definido*
 - [ ] **PostgreSQL + TimescaleDB** (Si hay series temporales masivas)
 - [ ] **MongoDB** (Documentos, flexible schema)
 - [ ] **SQLite (solo dev) + Postgres (prod)**
 
-**Decisión:** _________________________________________________
+**Decisión:** PostgreSQL 16+ — Relacional, JSONB, PostGIS para GPS, maduro
 ---
 
-### Q15: Hosting Producción
-- [ ] **VPS (DigitalOcean/Hetzner/Contabo) + Docker Compose** — Control total, costo fijo ~$20-50/mes — *Recomendado MVP*
+### Q15: Hosting Producción ✅ **CONFIRMADA**
+- [x] **VPS (DigitalOcean/Hetzner/Contabo) + Docker Compose** — Control total, costo fijo ~$20-50/mes — *Recomendado MVP*
 - [ ] **Google Cloud Run** (Serverless, escala a 0, pay-per-use)
 - [ ] **AWS ECS/Fargate** (Enterprise, más complejo)
 - [ ] **Kubernetes (GKE/EKS/DOKS)** — Overkill para MVP
 
-**Decisión:** _________________________________________________
+**Decisión:** VPS + Docker Compose — Control total, costo fijo ~$20-50/mes
+---
+
+### NEW-1: Enfoque Modelado Costos/Tiempos ✅ **CONFIRMADA 30 Nov 2026**
+- [x] **Híbrido Rules + ML (Two-Stage Ligero)**: Rules base determinista (Stage 1) + XGBoost residual (Stage 2)
+- [ ] Regresión directa (XGBoost/LGBM end-to-end)
+- [ ] Two-Stage puro (Clasif severidad → Regressor)
+- [ ] Multi-Task Neural Network
+
+**Decisión:** Híbrido Rules+ML — Rules deterministas (costo base × factores) + XGBoost aprende residuales
+---
+
+### NEW-2: Granularidad Parte × Operación ✅ **CONFIRMADA 30 Nov 2026**
+- [x] **4 Operaciones Fijas**: repuesto, mano_obra, pintura, alineación (por cada una de las 9 partes)
+- [ ] Variables por parte (diferentes operaciones según parte)
+
+**Decisión:** 4 operaciones fijas por parte = 36 targets por caso (9 partes × 4 ops)
+---
+
+### NEW-3: Target Sugerencia Cobertura ✅ **CONFIRMADA 30 Nov 2026**
+- [x] **Reglas + LLM**: Motor reglas determinista (póliza vs siniestro) + LLM para explicación en lenguaje natural
+- [ ] Clasificador puro (3 clases: cubierto/no_cubierto/requiere_revision)
+
+**Decisión:** Reglas + LLM — Motor determinista para decisión, LLM solo para explicación legible
+---
+
+### NEW-4: GPU Entrenamiento ✅ **CONFIRMADA 30 Nov 2026**
+- [x] **Colab Pro / RunPod** (inicio) → Escalable a nube (GCP/AWS/RunPod/Vast) según necesidad
+- [ ] Solo Local (RTX 3090/4090)
+- [ ] Solo Cloud fijo (GCP/AWS)
+
+**Decisión:** Escalable a nube — Iniciar Colab Pro/RunPod local, migración transparente a GCP/AWS/RunPod/Vast
 ---
 
 ## 📎 Anexos
@@ -1275,32 +1306,37 @@ jobs:
 
 ### C. API Endpoints Principales (OpenAPI 3.0 en `claimar-api/docs/openapi.yaml`)
 
-| Método | Endpoint | Descripción | Auth | Roles |
-|--------|----------|-------------|------|-------|
-| `POST` | `/auth/login` | Login email/password → access+refresh | No | - |
-| `POST` | `/auth/refresh` | Refresh access token | Refresh | - |
-| `GET` | `/casos` | Lista casos (paginado, filtros) | JWT | Inspector (own), Ajustador/Supervisor (all) |
-| `POST` | `/casos` | Crear caso + fotos (multipart) | JWT | Inspector |
-| `GET` | `/casos/{id}` | Detalle caso completo | JWT | Según rol |
-| `PATCH` | `/casos/{id}` | Actualizar caso (estado, notas) | JWT | Ajustador/Supervisor |
-| `GET` | `/casos/{id}/informe-web` | Datos para dashboard web (público) | Token URL | Público |
-| `POST` | `/casos/{id}/compartir` | Genera token + URLs WA/TG | JWT | Inspector/Ajustador |
-| `POST` | `/ia/clasificar` | Clasifica fotos → severidad + partes | JWT | Interno |
-| `GET` | `/modelos/partes/{code}.glb` | Descarga modelo 3D parte | JWT / Público | Público |
-| `POST` | `/sync/batch` | Sincronización batch offline | JWT | Inspector |
-| `GET` | `/reportes/casos` | Export Excel/PDF | JWT | Supervisor/Admin |
+| Método | Endpoint | Descripción | Auth | Roles | Estado |
+|--------|----------|-------------|------|-------|--------|
+| `POST` | `/auth/login` | Login email/password → access+refresh | No | - | ✅ |
+| `POST` | `/auth/refresh` | Refresh access token | Refresh | - | ✅ |
+| `GET` | `/casos` | Lista casos (paginado, filtros) | JWT | Inspector (own), Ajustador/Supervisor (all) | ✅ |
+| `POST` | `/casos` | Crear caso + fotos (multipart) | JWT | Inspector | ✅ |
+| `GET` | `/casos/{id}` | Detalle caso completo | JWT | Según rol | ✅ |
+| `PATCH` | `/casos/{id}` | Actualizar caso (estado, notas) | JWT | Ajustador/Supervisor | ✅ |
+| `GET` | `/casos/{id}/informe-web` | Datos para dashboard web (público) | Token URL | Público | ✅ |
+| `POST` | `/casos/{id}/compartir` | Genera token + URLs WA/TG | JWT | Inspector/Ajustador | ✅ |
+| `POST` | `/ia/detectar-partes` | **Detector partes YOLO** → partes visibles (bbox, polígono, confianza) | Service Token | Interno | ✅ Implementado |
+| `POST` | `/ia/clasificar` | **Pipeline completo** (Detector + Clasificador severidad + Agregador + Anomalías) → severidad global, partes, confianza, flags fraude | JWT | Interno | 🟡 Pendiente |
+| `POST` | `/ia/anomalias` | Detecta anomalías (pHash duplicados, GPS sospechoso, daños previos) | JWT | Interno | 🟡 Pendiente |
+| `POST` | `/ia/sugerir-cobertura` | Reglas póliza + relato → sugerencia cobertura + motivo | JWT | Interno | 🟡 Pendiente |
+| `GET` | `/modelos/partes/{code}.glb` | Descarga modelo 3D parte | JWT / Público | Público | ✅ |
+| `POST` | `/sync/batch` | Sincronización batch offline | JWT | Inspector | ✅ |
+| `GET` | `/reportes/casos` | Export Excel/PDF | JWT | Supervisor/Admin | ✅ |
+
+> **Nota:** `/ia/detectar-partes` ya está implementado y validado localmente (31 tests, mAP@0.5=0.878). `/ia/clasificar`, `/ia/anomalias` y `/ia/sugerir-cobertura` requieren modelos/servicios adicionales pendientes de entrenar.
 
 ---
 
 ## ✅ Próximos Pasos Inmediatos
 
-1. **Responder checklist Q1-Q15** en este documento
-2. **Confirmar stack** (Q3, Q4, Q13, Q14, Q15)
+1. ✅ **Responder checklist Q1-Q15** en este documento — *Q2, Q3, Q12, Q13, Q14, Q15, NEW-1 a NEW-4 confirmadas*
+2. ✅ **Confirmar stack** (Q3, Q4, Q13, Q14, Q15) — *FastAPI, PostgreSQL, VPS Docker, React/Next.js panel confirmados*
 3. **Crear repositorios** GitHub (`claimar-mobile`, `claimar-api`, `claimar-panel`, `claimar-infra`)
 4. **Configurar CI/CD base** (GitHub Actions + Docker)
 5. **Levantar infra local** (`docker compose up` en `claimar-infra`)
-6. **Sprint 1**: Login + Navegación + Lista Casos + API `/health` + `/casos` mock
+6. **Sprint 1**: Login + Navegación + Lista Casos + API `/health` + `/casos` mock + `/ia/detectar-partes`
 
 ---
 
-**¿Listo para responder las preguntas y arrancar el Sprint 1?**
+**¿Listo para crear repositorios y arrancar el Sprint 1?**
