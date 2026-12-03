@@ -35,10 +35,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 backgroundColor: scheme.primaryContainer,
                 child: Text(
                   user?.initials ?? '?',
-                  style: TextStyle(
-                    fontSize: 28,
-                    color: scheme.onPrimaryContainer,
-                  ),
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(color: scheme.onPrimaryContainer),
                 ),
               ),
             ),
