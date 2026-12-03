@@ -104,7 +104,7 @@ class _CasesListScreenState extends State<CasesListScreen> {
                 : _repo.caseById(_selectedId!);
             return Row(
               children: [
-                SizedBox(width: 400, child: lista),
+                SizedBox(width: constraints.maxWidth * 0.4, child: lista),
                 const VerticalDivider(),
                 Expanded(
                   child: sel == null

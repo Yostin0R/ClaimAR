@@ -1,0 +1,6 @@
+   545 lib/features/case_detalle/case_detail_screen.dart
+   602 lib/features/case_registro/case_registro_screen.dart
+   770 lib/shared/data/mock_repository.dart
+   773 lib/features/camera/car_scan_screen.dart
+   807 lib/features/camera/guided_camera_screen.dart
+  9153 total

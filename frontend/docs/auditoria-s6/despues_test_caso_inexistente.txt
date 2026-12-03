@@ -1,0 +1,3 @@
+00:00 +0: loading D:/Universidad/Proyecto 5/frontend/test/caso_inexistente_test.dart
+00:00 +0: Abrir un caso con id inexistente (99999) muestra Caso no encontrado
+00:00 +1: All tests passed!

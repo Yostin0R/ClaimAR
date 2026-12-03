@@ -1,0 +1,3 @@
+lib/features/camera/car_scan_screen.dart:383:                          width: 148,
+lib/features/case_registro/case_registro_screen.dart:464:              height: 160,
+lib/features/case_registro/case_registro_screen.dart:563:          SizedBox(width: 110, child: Text(k, style: text.bodySmall)),
