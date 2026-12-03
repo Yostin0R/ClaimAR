@@ -1,0 +1,9 @@
+lib/features/auth/login_screen.dart:21:  final _password = TextEditingController();
+lib/features/auth/login_screen.dart:33:    _password.dispose();
+lib/features/auth/login_screen.dart:40:    final user = await _repo.login(_email.text, _password.text);
+lib/features/auth/login_screen.dart:152:                              controller: _password,
+lib/features/auth/login_screen.dart:295:                        _password.text = MockRepository.demoPassword;
+lib/features/auth/login_screen.dart:339:                'Usuarios de prueba (contraseña: ${MockRepository.demoPassword})',
+lib/shared/data/mock_repository.dart:21:  static const demoPassword = 'demo123';
+lib/shared/data/mock_repository.dart:71:  Future<AppUser?> login(String email, String password) async {
+lib/shared/data/mock_repository.dart:76:      if (u.email == normalized && password.trim() == demoPassword) {

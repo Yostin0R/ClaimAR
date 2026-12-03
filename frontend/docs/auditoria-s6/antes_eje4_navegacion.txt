@@ -1,0 +1,40 @@
+lib/app.dart:33:      return MaterialPageRoute(
+lib/app.dart:38:      return MaterialPageRoute(
+lib/app.dart:43:      return MaterialPageRoute(
+lib/app.dart:48:      return MaterialPageRoute(
+lib/app.dart:53:      return MaterialPageRoute(
+lib/app.dart:58:      return MaterialPageRoute(
+lib/app.dart:63:      return MaterialPageRoute(
+lib/app.dart:69:        return MaterialPageRoute(
+lib/app.dart:76:      return MaterialPageRoute<CasePhoto>(
+lib/app.dart:88:        return MaterialPageRoute<CasePhoto>(
+lib/app.dart:96:      return MaterialPageRoute<CasePhoto>(
+lib/app.dart:102:  return MaterialPageRoute(
+lib/features/auth/login_screen.dart:49:    Navigator.pushReplacementNamed(context, Routes.home);
+lib/features/auth/login_screen.dart:56:    Navigator.pushReplacementNamed(context, Routes.home);
+lib/features/camera/car_scan_screen.dart:249:    Navigator.of(context).pop(
+lib/features/camera/car_scan_screen.dart:262:    final photo = await Navigator.of(context).pushNamed<CasePhoto>(
+lib/features/camera/car_scan_screen.dart:271:    Navigator.of(context).pop(photo);
+lib/features/camera/guided_camera_screen.dart:166:      final usar = await Navigator.of(context).push<bool>(
+lib/features/camera/guided_camera_screen.dart:167:        MaterialPageRoute(
+lib/features/camera/guided_camera_screen.dart:179:      Navigator.of(context).pop(_armarFoto(bytes, hora, calidad));
+lib/features/camera/guided_camera_screen.dart:206:    final foto = await Navigator.of(context).pushNamed<CasePhoto>(
+lib/features/camera/guided_camera_screen.dart:214:    if (foto != null && mounted) Navigator.of(context).pop(foto);
+lib/features/cases_list/cases_list_screen.dart:62:  void _report() => Navigator.pushNamed(context, Routes.nuevoCaso);
+lib/features/cases_list/cases_list_screen.dart:399:        : Navigator.pushNamed(context, Routes.detalleCaso, arguments: item.id);
+lib/features/case_detalle/case_detail_screen.dart:73:                    onPressed: () => Navigator.pushNamed(
+lib/features/case_detalle/case_detail_screen.dart:120:                    onTap: () => Navigator.pushNamed(
+lib/features/case_detalle/case_detail_screen.dart:278:          onTap: () => Navigator.pushNamed(
+lib/features/case_detalle/case_detail_screen.dart:290:            Navigator.pushNamed(context, Routes.severidad, arguments: item.id),
+lib/features/case_registro/case_registro_screen.dart:112:    final photo = await Navigator.of(context).pushNamed<CasePhoto>(
+lib/features/case_registro/case_registro_screen.dart:189:    Navigator.pushReplacementNamed(context, Routes.severidad, arguments: c.id);
+lib/features/notifications/notifications_screen.dart:70:                      Navigator.pushNamed(
+lib/features/policies/policies_screen.dart:159:              onPressed: () => Navigator.pushNamed(context, Routes.nuevoCaso),
+lib/features/review/review_claim_screen.dart:78:            onPressed: () => Navigator.pushNamed(
+lib/features/review/review_inbox_screen.dart:235:        Navigator.pushNamed(context, Routes.revisar, arguments: item.id);
+lib/features/review/review_inbox_screen.dart:400:                      : () => Navigator.pushNamed(
+lib/features/review/review_inbox_screen.dart:465:            onPressed: () => Navigator.pushNamed(context, Routes.nuevoCaso),
+lib/features/settings/profile_screen.dart:137:                Navigator.pushNamedAndRemoveUntil(
+lib/features/severity/severity_report_screen.dart:204:          onPressed: () => Navigator.pushReplacementNamed(
+lib/features/severity/severity_report_screen.dart:220:              Navigator.pushNamed(context, Routes.ar, arguments: _case.id),
+--- rutas como texto ---
