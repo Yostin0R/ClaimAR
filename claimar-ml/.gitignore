@@ -1,0 +1,63 @@
+# ClaimAR ML - Git Ignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb~
+
+# Data - Large files (use DVC instead)
+data/raw/*.csv
+data/raw/*.parquet
+data/processed/*.csv
+data/processed/*.parquet
+data/labeled/
+*.pkl
+*.joblib
+
+# Models
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.tflite
+models/*.pkl
+models/*.joblib
+
+# MLflow
+mlruns/
+.mlflow/
+
+# DVC
+.dvc/
+*.dvc
+
+# Reports
+reports/*.json
+reports/*.html
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local

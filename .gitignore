@@ -9,3 +9,12 @@
 /stitch/
 /web_antes.tgz
 /web_despues.tgz
+
+# Artefactos de entrenamiento de IA (pesos, corridas, MLflow): se guardan fuera de Git
+/runs/
+*.pt
+*.pth
+*.onnx
+*.tflite
+claimar-ml/mlflow.db
+claimar-ml/mlruns/

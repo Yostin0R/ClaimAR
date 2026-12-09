@@ -1,0 +1,23 @@
+{
+  "front_bumper": "paragolpes_delantero",
+  "rear_bumper": "paragolpes_trasero",
+  "car_hood": "capo",
+  "hood": "capo",
+  "driver_door(f/r)": "puerta_delantera_izq",
+  "driver_door": "puerta_delantera_izq",
+  "passenger_door_(f/l)": "puerta_delantera_der",
+  "passenger_door_(r/l)": "puerta_delantera_der",
+  "passenger_door_(r/r)": "puerta_delantera_der",
+  "passenger_door": "puerta_delantera_der",
+  "fender_(f/l)": "paragolpes_delantero",
+  "fender_(f/r)": "paragolpes_delantero",
+  "fender_(r/l)": "paragolpes_trasero",
+  "fender_(r/r)": "paragolpes_trasero",
+  "headlight_(l)": "faro_delantero_izq",
+  "headlight_(r)": "faro_delantero_der",
+  "rear_light_(l)": "paragolpes_trasero",
+  "rear_light_(r)": "paragolpes_trasero",
+  "car_boot": "capo",
+  "side_bumper(l)": "paragolpes_delantero",
+  "side_bumper(r)": "paragolpes_trasero"
+}

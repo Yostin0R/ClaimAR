@@ -1,0 +1,48 @@
+dataset:
+  name: "Car Parts Segmentation v2"
+  source_classes: 18
+  license: "CC BY 4.0"
+  source: "https://universe.roboflow.com/person-detector/car-parts-segmentation/dataset/2"
+mapping_notes:
+  - "Verificar visualmente si left/right sigue la orientación del vehículo antes de integrar con AR."
+  - "Las clases fuente excluidas no se convierten en piezas ClaimAR ni implican detección de daño."
+
+claimar_classes:
+  - id: 0
+    code: paragolpes_delantero
+    source_class: front_bumper
+  - id: 1
+    code: paragolpes_trasero
+    source_class: back_bumper
+  - id: 2
+    code: capo
+    source_class: hood
+  - id: 3
+    code: puerta_delantera_izq
+    source_class: front_left_door
+  - id: 4
+    code: puerta_delantera_der
+    source_class: front_right_door
+  - id: 5
+    code: puerta_trasera_izq
+    source_class: back_left_door
+  - id: 6
+    code: puerta_trasera_der
+    source_class: back_right_door
+  - id: 7
+    code: faro_delantero_izq
+    source_class: front_left_light
+  - id: 8
+    code: faro_delantero_der
+    source_class: front_right_light
+
+excluded_source_classes:
+  - back_glass
+  - back_left_light
+  - back_right_light
+  - front_glass
+  - left_mirror
+  - right_mirror
+  - tailgate
+  - trunk
+  - wheel

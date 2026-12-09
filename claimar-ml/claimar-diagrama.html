@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimAR - Diagrama Interactivo + Editor MD</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .header {
+      max-width: 1400px; margin: 0 auto 24px; text-align: center;
+    }
+    .header h1 { font-size: 1.75rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    .header p { color: #64748b; font-size: 1rem; }
+    .header .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; text-decoration: none;
+    }
+    .btn-primary { background: #1e293b; color: white; }
+    .btn-primary:hover { background: #0f172a; transform: translateY(-1px); }
+    .btn-secondary { background: #64748b; color: white; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-success { background: #166534; color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .legend {
+      max-width: 1400px; margin: 0 auto 16px;
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; font-size: 0.75rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: white; border-radius: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .legend-color { width: 12px; height: 12px; border-radius: 3px; border: 2px solid; }
+    .container { max-width: 1600px; margin: 0 auto; display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+    @media (max-width: 1100px) { .container { grid-template-columns: 1fr; } }
+    .panel { background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; }
+    .panel-header { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+    .panel-header h3 { font-size: 1rem; font-weight: 600; color: #0f172a; }
+    .panel-body { padding: 16px 20px; max-height: 70vh; overflow-y: auto; }
+    .mermaid { background: transparent; padding: 0; overflow: auto; }
+    .questions-grid { display: grid; gap: 10px; }
+    .q-card { background: #fef9c3; border: 2px solid #eab308; border-radius: 10px; padding: 14px; transition: all 0.15s; }
+    .q-card:hover { background: #fde68a; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(234,179,8,0.2); }
+    .q-card.answered { background: #dcfce7; border-color: #22c55e; }
+    .q-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .q-id { font-weight: 700; color: #854d0e; font-size: 0.7rem; text-transform: uppercase; background: #fef3c7; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .q-card.answered .q-id { background: #dcfce7; color: #166534; }
+    .q-title { flex: 1; font-weight: 600; color: #1e293b; font-size: 0.85rem; line-height: 1.3; }
+    .q-fields { display: grid; gap: 8px; }
+    .field-row { display: grid; grid-template-columns: 100px 1fr; gap: 8px; align-items: center; font-size: 0.8rem; }
+    .field-label { color: #64748b; font-weight: 500; }
+    .field-input, .field-select, .field-textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-family: inherit; font-size: 0.8rem; background: white; color: #1e293b;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+    .field-textarea { min-height: 60px; resize: vertical; }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; cursor: pointer; padding: 6px 10px; background: white; border: 1px solid #e2e8f0; border-radius: 6px; transition: all 0.15s; }
+    .checkbox-item:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .checkbox-item input { accent-color: #3b82f6; width: 16px; height: 16px; }
+    .checkbox-item.selected { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+    .status-bar { padding: 10px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 0.75rem; color: #64748b; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .status-dot.connected { background: #22c55e; }
+    .status-dot.changed { background: #f59e0b; }
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 8px; background: #1e293b; color: white; font-size: 0.85rem; box-shadow: 0 10px 40px rgba(0,0,0,0.2); z-index: 1000; opacity: 0; transform: translateY(20px); transition: all 0.3s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #166534; }
+    .toast.error { background: #991b1b; }
+    .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 16px 20px; border-top: 1px solid #e2e8f0; }
+    .zoom-info { text-align: center; font-size: 0.7rem; color: #94a3b8; padding: 0 20px 16px; }
+    @media (max-width: 768px) { body { padding: 12px; } .header h1 { font-size: 1.4rem; } .field-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ClaimAR — Arquitectura y Flujos</h1>
+    <p>Siniestros vehiculares · Flutter + API + IA + AR</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="connectBtn" onclick="connectMD()">🔗 Conectar MD</button>
+      <button class="btn btn-success" id="saveBtn" onclick="saveMD()" disabled>💾 Guardar en MD</button>
+      <button class="btn btn-secondary" onclick="downloadMD()">⬇️ Descargar MD</button>
+      <a href="CLAIMAR_PROJECT_SPEC.md" target="_blank" class="btn btn-secondary" style="text-decoration:none">📋 Abrir MD</a>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-color" style="background:#dbeafe;border-color:#3b82f6"></span> App Móvil (Flutter)</div>
+    <div class="legend-item"><span class="legend-color" style="background:#fef3c7;border-color:#f59e0b"></span> Backend / API</div>
+    <div class="legend-item"><span class="legend-color" style="background:#dcfce7;border-color:#22c55e"></span> Base de Datos</div>
+    <div class="legend-item"><span class="legend-color" style="background:#fce7f3;border-color:#ec4899"></span> IA / ML</div>
+    <div class="legend-item"><span class="legend-color" style="background:#e0e7ff;border-color:#6366f1"></span> AR / 3D</div>
+    <div class="legend-item"><span class="legend-color" style="background:#fff1f2;border-color:#ef4444"></span> Servicios Externos</div>
+    <div class="legend-item"><span class="legend-color" style="background:#f3f4f6;border-color:#6b7280"></span> Web / Dashboard</div>
+    <div class="legend-item"><span class="legend-color" style="background:#fef9c3;border-color:#eab308"></span> Pregunta Pendiente</div>
+  </div>
+
+  <div class="container">
+    <!-- Panel Izquierdo: Diagrama Mermaid -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>📐 Diagrama de Arquitectura</h3>
+        <span style="font-size:0.7rem;color:#94a3b8">Click en tarjetas derecha para responder</span>
+      </div>
+      <div class="panel-body">
+        <div class="mermaid" id="diagram">
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1e3a8a','primaryTextColor':'#0f172a','primaryBorderColor':'#3b82f6','lineColor':'#64748b','secondaryColor':'#fef3c7','secondaryTextColor':'#1e293b','tertiaryColor':'#dcfce7','background':'white','mainBkg':'white','nodeBorder':'#3b82f6','clusterBkg':'#f8fafc'}}}%%
+flowchart TB
+    classDef app fill:#dbeafe,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a;
+    classDef api fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,color:#92400e;
+    classDef db fill:#dcfce7,stroke:#22c55e,stroke-width:2px,color:#166534;
+    classDef ia fill:#fce7f3,stroke:#ec4899,stroke-width:2px,color:#9d174d;
+    classDef ar fill:#e0e7ff,stroke:#6366f1,stroke-width:2px,color:#312e81;
+    classDef ext fill:#fff1f2,stroke:#ef4444,stroke-width:2px,color:#991b1b;
+    classDef web fill:#f3f4f6,stroke:#6b7280,stroke-width:2px,color:#1f2937;
+    classDef pending fill:#fef9c3,stroke:#eab308,stroke-width:3px,stroke-dasharray: 5 5,color:#854d0e;
+
+    subgraph MOVIL["App Movil Inspector Flutter Android"]
+        direction TB
+        M_LOGIN["Login Roles Inspector"]
+        M_LISTA["Lista Casos Asignados Push"]
+        M_REGISTRO["Registro Siniestro 7 Angulos"]
+        M_CAMARA["Camara GPS Galeria"]
+        M_OFFLINE["SQLite Offline Cola Sync"]
+        M_AR_MOVIL["ARCore Nativo Mascaras"]
+        M_DETALLE["Detalle Caso Visual Dashboard"]
+        M_SHARE["Boton Compartir WA TG Link"]
+    end
+
+    subgraph WEB["Web Dashboard Flutter Web"]
+        direction TB
+        W_INFORME["Informe Publico token JWT"]
+        W_GALERIA["Galeria Fotos Zoom"]
+        W_MAPA["Mapa Accidente Google Maps"]
+        W_GAUGE["Severidad Gauge Animado"]
+        W_AR_WEB["AR Partes model-viewer WebXR"]
+        W_NAV["Nav Otros Casos localStorage"]
+        W_SHARE_W["Compartir Web"]
+    end
+
+    subgraph PANEL["Panel Ajustador React Nextjs"]
+        direction TB
+        P_LOGIN["Login Roles Ajustador Supervisor Admin"]
+        P_LISTA["Tabla Casos Filtros Bulk"]
+        P_DETALLE["Detalle Completo Comentarios"]
+        P_EXPORT["Exportar Excel PDF Reportes"]
+    end
+
+    subgraph API["API REST ClaimAR Backend"]
+        direction TB
+        A_AUTH["Auth JWT RBAC"]
+        A_CASOS["CRUD Casos Siniestros"]
+        A_EVIDENCIA["Evidencias Fotos EXIF GPS"]
+        A_IA["Clasificacion IA 4 Clases"]
+        A_AR["Modelos 3D Partes glb"]
+        A_NOTIF["Notificaciones FCM Push"]
+        A_INFORME["Generar Informe PDF Web"]
+        A_SYNC["Sincronizacion Offline Online"]
+        A_SHARE["Endpoint Compartir Token JWT"]
+    end
+
+    subgraph DB["PostgreSQL Object Storage"]
+        direction TB
+        DB_CASOS[("Casos Siniestros")]
+        DB_VEH[("Vehiculos Placa VIN")]
+        DB_PARTES[("Partes Paragolpes Capo Puertas")]
+        DB_DANOS[("Danios Parte Severidad Confianza")]
+        DB_FOTOS[("Fotos Object Storage Metadatos")]
+        DB_USERS[("Usuarios Roles Permisos")]
+        DB_AUDIT[("Auditoria Historial")]
+    end
+
+    subgraph IA_SVC["IA ML Vision Artificial"]
+        direction TB
+        IA_DETECT["Deteccion Partes YOLO"]
+        IA_CLASS["Clasificacion Severidad 4 Clases"]
+        IA_FRAUDE["Deteccion Anomalias Fraude"]
+        IA_DATASET["Datasets Sinteticos Kaggle"]
+    end
+
+    subgraph AR_SVC["AR 3D"]
+        direction TB
+        AR_MODELS["Modelos glb Genericos 8-11 Partes"]
+        AR_MASK["Mascaras Color Verde Amarillo Naranja Rojo"]
+        AR_WEBXR["WebXR Android Quick Look iOS"]
+        AR_FALLBACK["Fallback 3D Desktop"]
+    end
+
+    subgraph EXT["Servicios Externos"]
+        direction TB
+        EXT_MAPS["Google Maps SDK"]
+        EXT_FCM["Firebase Cloud Messaging"]
+        EXT_WHATSAPP["WhatsApp Business API"]
+        EXT_TELEGRAM["Telegram Bot API"]
+        EXT_STORAGE["Object Storage S3 MinIO GCS"]
+    end
+
+    M_LOGIN -->|HTTPS JWT| A_AUTH
+    M_LISTA -->|GET casos| A_CASOS
+    M_REGISTRO -->|POST casos Multipart| A_CASOS
+    M_CAMARA -->|Coords GPS| A_CASOS
+    M_OFFLINE -.->|Sync background| A_SYNC
+    M_DETALLE -->|GET informe-web| A_INFORME
+    M_SHARE -->|POST compartir| A_SHARE
+
+    W_INFORME -->|GET informe-web token| A_INFORME
+    W_GALERIA -->|GET evidencias| A_EVIDENCIA
+    W_MAPA -->|Coords| EXT_MAPS
+    W_AR_WEB -->|GET modelos partes| AR_MODELS
+    W_SHARE_W -->|Mismo enlace| A_SHARE
+
+    P_LOGIN -->|HTTPS JWT| A_AUTH
+    P_LISTA -->|GET casos filtros| A_CASOS
+    P_DETALLE -->|GET caso completo| A_CASOS
+    P_EXPORT -->|GET reportes| A_INFORME
+
+    A_CASOS <-->|SQL| DB_CASOS
+    A_CASOS <-->|SQL| DB_VEH
+    A_EVIDENCIA <-->|SQL Object| DB_FOTOS
+    A_EVIDENCIA <-->|SQL| DB_PARTES
+    A_EVIDENCIA <-->|SQL| DB_DANOS
+    A_AUTH <-->|SQL| DB_USERS
+    A_INFORME <-->|SQL| DB_AUDIT
+
+    A_IA -->|Fotos vehiculo| IA_DETECT
+    IA_DETECT -->|Partes detectadas| IA_CLASS
+    IA_CLASS -->|Severidad Confianza| A_CASOS
+    IA_DETECT -->|Anomalias| IA_FRAUDE
+    IA_FRAUDE -->|Alertas| A_CASOS
+
+    A_AR <-->|Sirve modelos| AR_MODELS
+    A_AR -->|Mascaras severidad| AR_MASK
+
+    A_NOTIF -->|Push tokens| EXT_FCM
+    A_SHARE -.->|Plantilla| EXT_WHATSAPP
+    A_SHARE -.->|Bot sendMessage| EXT_TELEGRAM
+    A_EVIDENCIA <-->|Subida Descarga| EXT_STORAGE
+    M_CAMARA -->|Places Geocoding| EXT_MAPS
+    W_MAPA -->|Maps JS API| EXT_MAPS
+
+    AR_MODELS -->|glb| AR_WEBXR
+    AR_MASK -->|Material color| AR_WEBXR
+    AR_WEBXR -.->|iOS Quick Look| AR_WEBXR
+    AR_WEBXR -->|Desktop| AR_FALLBACK
+
+    Q1["Q1 Canal Compartir MVP"]:::pending
+    Q2["Q2 Modelos 3D Partes"]:::pending
+    Q3["Q3 IA On-Device vs Server"]:::pending
+    Q4["Q4 Panel Ajustador Tech"]:::pending
+    Q5["Q5 Auth Web Informe"]:::pending
+    Q6["Q6 Object Storage"]:::pending
+    Q7["Q7 Color Semilla Tema"]:::pending
+    Q8["Q8 Canales Notificacion"]:::pending
+    Q9["Q9 Generacion PDF"]:::pending
+    Q10["Q10 Estrategia Sync Offline"]:::pending
+    Q11["Q11 Libreria AR Web"]:::pending
+    Q12["Q12 Datasets Entrenamiento IA"]:::pending
+
+    A_SHARE -.-> Q1
+    AR_MODELS -.-> Q2
+    A_IA -.-> Q3
+    PANEL -.-> Q4
+    W_INFORME -.-> Q5
+    EXT_STORAGE -.-> Q6
+    MOVIL -.-> Q7
+    EXT_FCM -.-> Q8
+    A_INFORME -.-> Q9
+    M_OFFLINE -.-> Q10
+    W_AR_WEB -.-> Q11
+    IA_DATASET -.-> Q12
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-secondary" onclick="zoomIn()">🔍+ Zoom In</button>
+        <button class="btn btn-secondary" onclick="zoomOut()">🔍- Zoom Out</button>
+        <button class="btn btn-secondary" onclick="resetZoom()">🎯 Reset</button>
+        <button class="btn btn-secondary" onclick="downloadSVG()">💾 SVG</button>
+        <button class="btn btn-secondary" onclick="downloadPNG()">🖼 PNG</button>
+      </div>
+      <div class="zoom-info">Rueda ratón = zoom | Arrastra = pan | Panel derecho = responder preguntas</div>
+    </div>
+
+    <!-- Panel Derecho: Preguntas + Respuestas -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>❓ Preguntas Pendientes (Q1-Q15)</h3>
+        <span id="answeredCount" style="font-size:0.7rem;color:#22c55e">0/15 respondidas</span>
+      </div>
+      <div class="panel-body">
+        <div class="questions-grid" id="questionsGrid">
+          <!-- Se llena dinámicamente -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="mdStatus">📄 MD: <span class="status-dot" id="statusDot"></span> <span id="statusText">No conectado</span></span>
+    <span id="changeStatus" style="display:none">⚠ <span class="status-dot changed"></span> Cambios sin guardar</span>
+  </div>
+
+  <!-- Fallback para iframe: input file normal (solo lectura) -->
+  <input type="file" id="fileInputFallback" accept=".md" style="display:none" onchange="loadMDFallback(event)">
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==================== DATOS PREGUNTAS ====================
+    const questionsData = {
+      Q1: {
+        title: "Canal Compartir MVP (Semana 16)",
+        options: [
+          { value: "telegram", label: "Telegram Bot (gratis, inmediato, sin verificación) — Recomendado MVP" },
+          { value: "whatsapp", label: "WhatsApp Business API (verificación Meta 2-4 sem, plantillas, costo)" },
+          { value: "both", label: "Ambos desde día 1 (más esfuerzo)" },
+          { value: "link_only", label: "Solo enlace copiar/pegar (sin botones WA/TG)" }
+        ],
+        type: "radio",
+        detail: "WhatsApp Business API requiere verificación de Meta (2-4 semanas), plantillas pre-aprobadas, costo por conversación. Telegram Bot es gratis, inmediato, sin verificación, límites generosos (30 msg/seg). Para MVP semana 16: ¿empezamos con Telegram y añadimos WhatsApp post-semestre?"
+      },
+      Q2: {
+        title: "Modelos 3D para AR (Partes Vehículo)",
+        options: [
+          { value: "generic", label: "Genéricos (8-12 modelos .glb/.usdz) — Viable semana 16, reutilizables" },
+          { value: "specific", label: "Específicos por marca/modelo/año (cientos de modelos) — Post-semestre" },
+          { value: "hybrid", label: "Híbrido: Genéricos para MVP, específicos para versiones futuras" },
+          { value: "photogrammetry", label: "Fotogrametría desde fotos inspector (experimental, no viable MVP)" }
+        ],
+        type: "radio",
+        detail: "Genéricos: 8-11 modelos .glb/.usdz reutilizables (paragolpes D/I, capó, 4 puertas, 2-4 faros). Viable semana 16. Específicos: cientos de modelos por marca/modelo/año, requiere artista 3D o compra assets. Recomendado: genéricos MVP + específicos post-MVP para marcas top (Chevrolet, Kia, Hyundai, Toyota)."
+      },
+      Q3: {
+        title: "IA On-Device vs Server-Side",
+        options: [
+          { value: "hybrid", label: "Híbrido (Recomendado): Detector partes on-device (ML Kit/TFLite) + Clasificador severidad + Anomalías server-side (Python)" },
+          { value: "ondevice", label: "Todo On-Device (TFLite completo) — Offline total, pero modelo grande >50MB, menos precisión" },
+          { value: "server", label: "Todo Server-Side (FastAPI + PyTorch) — Mejor precisión, requiere conexión siempre" },
+          { value: "mlkit_only", label: "ML Kit solo (clasificación imagen genérica) — No detecta partes específicas" }
+        ],
+        type: "radio",
+        detail: "On-device (ML Kit/TFLite): offline total, latencia ~0, modelo ≤20MB, precisión media. Server-side (Python/GPU): modelo grande (YOLOv8m, Detectron2), mejor precisión, requiere conexión. Híbrido recomendado: detector partes on-device (rápido, offline) + clasificador severidad + anomalías server (preciso)."
+      },
+      Q4: {
+        title: "Panel Ajustador/Supervisor Tecnología",
+        options: [
+          { value: "react", label: "React/Next.js + TypeScript (Recomendado: tablas, bulk, exports, SEO)" },
+          { value: "flutter", label: "Flutter Web (Un codebase, pero tablas/exports limitados)" },
+          { value: "hybrid", label: "Híbrido: Flutter Web para informe público + React para panel interno" }
+        ],
+        type: "radio",
+        detail: "React/Next.js: mejor para tablas complejas (sort, filter, paginate, bulk select), exports Excel/PDF avanzados, SEO, role-based UI, ecosistema admin panels (Refine, React-Admin). Flutter Web: un codebase, reusa widgets, pero tablas/exports limitados. Híbrido recomendado: Flutter Web para informe público + React para panel interno."
+      },
+      Q5: {
+        title: "Autenticación Web Informe Público",
+        options: [
+          { value: "jwt_url", label: "JWT en URL (Token firmado, exp 7 días) — Público solo lectura, sin login — Recomendado" },
+          { value: "login_required", label: "Login obligatorio (cliente/ajustador externo con credenciales)" },
+          { value: "mixed", label: "Mixto: Público con token (solo lectura), Acciones requieren login" },
+          { value: "magic_link", label: "Magic Link email (envía enlace temporal al email del cliente)" }
+        ],
+        type: "radio",
+        detail: "JWT en URL (firmado RS256, expiración 7 días): cliente abre enlace sin login, solo lectura. Login obligatorio: cliente crea cuenta, ve historial. Mixto recomendado: público con token (solo lectura) + login para ajustador/supervisor (acciones escribir)."
+      },
+      Q6: {
+        title: "Object Storage (Fotos + Modelos 3D)",
+        options: [
+          { value: "minio", label: "MinIO (Self-hosted, compatible S3, gratis) — Recomendado MVP en VPS" },
+          { value: "s3", label: "AWS S3 (Estándar, costo por GB/request)" },
+          { value: "gcs", label: "Google Cloud Storage (Integrado si usas Cloud Run)" },
+          { value: "firebase", label: "Firebase Storage (Fácil, caro a escala)" },
+          { value: "local", label: "Local filesystem + Nginx (Solo dev, no producción)" }
+        ],
+        type: "radio",
+        detail: "MinIO (self-hosted VPS, compatible S3, gratis, control total) — recomendado MVP. AWS S3/GCS: estándar enterprise, pay-per-use, CDN nativo. Firebase Storage: fácil, caro a escala (>5GB). Cloudflare R2: compatible S3, zero egress, barato. Para MVP: MinIO en VPS."
+      },
+      Q7: {
+        title: "Color Semilla Tema Material 3",
+        options: [
+          { value: "blue", label: "Azul Aseguradora #1565C0 / #1E3A8A (Confianza, profesional) — Recomendado" },
+          { value: "green", label: "Verde #2E7D32 (Crecimiento, seguridad)" },
+          { value: "orange", label: "Naranja #E65100 (Urgencia, atención)" },
+          { value: "custom", label: "Otro (especificar hex abajo)" }
+        ],
+        type: "radio",
+        detail: "Color semilla genera toda la paleta Material 3 automáticamente. Azul aseguradora (#1565C0 / #1E3A8A) = confianza, profesional. Verde (#2E7D32) = crecimiento, seguridad. Naranja (#E65100) = urgencia, atención. Recomendado: azul aseguradora.",
+        extraField: { type: "text", label: "Hex personalizado", placeholder: "#1A2B3C" }
+      },
+      Q8: {
+        title: "Canales Notificación (Más allá de Push)",
+        options: [
+          { value: "push_only", label: "Solo Push (FCM) — Gratis, inmediato, móvil — MVP" },
+          { value: "push_email", label: "Push + Email (SendGrid/Mailgun) — Para informes completados, reportes semanales" },
+          { value: "push_email_sms", label: "Push + Email + SMS (Twilio) — Alto alcance, costo significativo" },
+          { value: "webhook", label: "Webhook personalizado (para integrar con sistemas cliente)" }
+        ],
+        type: "checkbox",
+        detail: "Push (FCM): gratis, inmediato, móvil — MVP. Email (SendGrid/Mailgun): costo, bueno para informes completados, reportes semanales, registro. SMS (Twilio): caro, alto alcance, 2FA, alertas críticas. Post-MVP: push + email para informes."
+      },
+      Q9: {
+        title: "Generación Informe PDF",
+        options: [
+          { value: "hybrid", label: "Híbrido (Recomendado): Backend (WeasyPrint/ReportLab) PDF oficial + Flutter Web printing para 'Descargar PDF' simple" },
+          { value: "backend", label: "Solo Backend (Python) — Control total, fuentes, layout complejo" },
+          { value: "flutter", label: "Solo Flutter Web — Reusa widgets visuales exactos, pero rendering canvas→PDF limitado" },
+          { value: "latex", label: "LaTeX + Pandoc — Calidad editorial, curva aprendizaje" }
+        ],
+        type: "radio",
+        detail: "Backend (Python WeasyPrint/ReportLab/Jinja2+wkhtmltopdf): control total, fuentes, layout complejo, PDF oficial legal. Flutter Web (printing+pdf packages): reusa widgets visuales exactos, pero rendering canvas→PDF tiene límites. Híbrido recomendado: backend PDF oficial + Flutter Web 'Descargar como PDF' simple."
+      },
+      Q10: {
+        title: "Estrategia Sincronización Offline",
+        options: [
+          { value: "hybrid", label: "Híbrido (Recomendado): Auto en WiFi + batería >20% (WorkManager) + Botón manual 'Sincronizar ahora' siempre visible" },
+          { value: "auto", label: "Solo Automática (WorkManager periodic) — Menos control usuario" },
+          { value: "manual", label: "Solo Manual (Botón) — Usuario decide cuándo gasta datos" },
+          { value: "foreground", label: "Solo al abrir app (Foreground sync) — Simple, puede retrasar" }
+        ],
+        type: "radio",
+        detail: "Automática (WorkManager 15min WiFi+batería>20%): transparente, pero menos control. Manual (botón 'Sincronizar ahora'): usuario decide cuándo gasta datos. Híbrido recomendado: auto en WiFi + botón manual siempre visible — lo mejor de ambos mundos."
+      },
+      Q11: {
+        title: "Librería AR Web",
+        options: [
+          { value: "modelviewer", label: "<model-viewer> + model_viewer_plus (Dart wrapper) — Declarativo, WebXR + AR Quick Look automático, fácil — Recomendado MVP" },
+          { value: "threejs", label: "Three.js vía dart:js_interop — Control total, ecosistema maduro, más código bridge" },
+          { value: "threedart", label: "three_dart (Dart puro) — Sin bridge JS, pero menos features que Three.js" },
+          { value: "eighthwall", label: "8th Wall (Pago) — Robusto, multiplataforma, pero licencia costosa" }
+        ],
+        type: "radio",
+        detail: "<model-viewer> + model_viewer_plus (Dart wrapper): declarativo, WebXR + AR Quick Look automático, fácil — recomendado MVP. Three.js vía dart:js_interop: control total, ecosistema maduro, más código bridge. three_dart (Dart puro): sin bridge JS, pero menos features. 8th Wall: robusto, pago."
+      },
+      Q12: {
+        title: "Datasets Entrenamiento IA",
+        options: [
+          { value: "mixed", label: "Mixto (Recomendado): Kaggle Car Damage + COCO adaptado (entrenar) + Renders 3D Blender controlados (validar edge cases)" },
+          { value: "public_only", label: "Solo Datasets Públicos (Kaggle, COCO, Roboflow) — Gratis, real, pero ruido y gaps" },
+          { value: "renders_only", label: "Solo Renders 3D (Blender) — Control total daños/iluminación/ángulos, requiere artista 3D" },
+          { value: "real_only", label: "Solo Fotos Reales (Taller convenio) — Más realista, pero lento recolectar/etiquetar" }
+        ],
+        type: "radio",
+        detail: "Datasets públicos (Kaggle Car Damage, COCO vehicle-parts): gratis, real, pero ruido y gaps. Renders 3D Blender: control total daños/iluminación/ángulos, requiere artista 3D. Mixto recomendado: públicos para entrenar base + renders controlados para validar edge cases + fotos reales (taller/chatarrería) para fine-tuning."
+      },
+      Q13: {
+        title: "Backend Language/Framework (Confirmación)",
+        options: [
+          { value: "fastapi", label: "Python FastAPI (Async, OpenAPI auto, IA nativo, SQLAlchemy 2.0) — Definido" },
+          { value: "nestjs", label: "Node.js NestJS/Express (TypeScript end-to-end con panel)" },
+          { value: "go", label: "Go Gin/Fiber (Performance, single binary)" },
+          { value: "dart", label: "Dart DartFrog/Shelf (Mismo lenguaje Flutter)" }
+        ],
+        type: "radio",
+        detail: "Python FastAPI: Async, OpenAPI automático, IA nativo (PyTorch/TensorFlow), SQLAlchemy 2.0, typing moderno. Node.js: TypeScript end-to-end con panel React. Go: performance, single binary, buen para microservicios. Dart: mismo lenguaje Flutter, pero ecosistema backend inmaduro. Confirmado: FastAPI."
+      },
+      Q14: {
+        title: "Base de Datos (Confirmación)",
+        options: [
+          { value: "postgres", label: "PostgreSQL 16+ (Relacional, JSONB, PostGIS para GPS, maduro) — Definido" },
+          { value: "timescale", label: "PostgreSQL + TimescaleDB (Si hay series temporales masivas)" },
+          { value: "mongo", label: "MongoDB (Documentos, flexible schema)" },
+          { value: "sqlite_dev", label: "SQLite (solo dev) + Postgres (prod)" }
+        ],
+        type: "radio",
+        detail: "PostgreSQL 16+: Relacional, JSONB, PostGIS para GPS, maduro, extensiones, performance comprobado. TimescaleDB: si hay métricas temporales masivas (IoT, telemetría). MongoDB: documentos, schema flexible, pero menos consistencia transaccional. Confirmado: PostgreSQL."
+      },
+      Q15: {
+        title: "Hosting Producción",
+        options: [
+          { value: "vps", label: "VPS (DigitalOcean/Hetzner/Contabo) + Docker Compose — Control total, costo fijo ~$20-50/mes — Recomendado MVP" },
+          { value: "cloudrun", label: "Google Cloud Run (Serverless, escala a 0, pay-per-use)" },
+          { value: "aws", label: "AWS ECS/Fargate (Enterprise, más complejo)" },
+          { value: "k8s", label: "Kubernetes (GKE/EKS/DOKS) — Overkill para MVP" }
+        ],
+        type: "radio",
+        detail: "VPS + Docker Compose: control total, costo fijo predecible ($20-50/mes), simple para MVP. Cloud Run: serverless, escala a cero, pay-per-use, bueno si tráfico variable. AWS ECS/Fargate: enterprise, más setup. K8S: overkill para MVP. Recomendado: VPS."
+      }
+    };
+
+    // ==================== ESTADO ====================
+    let mdFileHandle = null;
+    let mdContent = '';
+    let answers = {};
+    let hasChanges = false;
+    let currentZoom = 1;
+
+    // ==================== INICIALIZACIÓN ====================
+    mermaid.initialize({
+      startOnLoad: true,
+      flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+      securityLevel: 'loose',
+      fontFamily: 'Segoe UI, system-ui, sans-serif'
+    });
+
+    // Renderizar preguntas
+    renderQuestions();
+
+    // Cargar respuestas de localStorage si existen
+    loadLocalAnswers();
+
+    // ==================== FUNCIONES MD ====================
+    async function connectMD() {
+      // Detectar si estamos en iframe (Browser pane de Claude)
+      const inIframe = window.self !== window.top;
+
+      if (!('showOpenFilePicker' in window)) {
+        showToast('❌ Tu navegador no soporta File System Access API. Usa Chrome/Edge/Opera.', 'error');
+        return;
+      }
+
+      if (inIframe) {
+        showToast('⚠️ Estás en un iframe (Browser pane). La API de archivos no funciona aquí.', 'error');
+        setTimeout(() => {
+          showToast('👉 Abre el HTML directamente en Chrome/Edge: doble click en el archivo o arrastra a pestaña nueva.', 'error');
+        }, 2000);
+        // Fallback: permitir cargar via input file (solo lectura)
+        document.getElementById('fileInputFallback').click();
+        return;
+      }
+
+      try {
+        // Pedir permiso readwrite desde el inicio
+        [mdFileHandle] = await window.showOpenFilePicker({
+          types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }],
+          excludeAcceptAllOption: true,
+          multiple: false
+        });
+
+        // Verificar/solicitar permiso de escritura
+        let permission = await mdFileHandle.queryPermission({ mode: 'readwrite' });
+        if (permission !== 'granted') {
+          permission = await mdFileHandle.requestPermission({ mode: 'readwrite' });
+        }
+        if (permission !== 'granted') {
+          showToast('⚠️ Conectado solo lectura. Para guardar, acepta permiso escritura al dar a Guardar.', 'error');
+        }
+
+        const file = await mdFileHandle.getFile();
+        mdContent = await file.text();
+        updateStatus('connected', 'Conectado ✓' + (permission === 'granted' ? ' (R/W)' : ' (R)'));
+        showToast('✅ MD conectado: ' + file.name, 'success');
+        extractAnswersFromMD();
+        renderQuestions();
+        document.getElementById('saveBtn').disabled = false;
+      } catch (e) {
+        if (e.name !== 'AbortError') {
+          console.error('Error conectando MD:', e);
+          showToast('❌ Error: ' + e.message, 'error');
+        }
+      }
+    }
+
+    async function saveMD() {
+      if (!mdFileHandle) {
+        showToast('❌ Primero conecta el MD', 'error');
+        return;
+      }
+      try {
+        // IMPORTANTE: Solicitar permiso de escritura explícito
+        const permission = await mdFileHandle.requestPermission({ mode: 'readwrite' });
+        if (permission !== 'granted') {
+          showToast('❌ Permiso de escritura denegado. Acepta el diálogo del navegador.', 'error');
+          return;
+        }
+
+        const updatedMD = injectAnswersIntoMD(mdContent);
+        const writable = await mdFileHandle.createWritable();
+        await writable.write(updatedMD);
+        await writable.close();
+        mdContent = updatedMD;
+        hasChanges = false;
+        updateStatus('connected', 'Guardado ✓');
+        updateChangeStatus(false);
+        showToast('✅ MD guardado correctamente en disco', 'success');
+      } catch (e) {
+        console.error('Error guardando MD:', e);
+        showToast('❌ Error guardando: ' + e.message, 'error');
+      }
+    }
+
+    function downloadMD() {
+      const updatedMD = injectAnswersIntoMD(mdContent || getDefaultMD());
+      const blob = new Blob([updatedMD], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CLAIMAR_PROJECT_SPEC.md';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇️ MD descargado', 'success');
+    }
+
+    function getDefaultMD() {
+      return `# ClaimAR — Especificación Completa\n\n> Proyecto Integrador UIDE\n\n## 16. Preguntas Pendientes\n\n`;
+    }
+
+    // ==================== EXTRACCIÓN/INYECCIÓN RESPUESTAS ====================
+    function extractAnswersFromMD() {
+      const lines = mdContent.split('\n');
+      let inQuestions = false;
+      let currentQ = null;
+      let currentDecision = '';
+
+      for (const line of lines) {
+        if (line.startsWith('### Q') && line.includes(':')) {
+          const match = line.match(/### (Q\d+):/);
+          if (match) {
+            currentQ = match[1];
+            currentDecision = '';
+            inQuestions = true;
+          }
+        } else if (inQuestions && currentQ) {
+          if (line.startsWith('**Decisión:**')) {
+            currentDecision = line.replace('**Decisión:**', '').trim();
+            if (currentDecision) {
+              answers[currentQ] = { decision: currentDecision };
+            }
+          } else if (line.startsWith('---') || line.startsWith('## ')) {
+            inQuestions = false;
+            currentQ = null;
+          }
+        }
+      }
+    }
+
+    function injectAnswersIntoMD(originalMD) {
+      let lines = originalMD.split('\n');
+      const newLines = [];
+      let inQuestions = false;
+      let currentQ = null;
+      let skipUntilNext = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (line.startsWith('### Q') && line.includes(':')) {
+          const match = line.match(/### (Q\d+):/);
+          if (match) {
+            currentQ = match[1];
+            inQuestions = true;
+            newLines.push(line);
+            continue;
+          }
+        }
+
+        if (inQuestions && currentQ) {
+          if (line.startsWith('**Decisión:**')) {
+            // Reemplazar decisión
+            const answer = answers[currentQ];
+            if (answer && answer.decision) {
+              newLines.push('**Decisión:** ' + answer.decision);
+            } else {
+              newLines.push(line);
+            }
+            skipUntilNext = true;
+            continue;
+          } else if (skipUntilNext && (line.startsWith('---') || line.startsWith('## '))) {
+            skipUntilNext = false;
+          } else if (skipUntilNext) {
+            continue; // Saltar líneas hasta el separador
+          }
+        }
+
+        newLines.push(line);
+
+        if (line.startsWith('---') && inQuestions) {
+          inQuestions = false;
+          currentQ = null;
+        }
+      }
+
+      return newLines.join('\n');
+    }
+
+    // ==================== RENDER PREGUNTAS ====================
+    function renderQuestions() {
+      const grid = document.getElementById('questionsGrid');
+      grid.innerHTML = '';
+
+      Object.entries(questionsData).forEach(([qid, q]) => {
+        const card = document.createElement('div');
+        card.className = 'q-card' + (answers[qid] ? ' answered' : '');
+        card.dataset.qid = qid;
+
+        let fieldsHtml = '';
+        if (q.type === 'radio') {
+          fieldsHtml = `
+            <div class="field-row">
+              <span class="field-label">Opción:</span>
+              <select class="field-select" data-field="option" onchange="updateAnswer('${qid}', 'option', this.value)">
+                <option value="">— Seleccionar —</option>
+                ${q.options.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('')}
+              </select>
+            </div>`;
+          if (q.extraField) {
+            fieldsHtml += `
+              <div class="field-row">
+                <span class="field-label">${q.extraField.label}:</span>
+                <input type="text" class="field-input" data-field="extra" placeholder="${q.extraField.placeholder}" oninput="updateAnswer('${qid}', 'extra', this.value)">
+              </div>`;
+          }
+        } else if (q.type === 'checkbox') {
+          fieldsHtml = '<div class="checkbox-group">';
+          q.options.forEach(opt => {
+            fieldsHtml += `
+              <label class="checkbox-item" data-value="${opt.value}">
+                <input type="checkbox" value="${opt.value}" onchange="toggleCheckbox('${qid}', this)">
+                ${opt.label}
+              </label>`;
+          });
+          fieldsHtml += '</div>';
+        }
+        fieldsHtml += `
+          <div class="field-row">
+            <span class="field-label">Decisión:</span>
+            <textarea class="field-textarea" data-field="decision" placeholder="Escribe tu decisión/resumen aquí..." oninput="updateAnswer('${qid}', 'decision', this.value)"></textarea>
+          </div>`;
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-id">${qid}</span>
+            <span class="q-title">${q.title}</span>
+          </div>
+          <div class="q-fields">${fieldsHtml}</div>
+        `;
+        grid.appendChild(card);
+
+        // Restaurar valores guardados
+        if (answers[qid]) {
+          restoreAnswerInCard(card, qid, q);
+        }
+      });
+      updateAnsweredCount();
+    }
+
+    function restoreAnswerInCard(card, qid, q) {
+      const ans = answers[qid];
+      if (q.type === 'radio') {
+        const select = card.querySelector('[data-field="option"]');
+        if (select && ans.option) select.value = ans.option;
+        if (q.extraField) {
+          const extra = card.querySelector('[data-field="extra"]');
+          if (extra && ans.extra) extra.value = ans.extra;
+        }
+      } else if (q.type === 'checkbox') {
+        const checkboxes = card.querySelectorAll('.checkbox-item input');
+        if (ans.options) {
+          ans.options.forEach(val => {
+            checkboxes.forEach(cb => { if (cb.value === val) cb.checked = true; });
+          });
+          updateCheckboxStyles(card);
+        }
+      }
+      const decision = card.querySelector('[data-field="decision"]');
+      if (decision && ans.decision) decision.value = ans.decision;
+    }
+
+    function updateCheckboxStyles(card) {
+      card.querySelectorAll('.checkbox-item').forEach(item => {
+        const input = item.querySelector('input');
+        if (input.checked) item.classList.add('selected');
+        else item.classList.remove('selected');
+      });
+    }
+
+    function updateAnswer(qid, field, value) {
+      if (!answers[qid]) answers[qid] = {};
+      if (field === 'option') answers[qid].option = value;
+      else if (field === 'extra') answers[qid].extra = value;
+      else if (field === 'decision') answers[qid].decision = value;
+
+      const card = document.querySelector(`.q-card[data-qid="${qid}"]`);
+      if (card) {
+        const hasValue = answers[qid].option || answers[qid].extra || (answers[qid].options?.length) || answers[qid].decision;
+        card.classList.toggle('answered', !!hasValue);
+      }
+      hasChanges = true;
+      updateChangeStatus(true);
+      updateAnsweredCount();
+      saveLocalAnswers();
+    }
+
+    function toggleCheckbox(qid, input) {
+      if (!answers[qid]) answers[qid] = { options: [] };
+      if (!answers[qid].options) answers[qid].options = [];
+      const val = input.value;
+      if (input.checked) {
+        if (!answers[qid].options.includes(val)) answers[qid].options.push(val);
+      } else {
+        answers[qid].options = answers[qid].options.filter(v => v !== val);
+      }
+      const card = document.querySelector(`.q-card[data-qid="${qid}"]`);
+      updateCheckboxStyles(card);
+      const hasValue = answers[qid].options.length > 0 || answers[qid].decision;
+      card.classList.toggle('answered', hasValue);
+      hasChanges = true;
+      updateChangeStatus(true);
+      updateAnsweredCount();
+      saveLocalAnswers();
+    }
+
+    function updateAnsweredCount() {
+      const answered = Object.values(answers).filter(a => a.option || a.extra || (a.options?.length) || a.decision).length;
+      document.getElementById('answeredCount').textContent = `${answered}/15 respondidas`;
+    }
+
+    function updateStatus(type, text) {
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      dot.className = 'status-dot ' + (type === 'connected' ? 'connected' : '');
+      txt.textContent = text;
+    }
+
+    function updateChangeStatus(changed) {
+      document.getElementById('changeStatus').style.display = changed ? 'inline' : 'none';
+    }
+
+    // ==================== LOCALSTORAGE ====================
+    function saveLocalAnswers() {
+      localStorage.setItem('claimar_answers', JSON.stringify(answers));
+    }
+
+    function loadLocalAnswers() {
+      const saved = localStorage.getItem('claimar_answers');
+      if (saved) {
+        try { answers = JSON.parse(saved); } catch {}
+      }
+    }
+
+    // Fallback para iframe: input file normal (solo lectura)
+    function loadMDFallback(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        mdContent = e.target.result;
+        extractAnswersFromMD();
+        renderQuestions();
+        updateStatus('connected', 'Cargado (solo lectura)');
+        showToast('✅ MD cargado (modo solo lectura). Para guardar: ⬇️ Descargar MD', 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== ZOOM / EXPORT DIAGRAMA ====================
+    function applyZoom() {
+      const svg = document.querySelector('.mermaid svg');
+      if (svg) { svg.style.transform = `scale(${currentZoom})`; svg.style.transformOrigin = 'center top'; }
+    }
+    function zoomIn() { currentZoom = Math.min(currentZoom * 1.2, 3); applyZoom(); }
+    function zoomOut() { currentZoom = Math.max(currentZoom / 1.2, 0.3); applyZoom(); }
+    function resetZoom() { currentZoom = 1; applyZoom(); }
+
+    function downloadSVG() {
+      const svg = document.querySelector('.mermaid svg');
+      if (svg) {
+        const clone = svg.cloneNode(true); clone.style.transform = 'none';
+        const blob = new Blob([new XMLSerializer().serializeToString(clone)], {type: 'image/svg+xml'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'claimar-arquitectura.svg'; a.click();
+      }
+    }
+
+    function downloadPNG() {
+      const svg = document.querySelector('.mermaid svg');
+      if (svg) {
+        const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+        const data = new XMLSerializer().serializeToString(svg);
+        const img = new Image(); img.onload = () => {
+          canvas.width = img.width * currentZoom; canvas.height = img.height * currentZoom;
+          ctx.scale(currentZoom, currentZoom); ctx.drawImage(img, 0, 0);
+          canvas.toBlob(blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'claimar-arquitectura.png'; a.click(); });
+        }; img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(data)));
+      }
+    }
+
+    // ==================== TOAST ====================
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast show ' + (type || '');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>

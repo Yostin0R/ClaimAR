@@ -1,0 +1,170 @@
+# ClaimAR ML - DVC Pipeline
+# Pipeline reproductible para procesamiento datos y entrenamiento
+
+stages:
+
+  # ============================================================
+  # STAGE 1: Procesar prices_dataset.csv -> repair_costs_reference.csv
+  # ============================================================
+  process_prices:
+    cmd: python notebooks/01_explore_prices.ipynb --execute 2>&1 | tail -20
+    deps:
+      - data/raw/prices_dataset.csv
+      - notebooks/01_explore_prices.ipynb
+      - params.yaml
+    outs:
+      - data/processed/repair_costs_reference.csv
+      - data/processed/part_mapping.json
+    params:
+      - prices
+      - rules_engine
+    desc: "Procesa dataset precios repuestos -> tabla referencia costos por parte×operación×marca×año"
+
+  # ============================================================
+  # STAGE 2: Procesar repair_orders.csv -> repair_times_reference.csv
+  # ============================================================
+  process_repair_orders:
+    cmd: python notebooks/02_explore_repair_orders.ipynb --execute 2>&1 | tail -20
+    deps:
+      - data/raw/repair_orders.csv
+      - notebooks/02_explore_repair_orders.ipynb
+      - params.yaml
+    outs:
+      - data/processed/repair_times_reference.csv
+      - data/processed/fault_mapping.json
+    params:
+      - repair_orders
+      - rules_engine
+    desc: "Procesa órdenes reparación reales -> tabla tiempos base por fault_type×severidad×edad"
+
+  # ============================================================
+  # STAGE 3: Validar Rules Engine Stage 1 con datos de referencia
+  # ============================================================
+  validate_rules_engine:
+    cmd: python src/claimar_ml/rules_engine.py
+    deps:
+      - src/claimar_ml/rules_engine.py
+      - data/processed/repair_costs_reference.csv
+      - data/processed/repair_times_reference.csv
+      - params.yaml
+    outs:
+      - reports/rules_engine_validation.json
+    params:
+      - rules_engine
+    desc: "Valida Rules Engine Stage 1 con casos de prueba y genera reporte"
+
+  # ============================================================
+  # STAGE 4: Etiquetado VehicleMex (manual - CVAT)
+  # ============================================================
+  # Nota: Este stage es manual, se ejecuta fuera de DVC
+  # label_vehiclemex:
+  #   cmd: echo "Ejecutar etiquetado en CVAT -> data/labeled/vehiclemex_100_pilot/"
+  #   deps:
+  #     - data/raw/vehiclemex_sample.csv
+  #   outs:
+  #     - data/labeled/vehiclemex_100_pilot/
+  #   desc: "Etiquetar 100 imgs VehicleMex en CVAT (partes + severidad)"
+
+  # ============================================================
+  # STAGE 5: Entrenar Baseline YOLOv8n-seg (Detector Partes)
+  # ============================================================
+  train_yolo:
+    cmd: python src/claimar_ml/train_yolo.py
+    deps:
+      - src/claimar_ml/train_yolo.py
+      - data/labeled/vehiclemex_100_pilot/
+      - params.yaml
+    outs:
+      - models/yolo_partes_best.pt
+      - models/yolo_partes_last.pt
+      - reports/yolo_training_metrics.json
+    params:
+      - training.yolo
+    desc: "Entrena YOLOv8n-seg detector 8 partes vehículo + vehículo_completo"
+
+  # ============================================================
+  # STAGE 6: Entrenar Baseline EfficientNet-B0 (Clasificador Severidad)
+  # ============================================================
+  train_classifier:
+    cmd: python src/claimar_ml/train_classifier.py
+    deps:
+      - src/claimar_ml/train_classifier.py
+      - data/labeled/vehiclemex_100_pilot/
+      - params.yaml
+    outs:
+      - models/severity_classifier_best.pth
+      - reports/classifier_training_metrics.json
+    params:
+      - training.classifier
+    desc: "Entrena EfficientNet-B0 clasificador severidad 4 clases por parte"
+
+  # ============================================================
+  # STAGE 7: Generar Dataset Residuals (Stage 2 ML)
+  # ============================================================
+  generate_residuals:
+    cmd: python src/claimar_ml/generate_residuals.py
+    deps:
+      - src/claimar_ml/generate_residuals.py
+      - data/processed/repair_costs_reference.csv
+      - data/processed/repair_times_reference.csv
+      - data/processed/repair_orders.csv
+      - params.yaml
+    outs:
+      - data/processed/residuals_train.parquet
+      - data/processed/residuals_test.parquet
+    params:
+      - training.xgboost
+    desc: "Genera dataset residuals (costo_real - costo_rules) para Stage 2 XGBoost"
+
+  # ============================================================
+  # STAGE 8: Entrenar Stage 2 XGBoost (Residual Costos/Tiempos)
+  # ============================================================
+  train_xgboost:
+    cmd: python src/claimar_ml/train_xgboost.py
+    deps:
+      - src/claimar_ml/train_xgboost.py
+      - data/processed/residuals_train.parquet
+      - params.yaml
+    outs:
+      - models/xgboost_cost_residual.pkl
+      - models/xgboost_time_residual.pkl
+      - reports/xgboost_training_metrics.json
+    params:
+      - training.xgboost
+    desc: "Entrena XGBoost residual sobre salida Rules Engine Stage 1"
+
+  # ============================================================
+  # STAGE 9: Evaluación Integrada + Métricas Objetivo
+  # ============================================================
+  evaluate_integrated:
+    cmd: python src/claimar_ml/evaluate_integrated.py
+    deps:
+      - src/claimar_ml/evaluate_integrated.py
+      - models/yolo_partes_best.pt
+      - models/severity_classifier_best.pth
+      - models/xgboost_cost_residual.pkl
+      - models/xgboost_time_residual.pkl
+      - data/processed/residuals_test.parquet
+      - params.yaml
+    outs:
+      - reports/integrated_evaluation.json
+      - reports/metrics_vs_targets.json
+    params:
+      - training.targets
+    desc: "Evalúa pipeline completo vs métricas objetivo CLAIMAR_PROJECT_SPEC.md §5.2"
+
+  # ============================================================
+  # STAGE 10: Exportar Modelos ONNX/TFLite (On-Device)
+  # ============================================================
+  export_models:
+    cmd: python src/claimar_ml/export_models.py
+    deps:
+      - src/claimar_ml/export_models.py
+      - models/yolo_partes_best.pt
+      - models/severity_classifier_best.pth
+    outs:
+      - models/yolo_partes.onnx
+      - models/yolo_partes.tflite
+      - models/severity_classifier.onnx
+      - models/severity_classifier.tflite
+    desc: "Exporta modelos a ONNX/TFLite para deployment on-device (Android)"
