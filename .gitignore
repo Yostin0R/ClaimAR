@@ -1,3 +1,11 @@
 /.agents/
 /skills-lock.json
 /carro gbl imagen.glb
+
+# Entregas y respaldos locales de la auditoría S6 (no van al repo)
+/GPE_S6_*
+/GTA_S6_*
+/_antes_s6/
+/stitch/
+/web_antes.tgz
+/web_despues.tgz
