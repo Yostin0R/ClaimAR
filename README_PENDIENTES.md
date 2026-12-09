@@ -28,7 +28,7 @@ tema, navegación), **Santiago** (backend y datos), **Derki** (IA y cámara/AR).
 
 | Rama | Estado respecto a `main` | Acción |
 |------|--------------------------|--------|
-| `auditoria-s6` (PR #7) | 7 commits por delante, **sin conflictos** con `main`. Corrige issues #1 y #5 y protege rutas privadas. | Revisar y fusionar (tarea G‑1). |
+| `auditoria-s6` (PR #7) | **Fusionada** en `main` el 9 de diciembre de 2026. Corrige issues #1 y #5 y protege rutas privadas. | Se puede borrar la rama. |
 | `derky` | 5 commits propios y 6 de `main` que no tiene. **Choca con `main`** (tema, pantallas, README, spec). Trae ~80 MB de binarios (`best.pt`, `last.pt`, `yolov8n-seg.pt`, `mlflow.db`, `runs/`). | Limpiar y fusionar en partes (tarea G‑2). |
 | `ia` | Subconjunto viejo de `derky` (1 commit). | Borrar cuando `derky` esté fusionada. |
 
@@ -52,7 +52,7 @@ punta a punta con datos reales.
 
 ### G. Ordenar el repositorio (primero, es rápido)
 
-- [ ] **G‑1 · Fusionar la auditoría S6** — *Yostin*
+- [x] **G‑1 · Fusionar la auditoría S6** — *Yostin*
   Revisar y fusionar el PR #7 (`auditoria-s6`). Cierra los issues #1 y #5.
   *Hecho cuando:* `main` contiene los 7 commits y `flutter analyze` / `flutter test` pasan.
 - [ ] **G‑2 · Traer el trabajo de IA de la rama `derky` sin romper `main`** — *Derki (con Yostin)*
