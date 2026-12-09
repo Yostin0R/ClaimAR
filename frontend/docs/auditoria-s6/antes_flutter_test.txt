@@ -1,0 +1,64 @@
+00:00 +0: loading D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart
+00:00 +0: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +1: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +2: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +3: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +4: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +5: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +6: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +7: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +8: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +9: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +10: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +11: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +12: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +13: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+00:00 +14: D:/Universidad/Proyecto 5/frontend/test/accident_map_test.dart: el mapa muestra dirección, coordenadas y atribución OSM
+  [1m[flutter_map][0m
+    We want to help keep OpenStreetMap available for everyone. Our examples
+    and demo app use the public tile servers, but they are NOT free to use by
+    everyone! Please review whether the OpenStreetMap tile servers are suitable
+    for your project.
+    See:
+      * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+      * https://docs.fleaflet.dev/osm-warn for more information about this warning
+00:00 +15: D:/Universidad/Proyecto 5/frontend/test/adaptable_test.dart: Navegación principal: barra < 600 <= riel Teléfono vertical usa NavigationBar
+00:01 +16: D:/Universidad/Proyecto 5/frontend/test/adaptable_test.dart: Navegación principal: barra < 600 <= riel Teléfono vertical usa NavigationBar
+00:01 +17: D:/Universidad/Proyecto 5/frontend/test/adaptable_test.dart: Navegación principal: barra < 600 <= riel Teléfono vertical usa NavigationBar
+00:01 +18: D:/Universidad/Proyecto 5/frontend/test/adaptable_test.dart: Navegación principal: barra < 600 <= riel Teléfono vertical usa NavigationBar
+00:01 +19: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +20: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +21: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +22: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +23: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +24: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +25: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +26: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:01 +27: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +28: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +29: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +30: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +31: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +32: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +33: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +34: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +35: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +36: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +37: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +38: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +39: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +40: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +41: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +42: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +43: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +44: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +45: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +46: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +47: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +48: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +49: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +50: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:02 +51: D:/Universidad/Proyecto 5/frontend/test/captura_real_test.dart: Cola sin conexión Sin señal las fotos quedan en cola y suben al volver
+00:04 +52: D:/Universidad/Proyecto 5/frontend/test/flujo_asegurado_test.dart: La IA sugiere "no cubierto" si el plan no incluye el tipo
+00:04 +53: D:/Universidad/Proyecto 5/frontend/test/flujo_asegurado_test.dart: El inspector rectifica y programa visita
+00:04 +54: All tests passed!

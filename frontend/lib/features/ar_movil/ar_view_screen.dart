@@ -52,23 +52,21 @@ class _ArViewScreenState extends State<ArViewScreen>
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.view_in_ar,
                     color: ColoresVisor.textoSuave,
                     size: 18,
                   ),
-                  SizedBox(width: 6),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Vista simulada. Toca una parte para ver el daño.',
-                      style: TextStyle(
-                        color: ColoresVisor.textoSuave,
-                        fontSize: 12,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: ColoresVisor.textoSuave),
                     ),
                   ),
                 ],
@@ -130,10 +128,8 @@ class _ArViewScreenState extends State<ArViewScreen>
               const SizedBox(width: 4),
               Text(
                 s.label,
-                style: const TextStyle(
-                  color: ColoresVisor.textoSuave,
-                  fontSize: 12,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: ColoresVisor.textoSuave),
               ),
             ],
           ),
