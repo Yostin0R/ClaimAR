@@ -116,6 +116,8 @@ Para los casos que sí requieren visita (o los que la aseguradora asigna directa
 
 Especificación técnica completa: [`CLAIMAR_PROJECT_SPEC.md`](CLAIMAR_PROJECT_SPEC.md).
 
+**Lo que falta, dividido en tareas:** [`README_PENDIENTES.md`](README_PENDIENTES.md).
+
 ## Captura real guiada de fotos
 
 - **Cámara real** con vista previa en vivo (paquete `camera`): usa la cámara trasera del teléfono
