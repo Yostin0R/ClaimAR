@@ -1,11 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
-import '../../tema/tema_app.dart';
+import '../../core/constants/imagenes.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/data/mock_repository.dart';
-import '../../shared/widgets/stitch_widgets.dart';
+import '../../tema/tema_app.dart';
 
 /// Inicio de sesión (Stitch: "ClaimAR Móvil · Iniciar sesión").
 class LoginScreen extends StatefulWidget {
@@ -41,8 +43,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
     if (user == null) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Correo o contraseña incorrectos')),
+        SnackBar(content: Text(l10n.invalidCredentials)),
       );
       return;
     }
@@ -57,19 +60,17 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _emergency() {
+    final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         icon: Icon(Icons.sos, color: context.estados.emergencia, size: 40),
-        title: const Text('Asistencia 24/7'),
-        content: const Text(
-          'Simulado: se llamaría a la línea de asistencia vial de la '
-          'aseguradora. Si hay heridos, llama primero al 911.',
-        ),
+        title: Text(l10n.emergencyDialogTitle),
+        content: Text(l10n.emergencyDialogBody),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Entendido'),
+            child: Text(l10n.understood),
           ),
         ],
       ),
@@ -78,7 +79,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final logo = Theme.of(context).brightness == Brightness.dark
+        ? Imagenes.logoOscuro
+        : Imagenes.logoClaro;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -91,15 +96,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Center(child: BrandMark(size: 72)),
+                    Center(
+                      child: Image.asset(
+                        logo,
+                        height: 56,
+                        semanticLabel: l10n.logoLabel,
+                      ),
+                    ),
                     AppSpacing.gapMd,
                     Text(
-                      'ClaimAR',
-                      textAlign: TextAlign.center,
-                      style: text.headlineSmall,
-                    ),
-                    Text(
-                      'Inspección pericial aumentada',
+                      l10n.appTagline,
                       textAlign: TextAlign.center,
                       style: text.titleSmall?.copyWith(
                         color: context.colores.onSurfaceVariant,
@@ -109,16 +115,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     // Ley de Hick: dos perfiles explícitos reducen la elección
                     // a una sola decisión antes del formulario.
                     SegmentedButton<bool>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: true,
-                          icon: Icon(Icons.person_outline),
-                          label: Text('Asegurado'),
+                          icon: const Icon(Icons.person_outline),
+                          label: Text(l10n.roleAsegurado),
                         ),
                         ButtonSegment(
                           value: false,
-                          icon: Icon(Icons.badge_outlined),
-                          label: Text('Peritos'),
+                          icon: const Icon(Icons.badge_outlined),
+                          label: Text(l10n.rolePeritos),
                         ),
                       ],
                       selected: {_asegurado},
@@ -135,15 +141,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             TextFormField(
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
-                              decoration: const InputDecoration(
-                                labelText: 'Correo electrónico',
-                                prefixIcon: Icon(Icons.mail_outline),
+                              decoration: InputDecoration(
+                                labelText: l10n.emailLabel,
+                                prefixIcon: const Icon(Icons.mail_outline),
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) {
-                                  return 'Ingresa tu correo';
+                                  return l10n.emailRequired;
                                 }
-                                if (!v.contains('@')) return 'Correo no válido';
+                                if (!v.contains('@')) {
+                                  return l10n.emailInvalid;
+                                }
                                 return null;
                               },
                             ),
@@ -152,12 +160,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               controller: _password,
                               obscureText: _obscure,
                               decoration: InputDecoration(
-                                labelText: 'Contraseña',
+                                labelText: l10n.passwordLabel,
                                 prefixIcon: const Icon(Icons.lock_outline),
                                 suffixIcon: IconButton(
                                   tooltip: _obscure
-                                      ? 'Mostrar contraseña'
-                                      : 'Ocultar contraseña',
+                                      ? l10n.showPassword
+                                      : l10n.hidePassword,
                                   icon: Icon(
                                     _obscure
                                         ? Icons.visibility_outlined
@@ -168,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               validator: (v) => (v == null || v.length < 6)
-                                  ? 'Mínimo 6 caracteres'
+                                  ? l10n.passwordMin
                                   : null,
                               onFieldSubmitted: (_) => _login(),
                             ),
@@ -178,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               value: _remember,
                               onChanged: (v) =>
                                   setState(() => _remember = v ?? false),
-                              title: const Text('Recordar sesión'),
+                              title: Text(l10n.rememberSession),
                             ),
                             FilledButton.icon(
                               onPressed: _loading ? null : _login,
@@ -192,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     )
                                   : const Icon(Icons.arrow_forward),
-                              label: const Text('Iniciar sesión'),
+                              label: Text(l10n.loginCta),
                             ),
                           ],
                         ),
@@ -208,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               horizontal: AppSpacing.md,
                             ),
                             child: Text(
-                              'O AUTENTICACIÓN RÁPIDA',
+                              l10n.quickAuth,
                               textAlign: TextAlign.center,
                               style: text.labelSmall?.copyWith(
                                 color: context.colores.onSurfaceVariant,
@@ -227,11 +235,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           size: 32,
                           color: context.colores.secondary,
                         ),
-                        title: const Text('Huella / Face ID'),
-                        subtitle: const Text('Autenticación biométrica local'),
+                        title: Text(l10n.biometricTitle),
+                        subtitle: Text(l10n.biometricSubtitle),
                         trailing: FilledButton.tonal(
                           onPressed: _loading ? null : _biometric,
-                          child: const Text('Ingresar'),
+                          child: Text(l10n.biometricCta),
                         ),
                       ),
                     ),
@@ -260,14 +268,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '¿Emergencia en carretera?',
+                                        l10n.emergencyTitle,
                                         style: text.titleMedium?.copyWith(
                                           color:
                                               context.estados.sobreEmergencia,
                                         ),
                                       ),
                                       Text(
-                                        'Asistencia 24/7 sin iniciar sesión',
+                                        l10n.emergencySubtitle,
                                         style: text.bodyMedium?.copyWith(
                                           color:
                                               context.estados.sobreEmergencia,
@@ -297,13 +305,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     AppSpacing.gapLg,
                     Text(
-                      'Proyecto Integrador UIDE · Cumple la Ley Orgánica de '
-                      'Protección de Datos Personales (LOPDP, Ecuador).',
+                      l10n.legalFooter,
                       textAlign: TextAlign.center,
                       style: text.bodySmall?.copyWith(
                         color: context.colores.onSurfaceVariant,
                       ),
                     ),
+                    if (kDebugMode)
+                      Center(
+                        child: TextButton(
+                          onPressed: () =>
+                              Navigator.pushNamed(context, Routes.tipografia),
+                          child: Text(l10n.typographySample),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -315,6 +330,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
+String _rol(AppLocalizations l10n, UserRole rol) => switch (rol) {
+  UserRole.asegurado => l10n.roleAsegurado,
+  UserRole.inspector => l10n.roleInspector,
+  UserRole.ajustador => l10n.roleAjustador,
+  UserRole.supervisor => l10n.roleSupervisor,
+  UserRole.admin => l10n.roleAdmin,
+};
+
 class _DemoUsersCard extends StatelessWidget {
   const _DemoUsersCard({required this.asegurado, required this.onPick});
 
@@ -323,6 +346,7 @@ class _DemoUsersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final users = MockRepository.instance.users
         .where((u) => (u.role == UserRole.asegurado) == asegurado)
         .toList();
@@ -336,7 +360,7 @@ class _DemoUsersCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: Text(
-                'Usuarios de prueba (contraseña: ${MockRepository.demoPassword})',
+                l10n.demoUsers(users.length, MockRepository.demoPassword),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
@@ -344,7 +368,7 @@ class _DemoUsersCard extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.person_outline),
                 title: Text(u.email),
-                subtitle: Text(u.role.label),
+                subtitle: Text(_rol(l10n, u.role)),
                 onTap: () => onPick(u.email),
               ),
           ],

@@ -28,8 +28,8 @@ final ThemeData temaOscuro = construirTema(Brightness.dark);
 
 /// Construye el tema para un brillo. Claro y oscuro comparten tipografía,
 /// formas y alturas táctiles; solo cambian los roles de color.
-/// [fuente] es opcional: en el teléfono se usa la fuente del sistema; las
-/// capturas de la entrega (tool/capturas_test.dart) pasan 'Roboto'.
+/// [fuente] permite usar la fuente del entorno en pruebas de captura;
+/// la app usa Inter empaquetada.
 ThemeData construirTema(Brightness brillo, {String? fuente}) {
   final oscuro = brillo == Brightness.dark;
   final semilla = ColorScheme.fromSeed(
@@ -109,13 +109,14 @@ ThemeData construirTema(Brightness brillo, {String? fuente}) {
     scaffoldBackgroundColor: esquema.surface,
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    fontFamily: fuente ?? 'Inter',
     extensions: [oscuro ? ColoresEstado.oscuro : ColoresEstado.claro],
   );
 
   final aplicado = AppTypography.textTheme(base.textTheme).apply(
     bodyColor: esquema.onSurface,
     displayColor: esquema.onSurface,
-    fontFamily: fuente,
+    fontFamily: fuente ?? 'Inter',
   );
   // Títulos de pantalla en el color de marca (Stitch: display/headline).
   final texto = aplicado.copyWith(

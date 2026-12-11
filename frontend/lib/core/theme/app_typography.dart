@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Escala tipográfica de ClaimAR sobre la fuente del sistema.
+/// Escala tipográfica de ClaimAR sobre Inter empaquetada.
 ///
 /// Ley aplicada: Jerarquía por Prägnanz. Cinco niveles visibles y nada más:
 /// título de pantalla, título de sección, título de tarjeta, cuerpo y metadato.
 /// Pesos y tamaños del sistema de diseño de Stitch (Inter). Se usa la fuente
-/// del sistema: no se agrega una tipografía externa (Ponytail: cero
-/// dependencias por estética).
+/// empaquetada con pesos reales para evitar negritas simuladas.
 abstract final class AppTypography {
   static TextTheme textTheme(TextTheme base) {
     return base.copyWith(

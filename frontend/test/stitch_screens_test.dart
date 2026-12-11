@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:claimar/l10n/app_localizations.dart';
 import 'package:claimar/tema/tema_app.dart';
 import 'package:claimar/features/auth/login_screen.dart';
 import 'package:claimar/features/cases_list/cases_list_screen.dart';
@@ -15,7 +16,15 @@ Future<void> pumpPhone(WidgetTester tester, Widget screen) async {
   tester.view.physicalSize = const Size(360, 780);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(theme: temaClaro, home: screen));
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: temaClaro,
+      locale: const Locale('es'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: screen,
+    ),
+  );
   await tester.pump(const Duration(seconds: 2));
 }
 

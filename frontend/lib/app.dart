@@ -10,6 +10,7 @@ import 'features/case_registro/case_registro_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/review/review_claim_screen.dart';
 import 'features/severity/severity_report_screen.dart';
+import 'features/settings/muestra_tipografica_screen.dart';
 import 'shared/data/mock_repository.dart';
 import 'shared/models/models.dart';
 
@@ -24,6 +25,7 @@ class Routes {
   static const guiaCarro = '/caso/guia';
   static const camara = '/camara';
   static const revisar = '/caso/revisar';
+  static const tipografia = '/dev/tipografia';
 }
 
 /// Genera las rutas con nombre de la app (la usa `MaterialApp` en main.dart).
@@ -153,6 +155,11 @@ Route<dynamic> generarRuta(RouteSettings settings) {
         settings: settings,
         fullscreenDialog: true,
         builder: (_) => GuidedCameraScreen(args: captura),
+      );
+    case Routes.tipografia:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const MuestraTipograficaScreen(),
       );
   }
   return MaterialPageRoute(

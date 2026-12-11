@@ -12,6 +12,7 @@ import 'package:claimar/features/policies/policies_screen.dart';
 import 'package:claimar/features/review/review_inbox_screen.dart';
 import 'package:claimar/features/settings/profile_screen.dart';
 import 'package:claimar/features/severity/severity_report_screen.dart';
+import 'package:claimar/l10n/app_localizations.dart';
 import 'package:claimar/shared/data/mock_repository.dart';
 import 'package:claimar/tema/tema_app.dart';
 
@@ -39,6 +40,9 @@ Future<void> pumpEn(
       theme: temaClaro,
       darkTheme: temaOscuro,
       themeMode: modo,
+      locale: const Locale('es'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: pantalla,
     ),
   );

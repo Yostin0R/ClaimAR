@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app.dart';
+import 'l10n/app_localizations.dart';
 import 'tema/tema_app.dart';
 
 void main() {
@@ -24,13 +24,8 @@ class ClaimArApp extends StatelessWidget {
         theme: temaClaro,
         darkTheme: temaOscuro,
         themeMode: modo,
-        locale: const Locale('es', 'EC'),
-        supportedLocales: const [Locale('es', 'EC'), Locale('es')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         initialRoute: Routes.login,
         onGenerateRoute: generarRuta,
       ),
