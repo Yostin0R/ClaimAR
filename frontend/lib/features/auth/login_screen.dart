@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../core/constants/imagenes.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/data/mock_repository.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -33,7 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _loading = false);
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Correo o contraseña incorrectos')),
+        SnackBar(content: Text(AppLocalizations.of(context).loginError)),
       );
       return;
     }
@@ -51,6 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -63,10 +68,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.car_crash, size: 72, color: scheme.primary),
+                    Image.asset(
+                      isDark ? Imagenes.logoDark : Imagenes.logoLight,
+                      height: 72,
+                      semanticLabel: l10n.appTitle,
+                    ),
                     const SizedBox(height: 8),
                     Text(
-                      'ClaimAR',
+                      l10n.appTitle,
                       textAlign: TextAlign.center,
                       style: text.headlineLarge?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -74,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     Text(
-                      'Inspección de siniestros vehiculares',
+                      l10n.appSubtitle,
                       textAlign: TextAlign.center,
                       style: text.bodyMedium,
                     ),
@@ -82,15 +91,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'Correo electrónico',
-                        prefixIcon: Icon(Icons.email_outlined),
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        hintText: l10n.emailHint,
+                        prefixIcon: const Icon(Icons.email_outlined),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) {
-                          return 'Ingresa tu correo';
+                          return l10n.emailErrorEmpty;
                         }
-                        if (!v.contains('@')) return 'Correo no válido';
+                        if (!v.contains('@')) return l10n.emailErrorInvalid;
                         return null;
                       },
                     ),
@@ -99,18 +109,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _password,
                       obscureText: _obscure,
                       decoration: InputDecoration(
-                        labelText: 'Contraseña',
+                        labelText: l10n.passwordLabel,
+                        hintText: l10n.passwordHint,
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscure ? Icons.visibility : Icons.visibility_off,
                           ),
                           onPressed: () => setState(() => _obscure = !_obscure),
+                          tooltip: l10n.biometricTooltip,
                         ),
                       ),
-                      validator: (v) => (v == null || v.length < 6)
-                          ? 'Mínimo 6 caracteres'
-                          : null,
+                      validator: (v) =>
+                          (v == null || v.length < 6) ? l10n.passwordError : null,
                       onFieldSubmitted: (_) => _login(),
                     ),
                     const SizedBox(height: 24),
@@ -125,15 +136,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               height: 22,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Ingresar'),
+                          : Text(l10n.loginButton),
                     ),
                     const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: _loading ? null : _biometric,
-                      icon: const Icon(Icons.fingerprint),
-                      label: const Text('Ingresar con huella'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
+                    Tooltip(
+                      message: l10n.biometricTooltip,
+                      child: OutlinedButton.icon(
+                        onPressed: _loading ? null : _biometric,
+                        icon: const Icon(Icons.fingerprint),
+                        label: Text(l10n.biometricButton),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -161,6 +175,7 @@ class _DemoUsersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final users = MockRepository.instance.users;
     return Card(
       child: Padding(
@@ -171,7 +186,7 @@ class _DemoUsersCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Text(
-                'Usuarios de prueba (contraseña: ${MockRepository.demoPassword})',
+                l10n.demoUsersTitle(MockRepository.demoPassword),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
