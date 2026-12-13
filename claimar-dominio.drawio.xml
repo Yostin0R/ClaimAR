@@ -1,0 +1,316 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T00:00:00.000Z" agent="Claude" version="26.0.12" etag="claimar-dominio" type="device">
+  <diagram name="Modelo Dominio ClaimAR" id="claimar-dominio">
+    <mxGraphModel dx="1144" dy="708" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Usuario (Generalización base) -->
+        <mxCell id="Usuario" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#E3F2FD;strokeColor=#1565C0;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="50" width="280" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="Usuario_name" value="Usuario" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#0D47A1;" vertex="1" parent="Usuario">
+          <mxGeometry y="0" width="280" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Usuario_attrs" value="+ id: UUID&#xa;+ email: String&#xa;+ nombreCompleto: String&#xa;+ telefono: String&#xa;+ rol: Enum{inspector,ajustador,supervisor,admin}&#xa;+ fcmToken: String?&#xa;+ activo: Boolean&#xa;+ creadoEn: DateTime" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Usuario">
+          <mxGeometry y="26" width="280" height="194" as="geometry"/>
+        </mxCell>
+
+        <!-- Inspector -->
+        <mxCell id="Inspector" value="" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#E8F5E9;strokeColor=#2E7D32;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="50" y="300" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="Inspector_name" value="Inspector" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#1B5E20;" vertex="1" parent="Inspector">
+          <mxGeometry y="0" width="220" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Inspector_attrs" value="(hereda de Usuario)&#xa;+ casosAsignados: List&lt;Caso&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Inspector">
+          <mxGeometry y="26" width="220" height="74" as="geometry"/>
+        </mxCell>
+
+        <!-- Ajustador -->
+        <mxCell id="Ajustador" value="" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFF3E0;strokeColor=#E65100;fontColor=#BF360C;" vertex="1" parent="1">
+          <mxGeometry x="290" y="300" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="Ajustador_name" value="Ajustador" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#BF360C;" vertex="1" parent="Ajustador">
+          <mxGeometry y="0" width="220" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Ajustador_attrs" value="(hereda de Usuario)&#xa;+ casosSupervisados: List&lt;Caso&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Ajustador">
+          <mxGeometry y="26" width="220" height="74" as="geometry"/>
+        </mxCell>
+
+        <!-- Supervisor -->
+        <mxCell id="Supervisor" value="" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FCE4EC;strokeColor=#C2185B;fontColor=#880E4F;" vertex="1" parent="1">
+          <mxGeometry x="530" y="300" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="Supervisor_name" value="Supervisor" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#880E4F;" vertex="1" parent="Supervisor">
+          <mxGeometry y="0" width="220" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Supervisor_attrs" value="(hereda de Usuario)&#xa;+ equipoACargo: List&lt;Inspector&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Supervisor">
+          <mxGeometry y="26" width="220" height="74" as="geometry"/>
+        </mxCell>
+
+        <!-- Flechas de Generalización (triángulo hueco) -->
+        <mxCell id="gen_Inspector" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=0;strokeColor=#2E7D32;strokeWidth=2;" edge="1" parent="1" source="Inspector" target="Usuario">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="300" as="sourcePoint"/>
+            <mxPoint x="160" y="165" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen_Ajustador" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=0;strokeColor=#E65100;strokeWidth=2;" edge="1" parent="1" source="Ajustador" target="Usuario">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="300" as="sourcePoint"/>
+            <mxPoint x="400" y="165" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen_Supervisor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=0;strokeColor=#C2185B;strokeWidth=2;" edge="1" parent="1" source="Supervisor" target="Usuario">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="300" as="sourcePoint"/>
+            <mxPoint x="640" y="165" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen_label1" value="generalización" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=10;fontColor=#666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="420" y="220" width="100" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- Vehiculo -->
+        <mxCell id="Vehiculo" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="800" y="50" width="260" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="Vehiculo_name" value="Vehiculo" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#4A148C;" vertex="1" parent="Vehiculo">
+          <mxGeometry y="0" width="260" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Vehiculo_attrs" value="+ id: UUID&#xa;+ placa: String (hash)&#xa;+ vin: String? (hash)&#xa;+ marca: String&#xa;+ modelo: String&#xa;+ anio: Integer&#xa;+ color: String&#xa;+ propietario: String&#xa;+ telefonoPropietario: String&#xa;+ numeroPoliza: String&#xa;+ creadoEn: DateTime" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Vehiculo">
+          <mxGeometry y="26" width="260" height="194" as="geometry"/>
+        </mxCell>
+
+        <!-- Caso (Central) -->
+        <mxCell id="Caso" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFEBEE;strokeColor=#C62828;fontColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="350" y="450" width="320" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="Caso_name" value="Caso (Siniestro)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#B71C1C;" vertex="1" parent="Caso">
+          <mxGeometry y="0" width="320" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Caso_attrs" value="+ id: UUID&#xa;+ numeroCaso: String&#xa;+ tipoSiniestro: Enum{choque,colision_objeto,vuelco,atropello,caida_objetos,incendio,robo,fenomeno_natural}&#xa;+ estado: Enum{asignado,en_progreso,pendiente_revision,revisado,cerrado,cancelado}&#xa;+ latitud: Double&#xa;+ longitud: Double&#xa;+ direccion: String&#xa;+ fechaAccidente: DateTime&#xa;+ descripcion: String&#xa;+ severidadIA: Enum{leve,moderado,grave,perdida_total}&#xa;+ confianzaIA: Double (0-1)&#xa;+ severidadAjustador: Enum?&#xa;+ flagsFraude: JSON&#xa;+ creadoEn: DateTime&#xa;+ actualizadoEn: DateTime&#xa;+ sincronizadoEn: DateTime?" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Caso">
+          <mxGeometry y="26" width="320" height="254" as="geometry"/>
+        </mxCell>
+
+        <!-- ParteVehiculo (Catálogo) -->
+        <mxCell id="ParteVehiculo" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#E0F2F1;strokeColor=#00695C;fontColor=#004D40;" vertex="1" parent="1">
+          <mxGeometry x="800" y="350" width="260" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="ParteVehiculo_name" value="ParteVehiculo (Catálogo)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#004D40;" vertex="1" parent="ParteVehiculo">
+          <mxGeometry y="0" width="260" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="ParteVehiculo_attrs" value="+ id: UUID&#xa;+ codigo: String (único)&#xa;+ nombre: String&#xa;+ categoria: Enum{carroceria,iluminacion,cristales,mecanica}&#xa;+ rutaModelo3D: String&#xa;+ orden: Integer&#xa;(9 partes: paragolpes_del/tras, capo, 4 puertas, 2 faros)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="ParteVehiculo">
+          <mxGeometry y="26" width="260" height="134" as="geometry"/>
+        </mxCell>
+
+        <!-- Dano (Composición con Caso) -->
+        <mxCell id="Dano" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFF8E1;strokeColor=#F57F17;fontColor=#F57F17;" vertex="1" parent="1">
+          <mxGeometry x="50" y="450" width="260" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="Dano_name" value="Daño" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#F57F17;" vertex="1" parent="Dano">
+          <mxGeometry y="0" width="260" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Dano_attrs" value="+ id: UUID&#xa;+ severidad: Enum{leve,moderado,grave,perdida_total}&#xa;+ confianza: Double (0-1)&#xa;+ descripcion: String&#xa;+ notasInspector: String?&#xa;+ notasAjustador: String?&#xa;+ creadoEn: DateTime&#xa;+ actualizadoEn: DateTime" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Dano">
+          <mxGeometry y="26" width="260" height="154" as="geometry"/>
+        </mxCell>
+
+        <!-- Foto (Composición con Caso) -->
+        <mxCell id="Foto" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFF8E1;strokeColor=#F57F17;fontColor=#F57F17;" vertex="1" parent="1">
+          <mxGeometry x="50" y="650" width="260" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="Foto_name" value="Foto (Evidencia)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fontColor=#F57F17;" vertex="1" parent="Foto">
+          <mxGeometry y="0" width="260" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Foto_attrs" value="+ id: UUID&#xa;+ angulo: Enum{frontal,trasera,lateral_izq,lateral_der,detalle_1,detalle_2,vin_placa,contexto}&#xa;+ rutaStorage: String&#xa;+ miniatura: String?&#xa;+ latitud: Double&#xa;+ longitud: Double&#xa;+ altitud: Double?&#xa;+ precision: Double&#xa;+ rumbo: Double?&#xa;+ timestamp: DateTime (EXIF)&#xa;+ tamano: Integer&#xa;+ mimeType: String&#xa;+ ancho: Integer&#xa;+ alto: Integer&#xa;+ hashSHA256: String&#xa;+ sincronizada: Boolean&#xa;+ creadoEn: DateTime" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Foto">
+          <mxGeometry y="26" width="260" height="174" as="geometry"/>
+        </mxCell>
+
+        <!-- Informe -->
+        <mxCell id="Informe" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#E8EAF6;strokeColor=#303F9F;fontColor=#1A237E;" vertex="1" parent="1">
+          <mxGeometry x="700" y="550" width="240" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="Informe_name" value="Informe" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#1A237E;" vertex="1" parent="Informe">
+          <mxGeometry y="0" width="240" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Informe_attrs" value="+ id: UUID&#xa;+ tokenCompartir: String (JWT)&#xa;+ urlPublica: String&#xa;+ expiracionToken: DateTime&#xa;+ formato: Enum{pdf,web}&#xa;+ generadoEn: DateTime" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Informe">
+          <mxGeometry y="26" width="240" height="114" as="geometry"/>
+        </mxCell>
+
+        <!-- Notificacion -->
+        <mxCell id="Notificacion" value="" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#E8EAF6;strokeColor=#303F9F;fontColor=#1A237E;" vertex="1" parent="1">
+          <mxGeometry x="700" y="710" width="240" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="Notificacion_name" value="Notificacion" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#1A237E;" vertex="1" parent="Notificacion">
+          <mxGeometry y="0" width="240" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="Notificacion_attrs" value="+ id: UUID&#xa;+ tipo: Enum{nuevo_caso,cambio_estado,sync_completada,compartido}&#xa;+ titulo: String&#xa;+ mensaje: String&#xa;+ leida: Boolean&#xa;+ fechaEnvio: DateTime" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fontColor=#1A1A1A;" vertex="1" parent="Notificacion">
+          <mxGeometry y="26" width="240" height="104" as="geometry"/>
+        </mxCell>
+
+        <!-- ASOCIACIONES CON MULTIPLICIDADES -->
+
+        <!-- Caso * -- 1 Usuario (inspector) -->
+        <mxCell id="asoc_Caso_Inspector" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333;strokeWidth=1;" edge="1" parent="1" source="Caso" target="Inspector">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="500"/>
+              <mxPoint x="270" y="500"/>
+              <mxPoint x="270" y="350"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_Caso_Inspector_src" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Inspector">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_Caso_Inspector_tgt" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Inspector">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Caso * -- 1 Usuario (ajustador) -->
+        <mxCell id="asoc_Caso_Ajustador" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333;strokeWidth=1;" edge="1" parent="1" source="Caso" target="Ajustador">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="450"/>
+              <mxPoint x="450" y="350"/>
+              <mxPoint x="400" y="350"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_Caso_Ajustador_src" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Ajustador">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_Caso_Ajustador_tgt" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Ajustador">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Caso * -- 1 Vehiculo -->
+        <mxCell id="asoc_Caso_Vehiculo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333;strokeWidth=1;" edge="1" parent="1" source="Caso" target="Vehiculo">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="670" y="520"/>
+              <mxPoint x="750" y="520"/>
+              <mxPoint x="750" y="270"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_Caso_Vehiculo_src" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Vehiculo">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_Caso_Vehiculo_tgt" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Vehiculo">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- COMPOSICIÓN: Caso ◆-- * Daño (rombo relleno) -->
+        <mxCell id="comp_Caso_Dano" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=diamond;endFill=1;strokeColor=#F57F17;strokeWidth=2;" edge="1" parent="1" source="Caso" target="Dano">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="580"/>
+              <mxPoint x="310" y="580"/>
+              <mxPoint x="310" y="540"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_comp_Caso_Dano_src" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#F57F17;fontStyle=1;" vertex="1" parent="comp_Caso_Dano">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_comp_Caso_Dano_tgt" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#F57F17;fontStyle=1;" vertex="1" parent="comp_Caso_Dano">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label_comp_Dano" value="composición" style="text;html=1;strokeColor=none;fillColor=#FFF8E1;align=center;verticalAlign=middle;fontSize=9;fontColor=#F57F17;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="280" y="520" width="80" height="16" as="geometry"/>
+        </mxCell>
+
+        <!-- COMPOSICIÓN: Caso ◆-- * Foto -->
+        <mxCell id="comp_Caso_Foto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=diamond;endFill=1;strokeColor=#F57F17;strokeWidth=2;" edge="1" parent="1" source="Caso" target="Foto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="680"/>
+              <mxPoint x="310" y="680"/>
+              <mxPoint x="310" y="680"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_comp_Caso_Foto_src" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#F57F17;fontStyle=1;" vertex="1" parent="comp_Caso_Foto">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_comp_Caso_Foto_tgt" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#F57F17;fontStyle=1;" vertex="1" parent="comp_Caso_Foto">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Daño * -- 1 ParteVehiculo -->
+        <mxCell id="asoc_Dano_Parte" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333;strokeWidth=1;" edge="1" parent="1" source="Dano" target="ParteVehiculo">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="520"/>
+              <mxPoint x="450" y="520"/>
+              <mxPoint x="450" y="450"/>
+              <mxPoint x="800" y="450"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_Dano_Parte_src" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Dano_Parte">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_Dano_Parte_tgt" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Dano_Parte">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Foto * -- 0..1 ParteVehiculo -->
+        <mxCell id="asoc_Foto_Parte" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333;strokeWidth=1;strokeDasharray=3 3;" edge="1" parent="1" source="Foto" target="ParteVehiculo">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="720"/>
+              <mxPoint x="450" y="720"/>
+              <mxPoint x="450" y="600"/>
+              <mxPoint x="800" y="600"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_Foto_Parte_src" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Foto_Parte">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_Foto_Parte_tgt" value="0..1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Foto_Parte">
+          <mxGeometry x="1" y="-10" width="30" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label_Foto_Parte" value="(foto general&#xa;no tiene parte)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=9;fontColor=#666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="550" y="640" width="80" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Caso 1 -- 1 Informe -->
+        <mxCell id="asoc_Caso_Informe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333;strokeWidth=1;" edge="1" parent="1" source="Caso" target="Informe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="670" y="580"/>
+              <mxPoint x="700" y="580"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_Caso_Informe_src" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Informe">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_Caso_Informe_tgt" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Informe">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Caso 1 -- * Notificacion -->
+        <mxCell id="asoc_Caso_Notif" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333;strokeWidth=1;" edge="1" parent="1" source="Caso" target="Notificacion">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="670" y="680"/>
+              <mxPoint x="700" y="680"/>
+              <mxPoint x="700" y="710"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mult_Caso_Notif_src" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Notif">
+          <mxGeometry x="-15" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mult_Caso_Notif_tgt" value="*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#333;fontStyle=1;" vertex="1" parent="asoc_Caso_Notif">
+          <mxGeometry x="1" y="-10" width="20" height="20" relative="1" as="geometry"/>
+        </mxCell>
+
+      </root    </mxGraphModel>
+  </diagram>
+</mxfile>
