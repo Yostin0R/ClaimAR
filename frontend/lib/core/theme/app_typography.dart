@@ -1,69 +1,95 @@
 import 'package:flutter/material.dart';
 
-/// Escala tipográfica de ClaimAR sobre la fuente del sistema.
+/// Escala tipográfica de ClaimAR sobre la fuente del cliente (Inter).
 ///
 /// Ley aplicada: Jerarquía por Prägnanz. Cinco niveles visibles y nada más:
 /// título de pantalla, título de sección, título de tarjeta, cuerpo y metadato.
-/// Pesos y tamaños del sistema de diseño de Stitch (Inter). Se usa la fuente
-/// del sistema: no se agrega una tipografía externa (Ponytail: cero
-/// dependencias por estética).
+/// Pesos y tamaños del sistema de diseño de Stitch (Inter). Cada estilo se
+/// mezcla (`merge`) sobre el de [base], así conserva la `fontFamily` que pone
+/// el constructor de `ThemeData` en tema_app.dart. `letterSpacing: 0` deja el
+/// mismo espaciado que antes (los estilos base de Material traen otro).
 abstract final class AppTypography {
   static TextTheme textTheme(TextTheme base) {
     return base.copyWith(
-      headlineSmall: const TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.w800,
-        height: 1.25,
-        letterSpacing: -0.3,
+      headlineSmall: base.headlineSmall?.merge(
+        const TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          height: 1.25,
+          letterSpacing: -0.3,
+        ),
       ),
-      titleLarge: const TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-        height: 1.3,
-        letterSpacing: -0.2,
+      titleLarge: base.titleLarge?.merge(
+        const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          height: 1.3,
+          letterSpacing: -0.2,
+        ),
       ),
-      titleMedium: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        height: 1.35,
+      titleMedium: base.titleMedium?.merge(
+        const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          height: 1.35,
+          letterSpacing: 0,
+        ),
       ),
-      titleSmall: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        height: 1.35,
+      titleSmall: base.titleSmall?.merge(
+        const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          height: 1.35,
+          letterSpacing: 0,
+        ),
       ),
-      bodyLarge: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        height: 1.5,
+      bodyLarge: base.bodyLarge?.merge(
+        const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          height: 1.5,
+          letterSpacing: 0,
+        ),
       ),
-      bodyMedium: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        height: 1.45,
+      bodyMedium: base.bodyMedium?.merge(
+        const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          height: 1.45,
+          letterSpacing: 0,
+        ),
       ),
-      bodySmall: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w400,
-        height: 1.4,
+      bodySmall: base.bodySmall?.merge(
+        const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          height: 1.4,
+          letterSpacing: 0,
+        ),
       ),
-      labelLarge: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        height: 1.2,
-        letterSpacing: 0.1,
+      labelLarge: base.labelLarge?.merge(
+        const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          height: 1.2,
+          letterSpacing: 0.1,
+        ),
       ),
-      labelMedium: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        height: 1.2,
-        letterSpacing: 0.2,
+      labelMedium: base.labelMedium?.merge(
+        const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          height: 1.2,
+          letterSpacing: 0.2,
+        ),
       ),
-      labelSmall: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        height: 1.2,
-        letterSpacing: 0.3,
+      labelSmall: base.labelSmall?.merge(
+        const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          height: 1.2,
+          letterSpacing: 0.3,
+        ),
       ),
     );
   }

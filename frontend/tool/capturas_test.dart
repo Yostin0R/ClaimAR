@@ -14,6 +14,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:claimar/l10n/app_localizations.dart';
+import 'package:claimar/l10n/idioma.dart';
+
 import 'package:claimar/features/auth/login_screen.dart';
 import 'package:claimar/features/cases_list/cases_list_screen.dart';
 import 'package:claimar/features/home/home_shell.dart';
@@ -110,6 +113,9 @@ void main() {
             key: marco,
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: idiomasApp,
+              locale: const Locale('es'),
               theme: claroRoboto,
               darkTheme: oscuroRoboto,
               themeMode: v.modo,

@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:claimar/l10n/app_localizations.dart';
+import 'package:claimar/l10n/idioma.dart';
+
 import 'package:claimar/features/auth/login_screen.dart';
 import 'package:claimar/features/cases_list/cases_list_screen.dart';
 import 'package:claimar/features/home/home_shell.dart';
@@ -37,6 +40,9 @@ Future<void> pumpEn(
   await tester.pumpWidget(
     MaterialApp(
       theme: temaClaro,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: idiomasApp,
+      locale: const Locale('es'),
       darkTheme: temaOscuro,
       themeMode: modo,
       home: pantalla,

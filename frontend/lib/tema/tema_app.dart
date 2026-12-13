@@ -19,6 +19,10 @@ import '../core/theme/app_typography.dart';
 /// Color del cliente: azul marino institucional de Stitch.
 const colorMarca = Color(0xFF0F2C59);
 
+/// Tipografía del cliente (Stitch): Inter, declarada en `fonts:` del
+/// pubspec.yaml con un archivo por peso (400, 500, 600, 700 y 800).
+const familiaMarca = 'Inter';
+
 /// Modo de tema elegido en Perfil. Arranca en "Sistema": sigue la cortina
 /// de ajustes rápidos del teléfono.
 final modoTema = ValueNotifier<ThemeMode>(ThemeMode.system);
@@ -28,8 +32,9 @@ final ThemeData temaOscuro = construirTema(Brightness.dark);
 
 /// Construye el tema para un brillo. Claro y oscuro comparten tipografía,
 /// formas y alturas táctiles; solo cambian los roles de color.
-/// [fuente] es opcional: en el teléfono se usa la fuente del sistema; las
-/// capturas de la entrega (tool/capturas_test.dart) pasan 'Roboto'.
+/// La fuente es la del cliente, [familiaMarca] (Inter, empaquetada en
+/// assets/fonts/ con sus pesos). [fuente] solo la cambian las capturas de la
+/// entrega S6 (tool/capturas_test.dart), que pasan 'Roboto'.
 ThemeData construirTema(Brightness brillo, {String? fuente}) {
   final oscuro = brillo == Brightness.dark;
   final semilla = ColorScheme.fromSeed(
@@ -105,6 +110,8 @@ ThemeData construirTema(Brightness brillo, {String? fuente}) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: brillo,
+    // La fuente se aplica una sola vez, aquí: todo el textTheme la hereda.
+    fontFamily: fuente ?? familiaMarca,
     colorScheme: esquema,
     scaffoldBackgroundColor: esquema.surface,
     visualDensity: VisualDensity.standard,
@@ -112,11 +119,8 @@ ThemeData construirTema(Brightness brillo, {String? fuente}) {
     extensions: [oscuro ? ColoresEstado.oscuro : ColoresEstado.claro],
   );
 
-  final aplicado = AppTypography.textTheme(base.textTheme).apply(
-    bodyColor: esquema.onSurface,
-    displayColor: esquema.onSurface,
-    fontFamily: fuente,
-  );
+  final aplicado = AppTypography.textTheme(base.textTheme)
+      .apply(bodyColor: esquema.onSurface, displayColor: esquema.onSurface);
   // Títulos de pantalla en el color de marca (Stitch: display/headline).
   final texto = aplicado.copyWith(
     headlineSmall: aplicado.headlineSmall?.copyWith(color: esquema.primary),

@@ -1,0 +1,8 @@
+# Localización de ClaimAR (flutter gen-l10n).
+# La plantilla es el español: es el idioma del cliente y el que se escribe
+# primero; el inglés se traduce desde aquí.
+arb-dir: lib/l10n
+template-arb-file: app_es.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

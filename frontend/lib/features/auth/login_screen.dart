@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/enums.dart';
+import '../../core/constants/imagenes.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/idioma.dart';
 import '../../tema/tema_app.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/data/mock_repository.dart';
-import '../../shared/widgets/stitch_widgets.dart';
 
 /// Inicio de sesión (Stitch: "ClaimAR Móvil · Iniciar sesión").
 class LoginScreen extends StatefulWidget {
@@ -27,6 +29,11 @@ class _LoginScreenState extends State<LoginScreen> {
   /// true = asegurado; false = peritos / inspectores y demás roles internos.
   bool _asegurado = true;
 
+  /// Intentos de contraseña antes de bloquear el botón (se muestra con el
+  /// plural `loginIntentosRestantes`: 2, 1 y 0).
+  static const _maxIntentos = 3;
+  int _intentos = _maxIntentos;
+
   @override
   void dispose() {
     _email.dispose();
@@ -41,8 +48,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
     if (user == null) {
+      setState(() => _intentos--);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Correo o contraseña incorrectos')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).loginErrorCredenciales),
+        ),
       );
       return;
     }
@@ -53,23 +63,22 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _loading = true);
     await _repo.loginBiometric();
     if (!mounted) return;
+    setState(() => _intentos = _maxIntentos);
     Navigator.pushReplacementNamed(context, Routes.home);
   }
 
   void _emergency() {
+    final t = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         icon: Icon(Icons.sos, color: context.estados.emergencia, size: 40),
-        title: const Text('Asistencia 24/7'),
-        content: const Text(
-          'Simulado: se llamaría a la línea de asistencia vial de la '
-          'aseguradora. Si hay heridos, llama primero al 911.',
-        ),
+        title: Text(t.loginAsistenciaTitulo),
+        content: Text(t.loginAsistenciaTexto),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Entendido'),
+            child: Text(t.loginEntendido),
           ),
         ],
       ),
@@ -79,7 +88,17 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final t = AppLocalizations.of(context);
+    final idioma = Localizations.localeOf(context).toLanguageTag();
+    // Logotipo por modo: la variante oscura tiene el fondo claro para que
+    // no se pierda sobre la superficie oscura.
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final bloqueado = _intentos <= 0;
+    // Con letra grande (200 %) los segmentos quitan sus íconos para que
+    // "Inspectors" no se parta en dos renglones.
+    final letraGrande = MediaQuery.textScalerOf(context).scale(10) > 15;
     return Scaffold(
+      appBar: AppBar(toolbarHeight: 48, actions: const [_SelectorIdioma()]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -91,15 +110,22 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Center(child: BrandMark(size: 72)),
+                    Center(
+                      child: Image.asset(
+                        oscuro ? Imagenes.logoOscuro : Imagenes.logo,
+                        width: 72,
+                        height: 72,
+                        semanticLabel: t.logoSemantica,
+                      ),
+                    ),
                     AppSpacing.gapMd,
                     Text(
-                      'ClaimAR',
+                      t.appNombre,
                       textAlign: TextAlign.center,
                       style: text.headlineSmall,
                     ),
                     Text(
-                      'Inspección pericial aumentada',
+                      t.loginSubtitulo,
                       textAlign: TextAlign.center,
                       style: text.titleSmall?.copyWith(
                         color: context.colores.onSurfaceVariant,
@@ -109,16 +135,21 @@ class _LoginScreenState extends State<LoginScreen> {
                     // Ley de Hick: dos perfiles explícitos reducen la elección
                     // a una sola decisión antes del formulario.
                     SegmentedButton<bool>(
-                      segments: const [
+                      showSelectedIcon: !letraGrande,
+                      segments: [
                         ButtonSegment(
                           value: true,
-                          icon: Icon(Icons.person_outline),
-                          label: Text('Asegurado'),
+                          icon: letraGrande
+                              ? null
+                              : const Icon(Icons.person_outline),
+                          label: Text(t.loginPerfilAsegurado),
                         ),
                         ButtonSegment(
                           value: false,
-                          icon: Icon(Icons.badge_outlined),
-                          label: Text('Peritos'),
+                          icon: letraGrande
+                              ? null
+                              : const Icon(Icons.badge_outlined),
+                          label: Text(t.loginPerfilPeritos),
                         ),
                       ],
                       selected: {_asegurado},
@@ -135,15 +166,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             TextFormField(
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
-                              decoration: const InputDecoration(
-                                labelText: 'Correo electrónico',
-                                prefixIcon: Icon(Icons.mail_outline),
+                              decoration: InputDecoration(
+                                labelText: t.loginCorreo,
+                                prefixIcon: const Icon(Icons.mail_outline),
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) {
-                                  return 'Ingresa tu correo';
+                                  return t.loginCorreoVacio;
                                 }
-                                if (!v.contains('@')) return 'Correo no válido';
+                                if (!v.contains('@')) {
+                                  return t.loginCorreoInvalido;
+                                }
                                 return null;
                               },
                             ),
@@ -152,12 +185,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               controller: _password,
                               obscureText: _obscure,
                               decoration: InputDecoration(
-                                labelText: 'Contraseña',
+                                labelText: t.loginContrasena,
                                 prefixIcon: const Icon(Icons.lock_outline),
                                 suffixIcon: IconButton(
                                   tooltip: _obscure
-                                      ? 'Mostrar contraseña'
-                                      : 'Ocultar contraseña',
+                                      ? t.loginMostrarContrasena
+                                      : t.loginOcultarContrasena,
                                   icon: Icon(
                                     _obscure
                                         ? Icons.visibility_outlined
@@ -168,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               validator: (v) => (v == null || v.length < 6)
-                                  ? 'Mínimo 6 caracteres'
+                                  ? t.loginContrasenaCorta
                                   : null,
                               onFieldSubmitted: (_) => _login(),
                             ),
@@ -178,10 +211,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               value: _remember,
                               onChanged: (v) =>
                                   setState(() => _remember = v ?? false),
-                              title: const Text('Recordar sesión'),
+                              title: Text(t.loginRecordar),
                             ),
                             FilledButton.icon(
-                              onPressed: _loading ? null : _login,
+                              onPressed: (_loading || bloqueado)
+                                  ? null
+                                  : _login,
                               iconAlignment: IconAlignment.end,
                               icon: _loading
                                   ? SizedBox.square(
@@ -192,8 +227,20 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     )
                                   : const Icon(Icons.arrow_forward),
-                              label: const Text('Iniciar sesión'),
+                              label: Text(t.loginIniciar),
                             ),
+                            if (_intentos < _maxIntentos) ...[
+                              AppSpacing.gapSm,
+                              Text(
+                                t.loginIntentosRestantes(_intentos),
+                                textAlign: TextAlign.center,
+                                style: text.bodyMedium?.copyWith(
+                                  color: bloqueado
+                                      ? context.colores.error
+                                      : context.colores.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -202,13 +249,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     Row(
                       children: [
                         const Expanded(child: Divider()),
+                        // flex 4: el separador usa hasta 4/6 del ancho y no
+                        // parte palabras largas (AUTENTICACIÓN, Inter).
                         Flexible(
+                          flex: 4,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md,
                             ),
                             child: Text(
-                              'O AUTENTICACIÓN RÁPIDA',
+                              t.loginSeparadorRapido,
                               textAlign: TextAlign.center,
                               style: text.labelSmall?.copyWith(
                                 color: context.colores.onSurfaceVariant,
@@ -227,11 +277,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           size: 32,
                           color: context.colores.secondary,
                         ),
-                        title: const Text('Huella / Face ID'),
-                        subtitle: const Text('Autenticación biométrica local'),
+                        title: Text(t.loginBiometriaTitulo),
+                        subtitle: Text(t.loginBiometriaSubtitulo),
                         trailing: FilledButton.tonal(
                           onPressed: _loading ? null : _biometric,
-                          child: const Text('Ingresar'),
+                          child: Text(t.loginIngresar),
                         ),
                       ),
                     ),
@@ -260,14 +310,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '¿Emergencia en carretera?',
+                                        t.loginEmergenciaTitulo,
                                         style: text.titleMedium?.copyWith(
                                           color:
                                               context.estados.sobreEmergencia,
                                         ),
                                       ),
                                       Text(
-                                        'Asistencia 24/7 sin iniciar sesión',
+                                        t.loginEmergenciaSubtitulo,
                                         style: text.bodyMedium?.copyWith(
                                           color:
                                               context.estados.sobreEmergencia,
@@ -280,6 +330,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 Icon(
                                   Icons.sos,
                                   color: context.estados.sobreEmergencia,
+                                  semanticLabel: t.loginEmergenciaSemantica,
                                 ),
                               ],
                             ),
@@ -297,12 +348,29 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     AppSpacing.gapLg,
                     Text(
-                      'Proyecto Integrador UIDE · Cumple la Ley Orgánica de '
-                      'Protección de Datos Personales (LOPDP, Ecuador).',
+                      t.loginPie,
                       textAlign: TextAlign.center,
                       style: text.bodySmall?.copyWith(
                         color: context.colores.onSurfaceVariant,
                       ),
+                    ),
+                    // Fecha larga en el idioma activo (intl: "domingo, 13 de
+                    // diciembre de 2026" / "Sunday, December 13, 2026").
+                    Text(
+                      t.loginFechaHoy(DateTime.now()),
+                      key: ValueKey('fecha-$idioma'),
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall?.copyWith(
+                        color: context.colores.onSurfaceVariant,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => Navigator.pushNamed(
+                        context,
+                        Routes.muestraTipografica,
+                      ),
+                      icon: const Icon(Icons.text_fields),
+                      label: Text(t.muestraEnlace),
                     ),
                   ],
                 ),
@@ -323,6 +391,7 @@ class _DemoUsersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final users = MockRepository.instance.users
         .where((u) => (u.role == UserRole.asegurado) == asegurado)
         .toList();
@@ -336,7 +405,10 @@ class _DemoUsersCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: Text(
-                'Usuarios de prueba (contraseña: ${MockRepository.demoPassword})',
+                t.loginUsuariosPrueba(
+                  users.length,
+                  MockRepository.demoPassword,
+                ),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
@@ -344,11 +416,53 @@ class _DemoUsersCard extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.person_outline),
                 title: Text(u.email),
-                subtitle: Text(u.role.label),
+                subtitle: Text(_nombreRol(t, u.role)),
                 onTap: () => onPick(u.email),
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Nombre del rol en el idioma activo (el `label` del enum queda para las
+/// pantallas que todavía no pasan por el ARB).
+String _nombreRol(AppLocalizations t, UserRole rol) => switch (rol) {
+  UserRole.asegurado => t.rolAsegurado,
+  UserRole.inspector => t.rolInspector,
+  UserRole.ajustador => t.rolAjustador,
+  UserRole.supervisor => t.rolSupervisor,
+  UserRole.admin => t.rolAdmin,
+};
+
+/// Selector de idioma (reto): Idioma del teléfono, Español o English.
+/// Cambia `idiomaApp` y el MaterialApp se reconstruye en el idioma elegido.
+class _SelectorIdioma extends StatelessWidget {
+  const _SelectorIdioma();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final opciones = <(Locale?, String)>[
+      (null, t.idiomaTelefono),
+      (const Locale('es'), t.idiomaEspanol),
+      (const Locale('en'), t.idiomaIngles),
+    ];
+    return ValueListenableBuilder<Locale?>(
+      valueListenable: idiomaApp,
+      builder: (context, actual, _) => PopupMenuButton<Locale?>(
+        tooltip: t.idiomaTooltip,
+        icon: const Icon(Icons.translate),
+        onSelected: (l) => idiomaApp.value = l,
+        itemBuilder: (_) => [
+          for (final (locale, nombre) in opciones)
+            CheckedPopupMenuItem<Locale?>(
+              value: locale,
+              checked: actual == locale,
+              child: Text(nombre),
+            ),
+        ],
       ),
     );
   }
