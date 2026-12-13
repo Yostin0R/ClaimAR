@@ -19,6 +19,7 @@ ThemeData crearTema(Brightness brightness) {
     scaffoldBackgroundColor: scheme.surfaceContainerLowest,
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    fontFamily: 'ClienteFont',
   );
   final text = AppTypography.textTheme(base.textTheme)
       .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);

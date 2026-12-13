@@ -11,6 +11,7 @@ import 'features/case_registro/case_registro_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/review/review_claim_screen.dart';
 import 'features/severity/severity_report_screen.dart';
+import 'features/typography/typography_sample_screen.dart';
 import 'shared/models/models.dart';
 import 'tema/tema_app.dart';
 
@@ -25,6 +26,7 @@ class Routes {
   static const guiaCarro = '/caso/guia';
   static const camara = '/camara';
   static const revisar = '/caso/revisar';
+  static const tipografia = '/tipografia';
 }
 
 class ClaimArApp extends StatelessWidget {
@@ -117,6 +119,11 @@ class ClaimArApp extends StatelessWidget {
           settings: settings,
           fullscreenDialog: true,
           builder: (_) => GuidedCameraScreen(angle: args),
+        );
+      case Routes.tipografia:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const TypographySampleScreen(),
         );
     }
     return MaterialPageRoute(
