@@ -1,0 +1,117 @@
+{
+  "@@locale": "en",
+  "appTitle": "ClaimAR",
+  "@appTitle": {
+    "description": "Application title shown on the login screen"
+  },
+  "appSubtitle": "Vehicle accident inspection",
+  "@appSubtitle": {
+    "description": "Descriptive subtitle of the app on the login screen"
+  },
+  "emailLabel": "Email",
+  "@emailLabel": {
+    "description": "Label for the email field"
+  },
+  "emailHint": "email@example.com",
+  "@emailHint": {
+    "description": "Hint text for the email field"
+  },
+  "emailErrorEmpty": "Enter your email",
+  "@emailErrorEmpty": {
+    "description": "Error message when email field is empty"
+  },
+  "emailErrorInvalid": "Invalid email",
+  "@emailErrorInvalid": {
+    "description": "Error message when email format is invalid"
+  },
+  "passwordLabel": "Password",
+  "@passwordLabel": {
+    "description": "Label for the password field"
+  },
+  "passwordHint": "Minimum 6 characters",
+  "@passwordHint": {
+    "description": "Hint text for the password field"
+  },
+  "passwordError": "Minimum 6 characters",
+  "@passwordError": {
+    "description": "Error message when password is too short"
+  },
+  "loginButton": "Sign in",
+  "@loginButton": {
+    "description": "Text of the primary login button"
+  },
+  "loginLoading": "Signing in...",
+  "@loginLoading": {
+    "description": "Text shown while processing login (loading state)"
+  },
+  "biometricButton": "Sign in with fingerprint",
+  "@biometricButton": {
+    "description": "Text of the biometric access button"
+  },
+  "biometricTooltip": "Fingerprint authentication",
+  "@biometricTooltip": {
+    "description": "Tooltip for the biometric button for accessibility"
+  },
+  "loginError": "Incorrect email or password",
+  "@loginError": {
+    "description": "Error message when credentials are invalid"
+  },
+  "demoUsersTitle": "Demo users (password: {password})",
+  "@demoUsersTitle": {
+    "description": "Title of the demo users card with password placeholder",
+    "placeholders": {
+      "password": {
+        "type": "String",
+        "example": "123456"
+      }
+    }
+  },
+  "demoUserRole": "{role}",
+  "@demoUserRole": {
+    "description": "Role of the demo user shown as subtitle",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "example": "Policyholder"
+      }
+    }
+  },
+  "reportsCount": "{count, plural, =0{No reports} =1{1 report} other{{count} reports}}",
+  "@reportsCount": {
+    "description": "Message with plural for reports count (ICU plural example)",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "lastInspectionDate": "Last inspection: {date}",
+  "@lastInspectionDate": {
+    "description": "Date of last inspection (formatted in Dart code)",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 15, 2024"
+      }
+    }
+  },
+  "estimatedCost": "Estimated cost: {amount}",
+  "@estimatedCost": {
+    "description": "Estimated amount (formatted in Dart code)",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$1,234.56"
+      }
+    }
+  },
+  "languageSelector": "Language",
+  "@languageSelector": {
+    "description": "Label for language selector (optional challenge)"
+  },
+  "systemLanguage": "Phone language",
+  "@systemLanguage": {
+    "description": "Option to use system language (optional challenge)"
+  }
+}

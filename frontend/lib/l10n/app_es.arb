@@ -1,0 +1,117 @@
+{
+  "@@locale": "es",
+  "appTitle": "ClaimAR",
+  "@appTitle": {
+    "description": "Título de la aplicación que aparece en la pantalla de login"
+  },
+  "appSubtitle": "Inspección de siniestros vehiculares",
+  "@appSubtitle": {
+    "description": "Subtítulo descriptivo de la app en la pantalla de login"
+  },
+  "emailLabel": "Correo electrónico",
+  "@emailLabel": {
+    "description": "Etiqueta del campo de correo electrónico"
+  },
+  "emailHint": "correo@ejemplo.com",
+  "@emailHint": {
+    "description": "Texto de ayuda (hint) del campo de correo"
+  },
+  "emailErrorEmpty": "Ingresa tu correo",
+  "@emailErrorEmpty": {
+    "description": "Mensaje de error cuando el campo de correo está vacío"
+  },
+  "emailErrorInvalid": "Correo no válido",
+  "@emailErrorInvalid": {
+    "description": "Mensaje de error cuando el formato de correo es inválido"
+  },
+  "passwordLabel": "Contraseña",
+  "@passwordLabel": {
+    "description": "Etiqueta del campo de contraseña"
+  },
+  "passwordHint": "Mínimo 6 caracteres",
+  "@passwordHint": {
+    "description": "Texto de ayuda (hint) del campo de contraseña"
+  },
+  "passwordError": "Mínimo 6 caracteres",
+  "@passwordError": {
+    "description": "Mensaje de error cuando la contraseña es muy corta"
+  },
+  "loginButton": "Ingresar",
+  "@loginButton": {
+    "description": "Texto del botón principal de inicio de sesión"
+  },
+  "loginLoading": "Iniciando sesión...",
+  "@loginLoading": {
+    "description": "Texto mostrado mientras se procesa el login (estado de carga)"
+  },
+  "biometricButton": "Ingresar con huella",
+  "@biometricButton": {
+    "description": "Texto del botón de acceso biométrico"
+  },
+  "biometricTooltip": "Autenticación con huella digital",
+  "@biometricTooltip": {
+    "description": "Tooltip del botón biométrico para accesibilidad"
+  },
+  "loginError": "Correo o contraseña incorrectos",
+  "@loginError": {
+    "description": "Mensaje de error cuando las credenciales son inválidas"
+  },
+  "demoUsersTitle": "Usuarios de prueba (contraseña: {password})",
+  "@demoUsersTitle": {
+    "description": "Título de la tarjeta de usuarios de prueba con placeholder para contraseña",
+    "placeholders": {
+      "password": {
+        "type": "String",
+        "example": "123456"
+      }
+    }
+  },
+  "demoUserRole": "{role}",
+  "@demoUserRole": {
+    "description": "Rol del usuario de prueba mostrado como subtítulo",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "example": "Asegurado"
+      }
+    }
+  },
+  "reportsCount": "{count, plural, =0{No hay reportes} =1{1 reporte} other{{count} reportes}}",
+  "@reportsCount": {
+    "description": "Mensaje con plural para cantidad de reportes (ejemplo ICU plural)",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "lastInspectionDate": "Última inspección: {date}",
+  "@lastInspectionDate": {
+    "description": "Fecha de la última inspección (formateada en código Dart)",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 ene 2024"
+      }
+    }
+  },
+  "estimatedCost": "Costo estimado: {amount}",
+  "@estimatedCost": {
+    "description": "Monto estimado (formateado en código Dart)",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$1,234.56"
+      }
+    }
+  },
+  "languageSelector": "Idioma",
+  "@languageSelector": {
+    "description": "Etiqueta para selector de idioma (reto opcional)"
+  },
+  "systemLanguage": "Idioma del teléfono",
+  "@systemLanguage": {
+    "description": "Opción para usar el idioma del sistema (reto opcional)"
+  }
+}

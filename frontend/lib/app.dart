@@ -12,6 +12,7 @@ import 'features/home/home_shell.dart';
 import 'features/review/review_claim_screen.dart';
 import 'features/severity/severity_report_screen.dart';
 import 'features/typography/typography_sample_screen.dart';
+import 'l10n/app_localizations.dart';
 import 'shared/models/models.dart';
 import 'tema/tema_app.dart';
 
@@ -42,9 +43,10 @@ class ClaimArApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       builder: (context, child) =>
           SafeArea(child: child ?? const SizedBox.shrink()),
-      locale: const Locale('es', 'EC'),
-      supportedLocales: const [Locale('es', 'EC'), Locale('es')],
+      locale: const Locale('es'),
+      supportedLocales: const [Locale('es'), Locale('en')],
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
