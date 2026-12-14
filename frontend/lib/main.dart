@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/idioma.dart';
 import 'tema/tema_app.dart';
 
 void main() {
@@ -26,6 +27,7 @@ class ClaimArApp extends StatelessWidget {
         themeMode: modo,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localeResolutionCallback: resolverIdioma,
         initialRoute: Routes.login,
         onGenerateRoute: generarRuta,
       ),

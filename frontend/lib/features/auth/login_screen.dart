@@ -99,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Center(
                       child: Image.asset(
                         logo,
-                        height: 56,
+                        height: AppSizes.logo,
                         semanticLabel: l10n.logoLabel,
                       ),
                     ),

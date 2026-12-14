@@ -44,3 +44,11 @@ abstract final class AppRadius {
 abstract final class AppTouch {
   static const min = 48.0;
 }
+
+/// Tamaños fijos de elementos de marca.
+///
+/// Ley aplicada: Jakob. El logotipo conserva el mismo tamaño en cada acceso,
+/// como en el resto de apps que el usuario ya conoce.
+abstract final class AppSizes {
+  static const logo = 56.0;
+}
