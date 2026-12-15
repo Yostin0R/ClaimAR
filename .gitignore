@@ -18,3 +18,11 @@
 *.tflite
 claimar-ml/mlflow.db
 claimar-ml/mlruns/
+
+# Python
+__pycache__/
+*.pyc
+
+# Archivos de contexto local (no van al repo)
+/Contexto de ClaimAR*
+/.cerebroCla.xlsx

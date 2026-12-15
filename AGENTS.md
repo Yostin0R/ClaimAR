@@ -59,3 +59,7 @@ claimar-api/docs/ openapi.yaml (fuente de verdad) + swagger.html
 - Commits en español, modo imperativo, un tema por commit.
 - No commitear secretos; las credenciales de demo están en el README a propósito.
 - No se toca `.agents/skills/` ni se "arregla" el contrato OpenAPI para que pase el linter.
+
+## Directriz base (obligatoria)
+
+Antes de cualquier análisis, planificación o modificación de ClaimAR, lee `.cerebro` y `CLAIMAR_ARCHITECTURE.md` en la raíz del repositorio. Aplica sus directrices junto con este AGENTS.md y los AGENTS.md anidados pertinentes. Si existen contradicciones o decisiones pendientes, decláralas y solicita aprobación cuando corresponda. Al finalizar, informa cambios, pruebas, riesgos y limitaciones.
