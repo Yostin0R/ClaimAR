@@ -47,6 +47,51 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
 
   // Fotos
   final Map<PhotoAngle, CasePhoto> _photos = {};
+  bool _dirty = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in [
+      _plate,
+      _brand,
+      _model,
+      _year,
+      _color,
+      _policy,
+      _description,
+    ]) {
+      controller.addListener(_markDirty);
+    }
+  }
+
+  void _markDirty() {
+    if (!_dirty && mounted) setState(() => _dirty = true);
+  }
+
+  Future<void> _confirmDiscard(bool didPop) async {
+    if (didPop || !_dirty) return;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Descartar el registro?'),
+        content: const Text('Los cambios del siniestro se perderán.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Continuar editando'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Descartar'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || discard != true) return;
+    setState(() => _dirty = false);
+    Navigator.of(context).pop();
+  }
 
   @override
   void dispose() {
@@ -81,6 +126,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
       _accuracy = 8;
       _address = 'Av. Universitaria y Mercadillo, Loja';
     });
+    _markDirty();
   }
 
   Future<void> _pickDateTime() async {
@@ -95,7 +141,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(_dateTime),
     );
-    if (time == null) return;
+    if (time == null || !mounted) return;
     setState(
       () => _dateTime = DateTime(
         date.year,
@@ -105,6 +151,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
         time.minute,
       ),
     );
+    _markDirty();
   }
 
   Future<void> _capture(PhotoAngle angle) async {
@@ -118,7 +165,11 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
         longitudRespaldo: _lng,
       ),
     );
-    if (photo != null) setState(() => _photos[angle] = photo);
+    if (!mounted) return;
+    if (photo != null) {
+      setState(() => _photos[angle] = photo);
+      _markDirty();
+    }
   }
 
   Future<void> _captureNext() async {
@@ -191,18 +242,13 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_asegurado ? 'Reportar siniestro' : 'Registrar siniestro'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text(
-                _repo.nextCaseNumber(),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) => _confirmDiscard(didPop),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            _asegurado ? 'Reportar siniestro' : 'Registrar siniestro',
           ),
         ],
       ),
@@ -298,6 +344,7 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
             ],
             onChanged: (p) {
               if (p == null) return;
+              _markDirty();
               setState(() {
                 _selectedPolicy = p;
                 _plate.text = p.vehicle.plate;
@@ -429,7 +476,10 @@ class _CaseRegistroScreenState extends State<CaseRegistroScreen> {
                   ),
                 ),
             ],
-            onChanged: (v) => setState(() => _type = v),
+            onChanged: (v) {
+              _markDirty();
+              setState(() => _type = v);
+            },
             validator: (v) => v == null ? 'Selecciona el tipo' : null,
           ),
           const SizedBox(height: 12),

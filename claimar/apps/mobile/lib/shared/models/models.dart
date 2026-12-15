@@ -171,6 +171,7 @@ class ClaimCase {
     List<Damage>? damages,
     List<CasePhoto>? photos,
     this.synced = true,
+    this.favorite = false,
   }) : fraudFlags = fraudFlags ?? [],
        damages = damages ?? [],
        photos = photos ?? [];
@@ -205,6 +206,7 @@ class ClaimCase {
   List<Damage> damages;
   List<CasePhoto> photos;
   bool synced;
+  bool favorite;
 
   bool get hasAnalysis => severityIa != null;
 
