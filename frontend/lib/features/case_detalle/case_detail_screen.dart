@@ -18,18 +18,44 @@ class CaseDetailScreen extends StatelessWidget {
 
   String _link(ClaimCase c) => 'https://claimar.app/informe/demo-${c.id}';
 
-  String _message(ClaimCase c) =>
-      '🚗 ClaimAR · Informe de siniestro\n'
-      'Caso: ${c.caseNumber}\n'
-      'Vehículo: ${c.vehicle.description} (${c.vehicle.plate})\n'
-      'Tipo: ${c.accidentType.label}\n'
-      'Severidad IA: ${c.severityIa?.label ?? 'pendiente'}\n'
-      'Ver informe: ${_link(c)}';
+  String _message(ClaimCase c) {
+    final f = c.accidentDateTime;
+    final fecha =
+        '${f.day.toString().padLeft(2, '0')}/${f.month.toString().padLeft(2, '0')}/${f.year} '
+        '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
+    final severidad = c.severityIa?.label ?? 'Pendiente';
+    final confianza = c.severityConfidence == null
+        ? ''
+        : ' (${(c.severityConfidence! * 100).round()}% confianza)';
+    final danos = c.damages.isEmpty
+        ? '- Sin daños registrados'
+        : c.damages
+            .map((d) => '- ${d.part.label}: ${d.severity.label}')
+            .join('\n');
+    return '🚗 *ClaimAR - Informe de siniestro*\n'
+        '\n'
+        '📋 *Caso:* ${c.caseNumber}\n'
+        '🚙 *Vehículo:* ${c.vehicle.description} (${c.vehicle.plate})\n'
+        '📍 *Ubicación:* ${c.address}\n'
+        '📅 *Fecha:* $fecha\n'
+        '⚠️ *Tipo:* ${c.accidentType.label}\n'
+        '🎯 *Severidad IA:* $severidad$confianza\n'
+        '📌 *Estado:* ${c.status.label}\n'
+        '\n'
+        '🛠️ *Daños detectados:*\n'
+        '$danos\n'
+        '\n'
+        '📝 *Observaciones:*\n'
+        '${c.description}\n'
+        '\n'
+        '🔗 *Informe completo:* ${_link(c)}';
+  }
 
   void _share(BuildContext context, ClaimCase c) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => _ShareSheet(message: _message(c), link: _link(c)),
     );
   }
@@ -482,62 +508,91 @@ class _ShareSheet extends StatelessWidget {
   final String message;
   final String link;
 
+  Future<void> _copyMessage(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: message));
+    if (!context.mounted) return;
+    Navigator.pop(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Mensaje copiado. Pégalo en WhatsApp.'),
+      ),
+    );
+  }
+
+  Future<void> _sendTelegram(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: message));
+    if (!context.mounted) return;
+    Navigator.pop(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Mensaje copiado. Para enviarlo por Telegram ejecuta el bot con '
+          'TELEGRAM_BOT_TOKEN configurado (ver tools/telegram_bot/README.md).',
+        ),
+        duration: Duration(seconds: 5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    void done(String app) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Simulado: se abriría $app con el mensaje')),
-      );
-    }
-
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Compartir informe',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: context.colores.secondaryContainer,
-                borderRadius: BorderRadius.circular(12),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Compartir informe',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              child: Text(
-                message,
-                style: TextStyle(color: context.colores.onSecondaryContainer),
+              const SizedBox(height: 4),
+              Text(
+                'WhatsApp: copia el mensaje listo para pegar. Telegram: envíalo con el bot.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.chat),
-              title: const Text('Enviar por WhatsApp'),
-              onTap: () => done('WhatsApp'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.send),
-              title: const Text('Enviar por Telegram'),
-              onTap: () => done('Telegram'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.link),
-              title: const Text('Copiar enlace del informe'),
-              subtitle: Text(link),
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: link));
-                Navigator.pop(context);
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('Enlace copiado')));
-              },
-            ),
-          ],
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: context.colores.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: SelectableText(
+                  message,
+                  style: TextStyle(color: context.colores.onSecondaryContainer),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => _copyMessage(context),
+                icon: const Icon(Icons.chat),
+                label: const Text('Copiar mensaje para WhatsApp'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => _sendTelegram(context),
+                icon: const Icon(Icons.send),
+                label: const Text('Enviar por Telegram (bot)'),
+              ),
+              const SizedBox(height: 4),
+              ListTile(
+                leading: const Icon(Icons.link),
+                title: const Text('Copiar solo el enlace'),
+                subtitle: Text(link, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: () async {
+                  await Clipboard.setData(ClipboardData(text: link));
+                  if (!context.mounted) return;
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Enlace copiado')),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
