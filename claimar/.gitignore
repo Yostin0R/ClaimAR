@@ -26,3 +26,18 @@ __pycache__/
 # Archivos de contexto local (no van al repo)
 /Contexto de ClaimAR*
 /.cerebroCla.xlsx
+
+# Flutter / Dart generados
+/build/
+/.dart_tool/
+/.metadata
+.dart_tool/
+.packages
+flutter-detox/
+
+# Android
+/local.properties
+
+# IDE
+.idea/
+*.iml

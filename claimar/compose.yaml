@@ -1,0 +1,166 @@
+# ClaimAR — Docker Compose (desarrollo / piloto)
+# Servicios: PostgreSQL, Object Storage (MinIO), ML (inferencia privada), API, Worker.
+# Redes privadas: ninguna expansión de puertos salvo los necesarios para desarrollo.
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: claimar-postgres
+    environment:
+      POSTGRES_DB: claimar
+      POSTGRES_USER: claimar
+      POSTGRES_PASSWORD_FILE: /run/secrets/claimar_db_password
+    secrets:
+      - claimar_db_password
+    volumes:
+      - claimar_postgres_data:/var/lib/postgresql/data
+    networks:
+      - claimar_private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claimar -d claimar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: claimar-minio
+    environment:
+      MINIO_ROOT_USER: claimar
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/claimar_minio_password
+    secrets:
+      - claimar_minio_password
+    command: server /data --console-address ":9001"
+    volumes:
+      - claimar_minio_data:/data
+    networks:
+      - claimar_private
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ml:
+    build:
+      context: services/ml
+      dockerfile: Dockerfile
+    container_name: claimar-ml
+    environment:
+      CLAIMAR_ML_MODEL_DIR: /app/models
+      CLAIMAR_ML_LOG_LEVEL: info
+    volumes:
+      - ./services/ml:/app:ro
+      - claimar_ml_models:/app/models
+    networks:
+      - claimar_private
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: services/backend/Dockerfile
+    container_name: claimar-api
+    environment:
+      CLAIMAR_DB_HOST: postgres
+      CLAIMAR_DB_PORT: 5432
+      CLAIMAR_DB_NAME: claimar
+      CLAIMAR_DB_USER: claimar
+      CLAIMAR_DB_PASSWORD_FILE: /run/secrets/claimar_db_password
+      CLAIMAR_STORAGE_ENDPOINT: http://minio:9000
+      CLAIMAR_STORAGE_BUCKET_QUARANTINE: claimar-quarantine
+      CLAIMAR_STORAGE_BUCKET_ORIGINALS: claimar-originals
+      CLAIMAR_STORAGE_BUCKET_DERIVADOS: claimar-derivados
+      CLAIMAR_ML_BASE_URL: http://ml:8000
+      CLAIMAR_LOG_LEVEL: info
+    secrets:
+      - claimar_db_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      ml:
+        condition: service_healthy
+    networks:
+      - claimar_private
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/backend/Dockerfile.worker
+    container_name: claimar-worker
+    environment:
+      CLAIMAR_DB_HOST: postgres
+      CLAIMAR_DB_PORT: 5432
+      CLAIMAR_DB_NAME: claimar
+      CLAIMAR_DB_USER: claimar
+      CLAIMAR_DB_PASSWORD_FILE: /run/secrets/claimar_db_password
+      CLAIMAR_STORAGE_ENDPOINT: http://minio:9000
+      CLAIMAR_ML_BASE_URL: http://ml:8000
+    secrets:
+      - claimar_db_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      ml:
+        condition: service_healthy
+    networks:
+      - claimar_private
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: claimar-caddy
+    volumes:
+      - ./infra/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - claimar_caddy_data:/data
+      - claimar_caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - claimar_private
+    depends_on:
+      api:
+        condition: service_healthy
+
+secrets:
+  claimar_db_password:
+    file: .secrets/claimar_db_password
+  claimar_minio_password:
+    file: .secrets/claimar_minio_password
+
+volumes:
+  claimar_postgres_data:
+  claimar_minio_data:
+  claimar_ml_models:
+  claimar_caddy_data:
+  claimar_caddy_config:
+
+networks:
+  claimar_private:
+    driver: bridge
+    internal: false
