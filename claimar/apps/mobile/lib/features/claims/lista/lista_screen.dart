@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../app.dart';
-import '../../core/constants/enums.dart';
-import '../../tema/tema_app.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/utils/formatters.dart';
-import '../../shared/data/mock_repository.dart';
-import '../../shared/models/models.dart';
-import '../../shared/widgets/common_widgets.dart';
-import '../../shared/widgets/stitch_widgets.dart';
-import '../case_detalle/case_detail_screen.dart';
+import '../../../app/router/app_router.dart';
+import '../../../core/constants/enums.dart';
+import '../../../design_system/theme/tema_app.dart';
+import '../../../design_system/theme/app_spacing.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../shared/models/mock_repository.dart';
+import '../../../shared/models/models.dart';
+import '../../../shared/widgets/common_widgets.dart';
+import '../../../shared/widgets/stitch_widgets.dart';
+import '../detalle/detalle_screen.dart';
 
 /// Lista de reclamos/casos (Stitch: "Mis reclamos · Asegurado").
 ///

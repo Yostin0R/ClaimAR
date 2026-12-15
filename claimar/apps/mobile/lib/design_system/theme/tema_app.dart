@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants/enums.dart';
-import '../core/theme/app_spacing.dart';
-import '../core/theme/app_typography.dart';
+import '../../core/constants/enums.dart';
+import '../../design_system/theme/app_spacing.dart';
+import '../../design_system/theme/app_typography.dart';
 
 /// Tema de ClaimAR: un solo archivo para todo el grupo.
 ///

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
+import '../../design_system/theme/app_spacing.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Muestra la escala del tema y los pesos de la fuente del cliente.

@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../tema/tema_app.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../design_system/theme/tema_app.dart';
+import '../../design_system/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 
 /// Mapa del siniestro con teselas reales de OpenStreetMap.

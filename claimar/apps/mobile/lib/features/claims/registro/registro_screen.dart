@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../tema/tema_app.dart';
-import '../../app.dart';
-import '../../core/constants/enums.dart';
-import '../../core/utils/formatters.dart';
-import '../../shared/data/mock_repository.dart';
-import '../../shared/models/models.dart';
-import '../../shared/widgets/accident_map.dart';
-import '../camera/guided_camera_screen.dart';
+import '../../../design_system/theme/tema_app.dart';
+import '../../../app/router/app_router.dart';
+import '../../../core/constants/enums.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../shared/models/mock_repository.dart';
+import '../../../shared/models/models.dart';
+import '../../../shared/widgets/accident_map.dart';
+import '../../camera/guided_camera_screen.dart';
 
 /// Registro de siniestro: asistente de 4 pasos
 /// (vehículo → siniestro + GPS → 7 ángulos guiados → revisión).

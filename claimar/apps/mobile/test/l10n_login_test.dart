@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:claimar/core/constants/imagenes.dart';
 import 'package:claimar/features/auth/login_screen.dart';
 import 'package:claimar/l10n/app_localizations.dart';
-import 'package:claimar/tema/tema_app.dart';
+import 'package:claimar/design_system/theme/tema_app.dart';
 
 Future<void> _pumpLogin(
   WidgetTester tester, {

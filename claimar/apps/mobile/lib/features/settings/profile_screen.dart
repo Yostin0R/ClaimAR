@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../app.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../shared/data/mock_repository.dart';
-import '../../tema/tema_app.dart';
+import '../../app/router/app_router.dart';
+import '../../design_system/theme/app_spacing.dart';
+import '../../shared/models/mock_repository.dart';
+import '../../design_system/theme/tema_app.dart';
 
 /// Perfil y ajustes del usuario.
 class ProfileScreen extends StatefulWidget {

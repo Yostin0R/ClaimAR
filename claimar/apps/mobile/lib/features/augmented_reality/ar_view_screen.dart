@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../tema/tema_app.dart';
+import '../../design_system/theme/tema_app.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
-import '../../shared/data/mock_repository.dart';
+import '../../shared/models/mock_repository.dart';
 import '../../shared/models/models.dart';
 
 /// Vista AR simulada: vehículo (vista superior) con las partes coloreadas

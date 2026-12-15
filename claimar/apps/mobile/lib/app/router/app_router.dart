@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-import 'core/constants/enums.dart';
-import 'features/ar_movil/ar_view_screen.dart';
-import 'features/auth/login_screen.dart';
-import 'features/camera/car_scan_screen.dart';
-import 'features/camera/guided_camera_screen.dart';
-import 'features/case_detalle/case_detail_screen.dart';
-import 'features/case_registro/case_registro_screen.dart';
-import 'features/home/home_shell.dart';
-import 'features/review/review_claim_screen.dart';
-import 'features/severity/severity_report_screen.dart';
-import 'features/settings/muestra_tipografica_screen.dart';
-import 'shared/data/mock_repository.dart';
-import 'shared/models/models.dart';
+import '../../core/constants/enums.dart';
+import '../../shared/models/mock_repository.dart';
+import '../../shared/models/models.dart';
+import '../../features/auth/login_screen.dart';
+import '../../features/home/home_shell.dart';
+import '../../features/claims/registro/registro_screen.dart';
+import '../../features/claims/detalle/detalle_screen.dart';
+import '../../features/assessment/severity_report_screen.dart';
+import '../../features/augmented_reality/ar_view_screen.dart';
+import '../../features/review/review_claim_screen.dart';
+import '../../features/camera/car_scan_screen.dart';
+import '../../features/camera/guided_camera_screen.dart';
+import '../../features/settings/muestra_tipografica_screen.dart';
 
 /// Rutas de la app (navegación con Navigator y rutas con nombre).
 class Routes {
@@ -28,7 +28,7 @@ class Routes {
   static const tipografia = '/dev/tipografia';
 }
 
-/// Genera las rutas con nombre de la app (la usa `MaterialApp` en main.dart).
+/// Genera las rutas con nombre de la app (la usa `MaterialApp` en app.dart).
 Route<dynamic> generarRuta(RouteSettings settings) {
   final args = settings.arguments;
   final repository = MockRepository.instance;

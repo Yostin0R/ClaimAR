@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/enums.dart';
-import '../../shared/data/mock_repository.dart';
-import '../cases_list/cases_list_screen.dart';
+import '../../shared/models/mock_repository.dart';
+import '../claims/lista/lista_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../offline_sync/sync_screen.dart';
 import '../policies/policies_screen.dart';

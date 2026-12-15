@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../app.dart';
+import '../../app/router/app_router.dart';
 import '../../core/constants/enums.dart';
 import '../../core/constants/imagenes.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../design_system/theme/app_spacing.dart';
 import '../../l10n/app_localizations.dart';
-import '../../shared/data/mock_repository.dart';
-import '../../tema/tema_app.dart';
+import '../../shared/models/mock_repository.dart';
+import '../../design_system/theme/tema_app.dart';
 
 /// Inicio de sesión (Stitch: "ClaimAR Móvil · Iniciar sesión").
 class LoginScreen extends StatefulWidget {

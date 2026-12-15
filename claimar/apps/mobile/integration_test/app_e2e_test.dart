@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:claimar/app.dart';
+import 'package:claimar/app/router/app_router.dart';
 import 'package:claimar/core/constants/enums.dart';
 import 'package:claimar/features/auth/login_screen.dart';
-import 'package:claimar/features/case_registro/case_registro_screen.dart';
-import 'package:claimar/shared/data/mock_repository.dart';
+import 'package:claimar/features/claims/registro/registro_screen.dart';
+import 'package:claimar/shared/models/mock_repository.dart';
 import 'package:claimar/shared/models/models.dart';
-import 'package:claimar/tema/tema_app.dart';
+import 'package:claimar/design_system/theme/tema_app.dart';
 
 /// E2E en emulador Android (app real, datos mock).
 /// Cámara/GPS reales no están disponibles en emulador: el paso de fotos se

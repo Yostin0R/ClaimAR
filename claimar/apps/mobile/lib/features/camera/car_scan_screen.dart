@@ -7,10 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../tema/tema_app.dart';
-import '../../app.dart';
+import '../../design_system/theme/tema_app.dart';
+import '../../app/router/app_router.dart';
 import '../../core/constants/enums.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../design_system/theme/app_spacing.dart';
 import '../../shared/models/models.dart';
 import 'guided_camera_screen.dart';
 

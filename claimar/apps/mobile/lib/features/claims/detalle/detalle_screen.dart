@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../tema/tema_app.dart';
-import '../../app.dart';
-import '../../core/constants/enums.dart';
-import '../../core/utils/formatters.dart';
-import '../../shared/data/mock_repository.dart';
-import '../../shared/models/models.dart';
-import '../../shared/widgets/accident_map.dart';
-import '../../shared/widgets/common_widgets.dart';
+import '../../../design_system/theme/tema_app.dart';
+import '../../../app/router/app_router.dart';
+import '../../../core/constants/enums.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../shared/models/mock_repository.dart';
+import '../../../shared/models/models.dart';
+import '../../../shared/widgets/accident_map.dart';
+import '../../../shared/widgets/common_widgets.dart';
 
 /// Informe / dashboard visual del caso (spec §8.2).
 class CaseDetailScreen extends StatelessWidget {

@@ -3,13 +3,13 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
-import '../../app.dart';
+import '../../app/router/app_router.dart';
 import '../../core/constants/enums.dart';
 import '../../core/services/ubicacion_service.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../design_system/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/models/models.dart';
-import '../../tema/tema_app.dart';
+import '../../design_system/theme/tema_app.dart';
 import 'calidad_foto.dart';
 import 'car_scan_screen.dart';
 

@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../tema/tema_app.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../design_system/theme/tema_app.dart';
+import '../../design_system/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 
 /// Componentes del sistema de diseño de Stitch reutilizados por varias

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:claimar/core/constants/enums.dart';
 import 'package:claimar/features/camera/calidad_foto.dart';
 import 'package:claimar/features/camera/guided_camera_screen.dart';
-import 'package:claimar/shared/data/mock_repository.dart';
+import 'package:claimar/shared/models/mock_repository.dart';
 import 'package:claimar/shared/models/models.dart';
 
 /// Imagen RGBA sintética de [w]x[h] a partir de una función de gris.

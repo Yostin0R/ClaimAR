@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../tema/tema_app.dart';
-import '../../app.dart';
+import '../../design_system/theme/tema_app.dart';
+import '../../app/router/app_router.dart';
 import '../../core/utils/formatters.dart';
-import '../../shared/data/mock_repository.dart';
+import '../../shared/models/mock_repository.dart';
 
 /// Notificaciones (simulan push FCM: nuevo caso, cambio de estado, sync).
 class NotificationsScreen extends StatelessWidget {

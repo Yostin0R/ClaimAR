@@ -4,17 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:claimar/features/auth/login_screen.dart';
-import 'package:claimar/features/cases_list/cases_list_screen.dart';
+import 'package:claimar/features/claims/lista/lista_screen.dart';
 import 'package:claimar/features/home/home_shell.dart';
 import 'package:claimar/features/notifications/notifications_screen.dart';
 import 'package:claimar/features/offline_sync/sync_screen.dart';
 import 'package:claimar/features/policies/policies_screen.dart';
 import 'package:claimar/features/review/review_inbox_screen.dart';
 import 'package:claimar/features/settings/profile_screen.dart';
-import 'package:claimar/features/severity/severity_report_screen.dart';
+import 'package:claimar/features/assessment/severity_report_screen.dart';
 import 'package:claimar/l10n/app_localizations.dart';
-import 'package:claimar/shared/data/mock_repository.dart';
-import 'package:claimar/tema/tema_app.dart';
+import 'package:claimar/shared/models/mock_repository.dart';
+import 'package:claimar/design_system/theme/tema_app.dart';
 
 /// Ficha de práctica: tema claro/oscuro, diseño adaptable y robustez.
 /// Un desborde ("RenderFlex overflowed") hace fallar la prueba.

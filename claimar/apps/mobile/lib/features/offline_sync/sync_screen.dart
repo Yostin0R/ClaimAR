@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../tema/tema_app.dart';
+import '../../design_system/theme/tema_app.dart';
 import '../../core/utils/formatters.dart';
-import '../../shared/data/mock_repository.dart';
+import '../../shared/models/mock_repository.dart';
 
 /// Estado offline / cola de sincronización (simulado).
 class SyncScreen extends StatefulWidget {
