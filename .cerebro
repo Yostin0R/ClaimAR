@@ -54,3 +54,39 @@ Agregar al AGENTS.md raíz, sin sustituir sus reglas existentes:
 > Antes de cualquier análisis, planificación o modificación de ClaimAR, lee `.cerebro` y `CLAIMAR_ARCHITECTURE.md` en la raíz del repositorio. Aplica sus directrices junto con este AGENTS.md y los AGENTS.md anidados pertinentes. Si existen contradicciones o decisiones pendientes, decláralas y solicita aprobación cuando corresponda. Al finalizar, informa cambios, pruebas, riesgos y limitaciones.
 
 Nota: .cerebro no se carga automáticamente por todos los agentes. Configurar cada herramienta para leerlo mediante sus mecanismos de instrucciones y comprobar su lectura. Este archivo no concede permisos adicionales ni sustituye controles técnicos, CI o revisión humana.
+
+## 8. Motion Design, animaciones y estados de carga
+
+### Principios obligatorios
+- Toda animación debe tener una finalidad funcional.
+- Priorizar rendimiento, accesibilidad, privacidad y consumo energético.
+- Usar capacidades nativas de Flutter antes de dependencias externas.
+- Centralizar duraciones, curvas y preferencias mediante Motion Tokens.
+- Mantener coherencia con Material 3, el Design System y la identidad visual de ClaimAR.
+- Respetar movimiento reducido y preferencias del sistema operativo.
+- No usar animaciones decorativas permanentes sin justificación.
+
+### Estados de carga
+- Skeletons para carga inicial de contenido estructurado; indicadores contextuales para operaciones pequeñas.
+- Progreso determinado solo cuando existan datos reales de avance.
+- No inventar porcentajes, etapas ni tiempos de procesamiento.
+- Mantener contenido local disponible mientras se actualizan datos remotos.
+- Permitir abandonar operaciones prolongadas cuando sea seguro.
+- Diferenciar loading, success, empty, error, offline y processing.
+
+### Optimización
+- Evitar reconstrucciones/repintados innecesarios; liberar AnimationControllers y recursos gráficos.
+- Detener animaciones de pantallas no visibles y app en segundo plano.
+- No usar blur, shaders, partículas o modelos 3D sin justificación y medición.
+- No decodificar fotografías originales para miniaturas.
+- No interferir con captura, cifrado, almacenamiento o sincronización de evidencias.
+
+### Seguridad y experiencia
+- No confirmar operaciones críticas antes de confirmación real del servidor.
+- No presentar resultados preliminares de IA como decisiones definitivas.
+- No usar imágenes sensibles en servicios externos de animación.
+- No perder formularios, evidencias o estados durante transiciones.
+- Mantener revisión humana obligatoria; respetar i18n, modo oscuro, escalado de texto y diseño adaptable.
+
+### Verificación de cambios visuales
+Antes de finalizar: revisar componentes existentes (evitar duplicación); verificar claro/oscuro, español/inglés, movimiento reducido; evaluar frames en modo profile; comprobar memoria/batería/ciclo de vida; ejecutar pruebas relevantes; documentar decisiones, resultados y limitaciones. No afirmar optimización sin mediciones.

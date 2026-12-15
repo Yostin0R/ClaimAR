@@ -7,6 +7,7 @@ import 'package:claimar/core/constants/enums.dart';
 import 'package:claimar/features/auth/login_screen.dart';
 import 'package:claimar/features/case_registro/case_registro_screen.dart';
 import 'package:claimar/shared/data/mock_repository.dart';
+import 'package:claimar/shared/models/models.dart';
 import 'package:claimar/tema/tema_app.dart';
 
 /// E2E en emulador Android (app real, datos mock).
@@ -21,10 +22,12 @@ void main() {
     repo.offlineMode = false;
     for (final c in List.of(repo.cases)) {
       c.status = CaseStatus.pendienteRevision;
-      c.severityConfirmed = null;
-      c.coverageConfirmed = null;
-      c.confirmed = null;
-      c.inspectorNotes = null;
+      c.severityIa = null;
+      c.severityConfidence = null;
+      c.coverageIa = null;
+      c.coverageReason = null;
+      c.review = null;
+      c.inspectorName = '';
       c.synced = true;
     }
   });
@@ -128,14 +131,11 @@ void main() {
         photos: [
           for (final a in PhotoAngle.requiredAngles)
             CasePhoto(
-              id: 'e2e-${a.name}-${DateTime.now().millisecondsSinceEpoch}',
-              caseId: 'tmp',
               angle: a,
-              localPath: 'mock://${a.name}',
-              capturedAt: DateTime.now(),
+              timestamp: DateTime.now(),
               latitude: -3.99313,
               longitude: -79.20422,
-              syncStatus: SyncStatus.enCola,
+              synced: false,
             ),
         ],
       );
@@ -195,7 +195,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(pending.status, CaseStatus.visitaProgramada);
-      expect(pending.confirmed, isTrue);
+      expect(pending.review?.confirmed, isTrue);
     });
 
     testWidgets('asegurado bloqueado en rutas de otros/inspector',
@@ -226,7 +226,7 @@ void main() {
       repo.offlineMode = true;
       final c = repo.addCase(
         vehicle: repo.cases.first.vehicle,
-        accidentType: AccidentType.rayadura,
+        accidentType: AccidentType.colisionObjeto,
         latitude: -3.99,
         longitude: -79.2,
         address: 'Loja',
