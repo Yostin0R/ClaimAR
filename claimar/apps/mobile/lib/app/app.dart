@@ -25,7 +25,7 @@ class ClaimArApp extends StatelessWidget {
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         localeResolutionCallback: resolverIdioma,
-        initialRoute: Routes.login,
+        initialRoute: Routes.splash,
         onGenerateRoute: generarRuta,
       ),
     );

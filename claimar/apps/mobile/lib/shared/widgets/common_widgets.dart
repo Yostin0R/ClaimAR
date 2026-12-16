@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/enums.dart';
 import '../../design_system/theme/tema_app.dart';
 import '../../design_system/theme/app_spacing.dart';
+import '../../design_system/motion/app_motion.dart';
 import '../../core/utils/formatters.dart';
 import '../models/models.dart';
 
@@ -145,10 +146,11 @@ class SeverityGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final target = (severity.level - 0.5) / Severity.values.length;
+    final duration = AppMotion.resolve(context, AppMotion.emphasis + AppMotion.emphasis + AppMotion.medium);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: target),
-      duration: const Duration(milliseconds: 1200),
-      curve: Curves.easeOutCubic,
+      duration: duration,
+      curve: AppMotion.emphasized,
       builder: (context, value, _) => SizedBox(
         width: size,
         height: size * 0.68,

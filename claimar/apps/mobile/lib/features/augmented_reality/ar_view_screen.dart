@@ -5,6 +5,7 @@ import '../../core/constants/enums.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/models/mock_repository.dart';
 import '../../shared/models/models.dart';
+import '../../design_system/motion/app_motion.dart';
 
 /// Vista AR simulada: vehículo (vista superior) con las partes coloreadas
 /// según la severidad. Toca una parte para ver su información.
@@ -23,9 +24,21 @@ class _ArViewScreenState extends State<ArViewScreen>
   late final ClaimCase _case = MockRepository.instance.caseById(widget.caseId)!;
   late final AnimationController _pulse = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: AppMotion.shimmer,
   )..repeat(reverse: true);
   VehiclePart? _selected;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce) {
+      _pulse.stop();
+      _pulse.value = 0.0;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -141,7 +154,8 @@ class _ArViewScreenState extends State<ArViewScreen>
     final p = _selected;
     final d = p == null ? null : _damageFor(p);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.resolve(context, AppMotion.normal),
+      curve: AppMotion.standard,
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       decoration: BoxDecoration(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/enums.dart';
+import '../../design_system/motion/page_transitions.dart';
 import '../../shared/models/mock_repository.dart';
 import '../../shared/models/models.dart';
 import '../../features/auth/login_screen.dart';
@@ -13,10 +14,12 @@ import '../../features/review/review_claim_screen.dart';
 import '../../features/camera/car_scan_screen.dart';
 import '../../features/camera/guided_camera_screen.dart';
 import '../../features/settings/muestra_tipografica_screen.dart';
+import '../../features/auth/splash_screen.dart';
 
 /// Rutas de la app (navegación con Navigator y rutas con nombre).
 class Routes {
-  static const login = '/';
+  static const splash = '/';
+  static const login = '/login';
   static const home = '/inicio';
   static const nuevoCaso = '/caso/nuevo';
   static const detalleCaso = '/caso/detalle';
@@ -44,7 +47,7 @@ Route<dynamic> generarRuta(RouteSettings settings) {
     Routes.revisar,
   };
   if (rutasPrivadas.contains(settings.name) && user == null) {
-    return MaterialPageRoute(
+    return AppPageRoute(
       settings: settings,
       builder: (_) => const _AccesoRestringido(
         message: 'Inicia sesión para acceder a esta pantalla.',
@@ -53,7 +56,7 @@ Route<dynamic> generarRuta(RouteSettings settings) {
     );
   }
   if (settings.name == Routes.revisar && user?.role == UserRole.asegurado) {
-    return MaterialPageRoute(
+    return AppPageRoute(
       settings: settings,
       builder: (_) => const _AccesoRestringido(
         message: 'Solo el equipo de inspección puede revisar un reclamo.',
@@ -71,7 +74,7 @@ Route<dynamic> generarRuta(RouteSettings settings) {
   };
   final claim = args is String ? repository.caseById(args) : null;
   if (rutasConId.contains(settings.name) && claim == null) {
-    return MaterialPageRoute(
+    return AppPageRoute(
       settings: settings,
       builder: (_) => const _CasoNoEncontrado(),
     );
@@ -81,60 +84,38 @@ Route<dynamic> generarRuta(RouteSettings settings) {
       user != null &&
       user.role == UserRole.asegurado &&
       claim.reportedById != user.id) {
-    return MaterialPageRoute(
+    return AppPageRoute(
       settings: settings,
       builder: (_) => const _CasoNoEncontrado(),
     );
   }
   switch (settings.name) {
+    case Routes.splash:
+      return AppPageRoute(settings: settings, builder: (_) => const SplashScreen());
     case Routes.login:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => const LoginScreen(),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => const LoginScreen());
     case Routes.home:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => const HomeShell(),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => const HomeShell());
     case Routes.nuevoCaso:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => const CaseRegistroScreen(),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => const CaseRegistroScreen());
     case Routes.detalleCaso:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => CaseDetailScreen(item: repository.caseById(args as String)!),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => CaseDetailScreen(item: repository.caseById(args as String)!));
     case Routes.severidad:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => SeverityReportScreen(caseId: args as String),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => SeverityReportScreen(caseId: args as String));
     case Routes.ar:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => ArViewScreen(caseId: args as String),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => ArViewScreen(caseId: args as String));
     case Routes.revisar:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => ReviewClaimScreen(caseId: args as String),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => ReviewClaimScreen(caseId: args as String));
     case Routes.guiaCarro:
       if (args is! CarScanArgs) {
-        return MaterialPageRoute(
+        return AppPageRoute(
           settings: settings,
           builder: (_) => const Scaffold(
             body: Center(child: Text('Pantalla no encontrada')),
           ),
         );
       }
-      return MaterialPageRoute<CasePhoto>(
-        settings: settings,
-        builder: (_) => CarScanScreen(args: args),
-      );
+      return AppPageRoute<CasePhoto>(settings: settings, builder: (_) => CarScanScreen(args: args));
     case Routes.camara:
       // Acepta CapturaArgs (registro) o solo el ángulo (guía 3D).
       final captura = switch (args) {
@@ -143,7 +124,7 @@ Route<dynamic> generarRuta(RouteSettings settings) {
         _ => null,
       };
       if (captura == null) {
-        return MaterialPageRoute<CasePhoto>(
+        return AppPageRoute<CasePhoto>(
           settings: settings,
           fullscreenDialog: true,
           builder: (_) => const Scaffold(
@@ -151,21 +132,15 @@ Route<dynamic> generarRuta(RouteSettings settings) {
           ),
         );
       }
-      return MaterialPageRoute<CasePhoto>(
+      return AppPageRoute<CasePhoto>(
         settings: settings,
         fullscreenDialog: true,
         builder: (_) => GuidedCameraScreen(args: captura),
       );
     case Routes.tipografia:
-      return MaterialPageRoute(
-        settings: settings,
-        builder: (_) => const MuestraTipograficaScreen(),
-      );
+      return AppPageRoute(settings: settings, builder: (_) => const MuestraTipograficaScreen());
   }
-  return MaterialPageRoute(
-    builder: (_) =>
-        const Scaffold(body: Center(child: Text('Pantalla no encontrada'))),
-  );
+  return AppPageRoute(builder: (_) => const Scaffold(body: Center(child: Text('Pantalla no encontrada'))));
 }
 
 /// Pantalla para un id de caso que no existe.

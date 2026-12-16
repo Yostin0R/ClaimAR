@@ -140,8 +140,19 @@ ThemeData construirTema(Brightness brillo, {String? fuente}) {
     borderSide: BorderSide(color: esquema.outlineVariant),
   );
 
+  const pageTransitions = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+    },
+  );
+
   return base.copyWith(
     textTheme: texto,
+    pageTransitionsTheme: pageTransitions,
     appBarTheme: AppBarTheme(
       backgroundColor: esquema.surface,
       foregroundColor: esquema.primary,

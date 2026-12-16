@@ -10,6 +10,7 @@ import '../../design_system/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/models/models.dart';
 import '../../design_system/theme/tema_app.dart';
+import '../../design_system/motion/motion.dart';
 import 'calidad_foto.dart';
 import 'car_scan_screen.dart';
 
@@ -277,10 +278,15 @@ class _GuidedCameraScreenState extends State<GuidedCameraScreen>
             _ListaObligatorias(actual: _angulo, tomadas: widget.args.tomadas),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: _Disparador(
-                listo: _cam != null && !_tomando,
-                ocupado: _tomando,
-                onTap: _disparar,
+              child: AnimatedScale(
+                scale: _tomando ? 0.96 : 1,
+                duration: AppMotion.resolve(context, AppMotion.fast),
+                curve: AppMotion.standard,
+                child: _Disparador(
+                  listo: _cam != null && !_tomando,
+                  ocupado: _tomando,
+                  onTap: _disparar,
+                ),
               ),
             ),
           ],

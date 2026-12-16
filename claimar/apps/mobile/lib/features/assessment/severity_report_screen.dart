@@ -9,6 +9,7 @@ import '../../shared/models/mock_repository.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/stitch_widgets.dart';
+import '../../design_system/motion/motion.dart';
 
 /// Reporte de severidad IA (Leve / Moderado / Grave / Pérdida total).
 class SeverityReportScreen extends StatefulWidget {
@@ -346,9 +347,10 @@ class _AnalyzingView extends StatefulWidget {
 class _AnalyzingViewState extends State<_AnalyzingView> {
   int _stage = 0;
   static const _stages = [
+    'Evidencias recibidas',
     'Validando calidad y metadatos de las fotos',
-    'Detectando partes del vehículo',
-    'Clasificando severidad del daño',
+    'Detectando partes y daños del vehículo',
+    'Estimando severidad (resultado preliminar)',
   ];
 
   @override
@@ -359,7 +361,7 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
 
   Future<void> _advance() async {
     for (var i = 1; i < _stages.length; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await Future<void>.delayed(const Duration(milliseconds: 700));
       if (!mounted) return;
       setState(() => _stage = i);
     }
@@ -367,36 +369,78 @@ class _AnalyzingViewState extends State<_AnalyzingView> {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final reduce = MotionPreferences.reduceMotionOf(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(
-              width: 64,
-              height: 64,
-              child: CircularProgressIndicator(),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Analizando ${widget.photos} fotos con IA…',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 16),
-            for (var i = 0; i < _stages.length; i++)
-              ListTile(
-                dense: true,
-                leading: Icon(
-                  i < _stage
-                      ? Icons.check_circle
-                      : i == _stage
-                      ? Icons.hourglass_top
-                      : Icons.radio_button_unchecked,
-                  color: i < _stage ? context.estados.exito : null,
+            Center(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.96, end: 1),
+                duration: reduce ? Duration.zero : AppMotion.slow,
+                curve: AppMotion.entrance,
+                builder: (context, v, child) =>
+                    Opacity(opacity: v, child: Transform.scale(scale: v, child: child)),
+                child: Column(
+                  children: [
+                    Icon(Icons.auto_awesome, size: 40, color: context.colores.primary),
+                    AppSpacing.gapMd,
+                    Text('Analizando tu vehículo', style: text.titleLarge),
+                    AppSpacing.gapSm,
+                    Text(
+                      'Procesamos ${widget.photos} evidencias para una evaluación preliminar. '
+                      'El resultado no es definitivo: lo confirma un perito.',
+                      textAlign: TextAlign.center,
+                      style: text.bodyMedium?.copyWith(color: context.colores.onSurfaceVariant),
+                    ),
+                  ],
                 ),
-                title: Text(_stages[i]),
               ),
+            ),
+            AppSpacing.gapLg,
+            for (var i = 0; i < _stages.length; i++)
+              AnimatedContainer(
+                duration: AppMotion.resolve(context, AppMotion.normal),
+                curve: AppMotion.standard,
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: i == _stage
+                      ? context.colores.primaryContainer.withValues(alpha: 0.45)
+                      : Colors.transparent,
+                  borderRadius: AppRadius.mdAll,
+                ),
+                child: Row(
+                  children: [
+                    AnimatedSwitcher(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      child: Icon(
+                        i < _stage
+                            ? Icons.check_circle
+                            : i == _stage
+                                ? Icons.hourglass_top
+                                : Icons.radio_button_unchecked,
+                        key: ValueKey('$i-${i < _stage}-${i == _stage}'),
+                        color: i < _stage ? context.estados.exito : context.colores.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: Text(_stages[i], style: text.bodyMedium)),
+                  ],
+                ),
+              ),
+            AppSpacing.gapSm,
+            Center(
+              child: Text(
+                'Puedes volver a tus reclamos; te avisaremos al terminar.',
+                textAlign: TextAlign.center,
+                style: text.bodySmall?.copyWith(color: context.colores.onSurfaceVariant),
+              ),
+            ),
           ],
         ),
       ),

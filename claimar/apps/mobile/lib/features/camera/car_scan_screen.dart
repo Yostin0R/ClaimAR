@@ -12,6 +12,7 @@ import '../../app/router/app_router.dart';
 import '../../core/constants/enums.dart';
 import '../../design_system/theme/app_spacing.dart';
 import '../../shared/models/models.dart';
+import '../../design_system/motion/app_motion.dart';
 import 'guided_camera_screen.dart';
 
 /// Argumentos de la guía: ángulo pedido y ubicación del siniestro, para que la
@@ -151,19 +152,19 @@ class _CarScanScreenState extends State<CarScanScreen>
   /// Barrido de escaneo: entra una vez y se repite al pedir "reescanear".
   late final AnimationController _scan = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1600),
+    duration: AppMotion.shimmer,
   )..forward();
 
   /// Pulso de la zona objetivo: Doherty (feedback < 400 ms) sin marear.
   late final AnimationController _pulse = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1500),
+    duration: AppMotion.shimmer,
   )..repeat(reverse: true);
 
   /// Destello del obturador; arranca en 1 para quedar invisible en reposo.
   late final AnimationController _flash = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 180),
+    duration: AppMotion.normal,
     value: 1,
   );
 
@@ -171,6 +172,21 @@ class _CarScanScreenState extends State<CarScanScreen>
   bool _painted = false;
   bool _capturing = false;
   Uint8List? _shot;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce) {
+      _scan.stop();
+      _scan.value = 1;
+      _pulse.stop();
+      _pulse.value = 0.0;
+    } else {
+      if (_scan.value == 0) _scan.forward();
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
