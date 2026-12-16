@@ -114,7 +114,7 @@ class _CasesListScreenState extends State<CasesListScreen> {
                             style: context.textos.bodyMedium,
                           ),
                         )
-                      : CaseDetailScreen(key: ValueKey(sel.id), caseId: sel.id),
+                      : CaseDetailScreen(key: ValueKey(sel.id), item: sel),
                 ),
               ],
             );

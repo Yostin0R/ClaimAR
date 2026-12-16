@@ -42,7 +42,7 @@ dependencies:
   webview_flutter: ^4.14.1
   camera: ^0.12.2
   geolocator: ^14.1.2
-  intl: any
+  intl: ^0.20.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

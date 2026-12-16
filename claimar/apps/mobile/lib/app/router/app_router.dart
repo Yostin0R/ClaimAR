@@ -105,7 +105,7 @@ Route<dynamic> generarRuta(RouteSettings settings) {
     case Routes.detalleCaso:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => CaseDetailScreen(caseId: args as String),
+        builder: (_) => CaseDetailScreen(item: repository.caseById(args as String)!),
       );
     case Routes.severidad:
       return MaterialPageRoute(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../design_system/theme/tema_app.dart';
 import '../app/router/app_router.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/idioma.dart';
 
 /// Widget raíz de ClaimAR.
 ///
@@ -23,6 +24,7 @@ class ClaimArApp extends StatelessWidget {
         themeMode: modo,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localeResolutionCallback: resolverIdioma,
         initialRoute: Routes.login,
         onGenerateRoute: generarRuta,
       ),
