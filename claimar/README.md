@@ -101,18 +101,18 @@ Para los casos que sí requieren visita (o los que la aseguradora asigna directa
 
 ## Estado actual
 
-- `frontend/`: app Flutter con pantallas navegables y **datos simulados** (sin backend todavía).
+- `claimar/apps/mobile/`: app Flutter con pantallas navegables y **datos simulados** (sin backend todavía).
   Cubre las dos fases: autoinspección del asegurado (póliza, formulario, 7 fotos guiadas,
   resultado preliminar con sugerencia de cobertura) y revisión del inspector (bandeja de
   pendientes, confirmar / rectificar, visita presencial), además de login con roles, cámara
   simulada, reporte de severidad IA, vista AR, informe, compartir, notificaciones y sync.
-- `frontend/assets/models/carro.glb`: modelo 3D del vehículo. La captura de fotos pasa por una
+- `claimar/apps/mobile/assets/models/carro.glb`: modelo 3D del vehículo. La captura de fotos pasa por una
   guía que pinta el auto de verde, marca la zona con un visor blanco y **toma la foto del
   propio render 3D** (obturador, confirmación y reintento), sin abrir la cámara
   (`model_viewer_plus`). La cámara real/galería queda como acción secundaria.
   El mapa de ubicación usa teselas reales de OpenStreetMap (`flutter_map`), con atribución.
-- `claimar-api/docs/`: contrato **OpenAPI 3.0** de la API y visor Swagger. Es la fuente de
-  verdad del API que el backend FastAPI debe implementar.
+- `claimar/contracts/openapi/`: contrato **OpenAPI 3.0** de la API y visor Swagger. Es la fuente de
+  verdad del API que el backend debe implementar.
 
 Especificación técnica completa: [`CLAIMAR_PROJECT_SPEC.md`](CLAIMAR_PROJECT_SPEC.md).
 
@@ -137,14 +137,14 @@ Especificación técnica completa: [`CLAIMAR_PROJECT_SPEC.md`](CLAIMAR_PROJECT_S
   Por ahora la subida es simulada (aún no hay backend) y la cola vive en memoria.
 
 Permisos de Android: `CAMERA`, `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` (en
-`android/app/src/main/AndroidManifest.xml`).
+`claimar/apps/mobile/android/app/src/main/AndroidManifest.xml`).
 
 ## Cómo ejecutar el frontend
 
 Requisitos: Flutter 3.47 o superior y un emulador Android (o Chrome para una vista rápida).
 
 ```bash
-cd frontend
+cd claimar/apps/mobile
 flutter pub get
 flutter emulators --launch Medium_Phone_API_37.0   # o el emulador que tengas
 flutter run                                        # o: flutter run -d chrome
@@ -155,13 +155,13 @@ Usuarios de prueba (contraseña `demo123`): `inspector@claimar.app`, `ajustador@
 
 ## Documentación de la API (Swagger / OpenAPI)
 
-El contrato está en [`claimar-api/docs/openapi.yaml`](claimar-api/docs/openapi.yaml)
+El contrato está en [`claimar/contracts/openapi/openapi.yaml`](claimar/contracts/openapi/openapi.yaml)
 (OpenAPI 3.0.3, 16 endpoints, esquemas = modelos reales de la app).
 
 Para verlo como **Swagger UI** (hace falta servirlo por HTTP, no abrir el archivo con `file://`):
 
 ```bash
-cd claimar-api/docs
+cd claimar/contracts/openapi
 python3 -m http.server 8080
 # abrir http://localhost:8080/swagger.html
 ```
@@ -170,10 +170,10 @@ Alternativas sin escribir código:
 
 ```bash
 # Redoc, con recarga en vivo
-npx @redocly/cli preview-docs claimar-api/docs/openapi.yaml
+npx @redocly/cli preview-docs claimar/contracts/openapi/openapi.yaml
 
 # Validar el contrato (esto corre en CI)
-npx @redocly/cli lint claimar-api/docs/openapi.yaml
+npx @redocly/cli lint claimar/contracts/openapi/openapi.yaml
 ```
 
 El backend (FastAPI) debe generar su OpenAPI desde los mismos esquemas y exponerlo en
@@ -195,31 +195,33 @@ Cada integrante hace su propio commit con el mensaje
 
 ### Capturas
 
-Se generan con `cd frontend && flutter test tool/capturas_test.dart` y quedan en `capturas/`.
+Se generan con `cd claimar/apps/mobile && flutter test tool/capturas_test.dart` y quedan en `capturas/`.
 Variantes: tema claro y oscuro (360×780), horizontal (780×360), letra del sistema al máximo
 (2×) y tableta (1280×800).
 
 | Pantalla | Archivo | Claro | Oscuro | Horizontal | Letra máxima | Tableta |
 |----------|---------|---|---|---|---|---|
-| Principal (asegurado: barra / riel) | `home_shell.dart` | [ver](capturas/principal_asegurado/claro.png) | [ver](capturas/principal_asegurado/oscuro.png) | [ver](capturas/principal_asegurado/horizontal.png) | [ver](capturas/principal_asegurado/letra_maxima.png) | [ver](capturas/principal_asegurado/tableta.png) |
-| Principal (perito: barra / riel) | `home_shell.dart` | [ver](capturas/principal_perito/claro.png) | [ver](capturas/principal_perito/oscuro.png) | [ver](capturas/principal_perito/horizontal.png) | [ver](capturas/principal_perito/letra_maxima.png) | [ver](capturas/principal_perito/tableta.png) |
-| Login | `auth/login_screen.dart` | [ver](capturas/login/claro.png) | [ver](capturas/login/oscuro.png) | [ver](capturas/login/horizontal.png) | [ver](capturas/login/letra_maxima.png) | [ver](capturas/login/tableta.png) |
-| Mis reclamos (lista con detalle) | `cases_list/cases_list_screen.dart` | [ver](capturas/mis_reclamos/claro.png) | [ver](capturas/mis_reclamos/oscuro.png) | [ver](capturas/mis_reclamos/horizontal.png) | [ver](capturas/mis_reclamos/letra_maxima.png) | [ver](capturas/mis_reclamos/tableta.png) |
-| Mis pólizas | `policies/policies_screen.dart` | [ver](capturas/mis_polizas/claro.png) | [ver](capturas/mis_polizas/oscuro.png) | [ver](capturas/mis_polizas/horizontal.png) | [ver](capturas/mis_polizas/letra_maxima.png) | [ver](capturas/mis_polizas/tableta.png) |
-| Resultado preliminar IA | `severity/severity_report_screen.dart` | [ver](capturas/resultado_ia/claro.png) | [ver](capturas/resultado_ia/oscuro.png) | [ver](capturas/resultado_ia/horizontal.png) | [ver](capturas/resultado_ia/letra_maxima.png) | [ver](capturas/resultado_ia/tableta.png) |
-| Bandeja del perito | `review/review_inbox_screen.dart` | [ver](capturas/bandeja_perito/claro.png) | [ver](capturas/bandeja_perito/oscuro.png) | [ver](capturas/bandeja_perito/horizontal.png) | [ver](capturas/bandeja_perito/letra_maxima.png) | [ver](capturas/bandeja_perito/tableta.png) |
-| Avisos | `notifications/notifications_screen.dart` | [ver](capturas/avisos/claro.png) | [ver](capturas/avisos/oscuro.png) | [ver](capturas/avisos/horizontal.png) | [ver](capturas/avisos/letra_maxima.png) | [ver](capturas/avisos/tableta.png) |
-| Sincronización | `offline_sync/sync_screen.dart` | [ver](capturas/sincronizacion/claro.png) | [ver](capturas/sincronizacion/oscuro.png) | [ver](capturas/sincronizacion/horizontal.png) | [ver](capturas/sincronizacion/letra_maxima.png) | [ver](capturas/sincronizacion/tableta.png) |
-| Perfil (selector de tema) | `settings/profile_screen.dart` | [ver](capturas/perfil/claro.png) | [ver](capturas/perfil/oscuro.png) | [ver](capturas/perfil/horizontal.png) | [ver](capturas/perfil/letra_maxima.png) | [ver](capturas/perfil/tableta.png) |
+| Pantalla | Archivo | Claro | Oscuro | Horizontal | Letra máxima | Tableta |
+|----------|---------|---|---|---|---|---|
+| Principal (asegurado: barra / riel) | `features/home/home_shell.dart` | [ver](capturas/principal_asegurado/claro.png) | [ver](capturas/principal_asegurado/oscuro.png) | [ver](capturas/principal_asegurado/horizontal.png) | [ver](capturas/principal_asegurado/letra_maxima.png) | [ver](capturas/principal_asegurado/tableta.png) |
+| Principal (perito: barra / riel) | `features/home/home_shell.dart` | [ver](capturas/principal_perito/claro.png) | [ver](capturas/principal_perito/oscuro.png) | [ver](capturas/principal_perito/horizontal.png) | [ver](capturas/principal_perito/letra_maxima.png) | [ver](capturas/principal_perito/tableta.png) |
+| Login | `features/auth/login_screen.dart` | [ver](capturas/login/claro.png) | [ver](capturas/login/oscuro.png) | [ver](capturas/login/horizontal.png) | [ver](capturas/login/letra_maxima.png) | [ver](capturas/login/tableta.png) |
+| Mis reclamos (lista con detalle) | `features/claims/lista/lista_screen.dart` | [ver](capturas/mis_reclamos/claro.png) | [ver](capturas/mis_reclamos/oscuro.png) | [ver](capturas/mis_reclamos/horizontal.png) | [ver](capturas/mis_reclamos/letra_maxima.png) | [ver](capturas/mis_reclamos/tableta.png) |
+| Mis pólizas | `features/policies/policies_screen.dart` | [ver](capturas/mis_polizas/claro.png) | [ver](capturas/mis_polizas/oscuro.png) | [ver](capturas/mis_polizas/horizontal.png) | [ver](capturas/mis_polizas/letra_maxima.png) | [ver](capturas/mis_polizas/tableta.png) |
+| Resultado preliminar IA | `features/assessment/severity_report_screen.dart` | [ver](capturas/resultado_ia/claro.png) | [ver](capturas/resultado_ia/oscuro.png) | [ver](capturas/resultado_ia/horizontal.png) | [ver](capturas/resultado_ia/letra_maxima.png) | [ver](capturas/resultado_ia/tableta.png) |
+| Bandeja del perito | `features/review/review_inbox_screen.dart` | [ver](capturas/bandeja_perito/claro.png) | [ver](capturas/bandeja_perito/oscuro.png) | [ver](capturas/bandeja_perito/horizontal.png) | [ver](capturas/bandeja_perito/letra_maxima.png) | [ver](capturas/bandeja_perito/tableta.png) |
+| Avisos | `features/notifications/notifications_screen.dart` | [ver](capturas/avisos/claro.png) | [ver](capturas/avisos/oscuro.png) | [ver](capturas/avisos/horizontal.png) | [ver](capturas/avisos/letra_maxima.png) | [ver](capturas/avisos/tableta.png) |
+| Sincronización | `features/offline_sync/sync_screen.dart` | [ver](capturas/sincronizacion/claro.png) | [ver](capturas/sincronizacion/oscuro.png) | [ver](capturas/sincronizacion/horizontal.png) | [ver](capturas/sincronizacion/letra_maxima.png) | [ver](capturas/sincronizacion/tableta.png) |
+| Perfil (selector de tema) | `features/settings/profile_screen.dart` | [ver](capturas/perfil/claro.png) | [ver](capturas/perfil/oscuro.png) | [ver](capturas/perfil/horizontal.png) | [ver](capturas/perfil/letra_maxima.png) | [ver](capturas/perfil/tableta.png) |
 
 ## Tema claro/oscuro, diseño adaptable y contraste
 
 ### Tema
 
-- Un solo archivo para el grupo: `frontend/lib/tema/tema_app.dart`. La semilla es el color del
+- Un solo archivo para el grupo: `claimar/apps/mobile/lib/design_system/theme/tema_app.dart`. La semilla es el color del
   cliente, el azul marino institucional `#0F2C59` del sistema de diseño de Stitch.
   `temaClaro` y `temaOscuro` salen de la misma función `construirTema(Brightness)`.
-- En `main.dart`: `theme: temaClaro`, `darkTheme: temaOscuro` y `themeMode` desde un
+- En `claimar/apps/mobile/lib/main.dart`: `theme: temaClaro`, `darkTheme: temaOscuro` y `themeMode` desde un
   `ValueNotifier` (`modoTema`) que arranca en `ThemeMode.system`. En **Perfil → Tema** hay un
   selector Sistema / Claro / Oscuro. Al cambiar el modo solo se reconstruye el `MaterialApp`, así que
   la pantalla abierta no se pierde.
@@ -236,15 +238,15 @@ Variantes: tema claro y oscuro (360×780), horizontal (780×360), letra del sist
 | Pantalla | Herramienta | Umbral | Por qué |
 |----------|-------------|--------|---------|
 | Principal (`home_shell.dart`) | `MediaQuery.sizeOf` | 600 dp | La navegación depende del ancho de la ventana entera. Bajo 600 la `NavigationBar` queda al alcance del pulgar. Desde 600 (teléfono en horizontal, plegable, tableta) se usa `NavigationRail` para no robar alto útil. Una `GlobalKey` en el `IndexedStack` conserva el estado de las pestañas al cambiar de barra a riel. |
-| Mis reclamos (`cases_list_screen.dart`) | `LayoutBuilder` | 840 dp | Importa el espacio que recibe la pantalla, que en tableta ya descontó el riel. Desde 840 se muestra la lista (400 dp) y el detalle del reclamo lado a lado. La selección vive en el `State` y se conserva al girar. |
-| Tarjeta de la bandeja del perito (`review_inbox_screen.dart`) | `LayoutBuilder` | 420 dp | Mide el ancho de la tarjeta. Por debajo, los botones "Revisar y dictaminar" e "Inspeccionar AR" se apilan para no cortar el texto. |
+| Mis reclamos (`claims/lista/lista_screen.dart`) | `LayoutBuilder` | 840 dp | Importa el espacio que recibe la pantalla, que en tableta ya descontó el riel. Desde 840 se muestra la lista (400 dp) y el detalle del reclamo lado a lado. La selección vive en el `State` y se conserva al girar. |
+| Tarjeta de la bandeja del perito (`review/review_inbox_screen.dart`) | `LayoutBuilder` | 420 dp | Mide el ancho de la tarjeta. Por debajo, los botones "Revisar y dictaminar" e "Inspeccionar AR" se apilan para no cortar el texto. |
 
 No se decide por tipo de dispositivo: un teléfono girado también pasa a riel.
 
 ### Robustez
 
 - Todas las pantallas tienen `SafeArea` en el `body`, así que nada queda debajo de las barras del sistema (Android 15+).
-- Las pruebas de `frontend/test/adaptable_test.dart` renderizan cada pantalla en tres casos:
+- Las pruebas de `claimar/apps/mobile/test/adaptable_test.dart` renderizan cada pantalla en tres casos:
   - teléfono vertical con la letra al doble;
   - teléfono horizontal en modo oscuro;
   - tableta de 1280×800.
@@ -282,14 +284,35 @@ texto se usa el tono oscuro de la misma familia en modo claro y el tono claro en
 
 ```
 .
+├── AGENTS.md                 # Reglas del proyecto (lee primero)
+├── .cerebro                  # Directrices persistentes para agentes de IA
+├── CLAIMAR_ARCHITECTURE.md   # Arquitectura maestra ClaimAR 2.0
 ├── CLAIMAR_PROJECT_SPEC.md   # Especificación del proyecto
-├── claimar-api/
-│   └── docs/
-│       ├── openapi.yaml      # Contrato OpenAPI 3.0 (fuente de verdad del API)
-│       └── swagger.html      # Visor Swagger UI
-└── frontend/                 # App Flutter
-    └── lib/
-        ├── core/             # Tema (colores, tipografía, espaciado), enums, utilidades
-        ├── shared/           # Modelos, datos simulados, widgets comunes
-        └── features/         # Pantallas por módulo (auth, casos, registro, cámara, IA, AR...)
+├── CONTRIBUTING.md           # Cómo contribuir
+├── SECURITY.md               # Política de seguridad y privacidad
+├── CHANGELOG.md              # Historial de cambios
+├── Makefile                  # Comandos: analyze, test, test-e2e, fmt, ci...
+├── compose.yaml              # Desarrollo/piloto (postgres, minio, ml, api, worker, caddy)
+├── .env.example              # Variables de entorno (copiar a .env)
+├── claimar/
+│   ├── apps/mobile/          # App Flutter
+│   │   ├── lib/
+│   │   │   ├── main.dart
+│   │   │   ├── app/            # app.dart, bootstrap.dart, router/app_router.dart
+│   │   │   ├── core/           # config, network, database, security, storage, platform, services, errors, utils
+│   │   │   ├── design_system/  # theme, tokens, components, layouts, accessibility
+│   │   │   ├── features/       # auth, home, policies, claims/{registro,detalle,lista}, camera, assessment, offline_sync, notifications, settings, augmented_reality
+│   │   │   ├── shared/         # models, widgets
+│   │   │   └── l10n/
+│   │   ├── test/               # Unit, widget, golden, security
+│   │   ├── integration_test/
+│   │   └── pubspec.yaml
+│   ├── contracts/openapi/    # OpenAPI 3.0 (fuente de verdad del API)
+│   ├── docs/architecture/    # MOTION_DESIGN.md
+│   ├── services/ml/          # Pipeline ML (YOLOv8 segmentación, reglas, datasets, pruebas)
+│   ├── tools/telegram_bot/   # Bot de Telegram para informes
+│   ├── capturas/             # Capturas de pantalla por escenario y modo
+│   ├── entrega_gpe_s7/       # Entrega S7
+│   └── api_ficha_tmp/        # Scripts temporales de documentación API
+└── .agents/skills/           # Skills de opencode (no versionar como parte del producto)
 ```
